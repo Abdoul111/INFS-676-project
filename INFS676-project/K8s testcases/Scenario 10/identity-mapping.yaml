@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-identity-mapping
+  namespace: scenario-10-network-policy
+data:
+  app-sa.roleArn: arn:aws:iam::000000000000:role/scenario-10-app-role
+  scenarioNotes: |
+    Scenario: Network Policy Misconfiguration
+    A NetworkPolicy can limit which pods may send traffic to or receive traffic from a selected pod. This policy selects the app but allows traffic from every pod in this namespace and to every pod in this namespace, on any port. It models overly broad internal access while keeping the example contained to one namespace; it does not open a route to external destinations.

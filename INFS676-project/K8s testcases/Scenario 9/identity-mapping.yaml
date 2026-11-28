@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-identity-mapping
+  namespace: scenario-09-resource-exhaustion
+data:
+  app-sa.roleArn: arn:aws:iam::000000000000:role/scenario-09-app-role
+  scenarioNotes: |
+    Scenario: Resource Exhaustion
+    The app has no CPU or memory requests or limits. Requests help Kubernetes plan where to place pods, while limits can cap how much CPU or memory a container uses. Without these settings, a badly behaved or unexpectedly busy app can compete with other workloads for shared resources. This one-replica example runs no load generator; it is a safe way to check whether policy catches missing resource controls.

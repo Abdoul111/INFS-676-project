@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-identity-mapping
+  namespace: scenario-08-serviceaccount-token
+data:
+  app-sa.roleArn: arn:aws:iam::000000000000:role/scenario-08-app-role
+  scenarioNotes: |
+    Scenario: ServiceAccount Token Abuse
+    A ServiceAccount token is a credential a pod can use to identify itself to the Kubernetes API. Here, token mounting is explicitly enabled, so Kubernetes makes a token available inside the app container. If a workload does not need to call the API, mounting a token creates unnecessary risk. This example does not read or send the token anywhere; it is for checking token-mounting policy.

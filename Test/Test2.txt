@@ -5,3 +5,6 @@ and this is Abdoul changes here
 .
 .
 .
+This INFS 676 project explores information systems concepts through collaborative coursework.
+The project includes reports and presentations that document the team's analysis and findings.
+This file serves as a simple test file used to track and demonstrate project changes.

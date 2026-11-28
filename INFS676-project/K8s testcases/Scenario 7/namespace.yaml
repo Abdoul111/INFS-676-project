@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: scenario-07-secret-exposure
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app-sa
+  namespace: scenario-07-secret-exposure
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-credentials
+  namespace: scenario-07-secret-exposure
+type: Opaque
+stringData:
+  username: demo-user
+  password: NOT_A_REAL_PASSWORD

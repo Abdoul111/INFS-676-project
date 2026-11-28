@@ -1,0 +1,373 @@
+KUBERNETES TEST SCENARIOS - PLAIN-LANGUAGE NOTES
+================================================
+
+These notes describe what each scenario's YAML files create and what risk or
+behavior the setup is intended to illustrate. Each scenario has its own
+namespace so its Kubernetes resources are grouped separately.
+
+Important lab-safety note:
+Scenarios 4, 5, 7, and 8 deliberately include insecure settings. Use them only
+in a disposable test cluster, not a production cluster. Scenario 7 contains
+fake credentials only. The sample workloads use NGINX and do not run attack,
+load-generation, or credential-stealing commands.
+
+Quick Kubernetes terms
+----------------------
+Namespace: A way to group and separate Kubernetes resources.
+Pod: The place where one or more application containers run.
+Deployment: Tells Kubernetes how many copies of an application to keep running.
+Service: A stable network address for reaching selected pods inside the cluster.
+ServiceAccount: An identity assigned to a pod when it talks to Kubernetes.
+RBAC: Kubernetes rules that say what an identity is allowed to do.
+NetworkPolicy: Rules that limit which network connections selected pods accept
+or make.
+
+
+SCENARIO 1 - BASELINE WEB AND API IDENTITY MAPPING
+-------------------------------------------------
+What it is:
+A basic two-workload example that connects Kubernetes workload identities to
+placeholder cloud role names for the project's identity simulation.
+
+What the files do:
+namespace.yaml creates the cloud-twin namespace and the web-sa and api-sa
+ServiceAccounts. identity-mapping.yaml records a placeholder role ARN for each
+ServiceAccount. workloads.yaml creates one NGINX web Deployment and one NGINX
+API Deployment, each with one replica and its own Service. Both workloads point
+at the local LocalStack endpoint.
+
+Used for:
+Providing a simple baseline for showing how separate Kubernetes workloads can
+be represented as separate identities in the cloud-twin model.
+
+Simple example:
+The web pod runs as web-sa, which is associated in the mapping file with the
+cloud-twin-web-role placeholder. The API pod similarly uses api-sa and the
+cloud-twin-api-role placeholder.
+
+Pros:
+It is small, easy to understand, and shows two workloads with distinct
+identities and internal Services.
+
+Cons:
+The role ARNs are sample mapping data, not proof that AWS grants those roles.
+The ConfigMap and annotations do not by themselves configure real cloud IAM
+trust. NGINX is a placeholder rather than a real web or API application.
+
+Why it matters:
+This is the reference setup for understanding the identity and workload
+examples that follow. It helps show which Kubernetes ServiceAccount belongs to
+which workload.
+
+
+SCENARIO 2 - REPEAT OF THE BASELINE WEB AND API SETUP
+----------------------------------------------------
+What it is:
+Scenario 2 currently has the same namespace, identity mapping, web and API
+Deployments, and Services as Scenario 1.
+
+What the files do:
+The files create the same cloud-twin namespace, web-sa and api-sa identities,
+placeholder role mappings, and one-replica NGINX web and API workloads.
+
+Used for:
+It can serve as a second copy of the baseline for comparison or repeated
+testing.
+
+Simple example:
+As in Scenario 1, web-sa maps to the web role placeholder and api-sa maps to
+the API role placeholder. There is no different behavior configured in the
+current YAML.
+
+Pros:
+A separate folder makes it possible to keep a second copy for a later
+experiment without changing Scenario 1.
+
+Cons:
+Because the current files are identical to Scenario 1, this folder does not
+currently demonstrate a separate risk or behavior. Any comparison between
+Scenarios 1 and 2 will produce the same setup unless one is changed.
+
+Why it matters:
+It is useful to be aware of this duplication so the two folders are not
+mistaken for different test cases. If they were intended to be different,
+Scenario 2's manifests need a specific change.
+
+
+SCENARIO 3 - LOW REPLICAS
+-------------------------
+What it is:
+The app Deployment is configured to run only one copy, called a replica.
+
+What the files do:
+The namespace and app-sa are created. workloads.yaml creates one NGINX pod and
+a ClusterIP Service that points to it. CPU and memory requests are set, but
+there is no second pod to take over if this one is unavailable.
+
+Used for:
+Checking whether monitoring or policy rules notice when an application has
+too few replicas for the desired availability.
+
+Simple example:
+If the only app pod stops, the Service has no healthy app pod to send traffic
+to until Kubernetes starts another one.
+
+Pros:
+The setup is simple and makes the effect of a single replica easy to discuss.
+It is useful for testing minimum-replica checks.
+
+Cons:
+There is no spare copy for failures or bursts of ordinary traffic. This YAML
+does not add an autoscaler or a second replica.
+
+Why it matters:
+Multiple replicas can improve availability. A Deployment with one replica may
+be suitable for a tiny test, but it is a single point of failure.
+
+
+SCENARIO 4 - PRIVILEGED CONTAINER
+--------------------------------
+What it is:
+The app container has privileged mode enabled, which gives it substantially
+more access than a typical container needs.
+
+What the files do:
+The namespace and app-sa are created. The app Deployment runs one NGINX pod
+with securityContext.privileged set to true, plus an internal ClusterIP
+Service. It does not configure host file mounts or host namespaces.
+
+Used for:
+Testing whether security checks or admission policies flag containers that
+request privileged mode.
+
+Simple example:
+A policy could reject this Deployment because the container asks for extra
+host-level capabilities even though a basic web server normally does not need
+them.
+
+Pros:
+It is a clear example for learning how to find and block a risky container
+setting.
+
+Cons:
+Privileged mode increases the impact if the container is compromised. This
+example intentionally models that risk and should only be applied to an
+isolated, disposable test cluster.
+
+Why it matters:
+Containers are meant to isolate applications. Granting extra privileges can
+weaken that isolation, so teams should use this mode only when there is a
+specific, reviewed need.
+
+
+SCENARIO 5 - EXCESSIVE RBAC PERMISSIONS
+---------------------------------------
+What it is:
+The app's ServiceAccount receives more Kubernetes permissions than a simple
+NGINX workload needs.
+
+What the files do:
+The namespace and app-sa are created. workloads.yaml defines a namespace-scoped
+Role that can read, create, change, and delete pods, ConfigMaps, Secrets, and
+Deployments. A RoleBinding grants that Role to app-sa. The app Deployment uses
+app-sa.
+
+Used for:
+Checking whether reviews and security policies catch permissions that are
+broader than an application's job requires.
+
+Simple example:
+If a process using app-sa were misused, the granted rules could allow it to
+read a Secret or change a Deployment in this scenario's namespace.
+
+Pros:
+The example shows the practical relationship between a Role, a RoleBinding,
+and a ServiceAccount. The permissions are limited to one namespace rather
+than being cluster-wide.
+
+Cons:
+The Role can still expose or alter important resources inside that namespace.
+It is an intentionally broad grant and should not be copied into production.
+
+Why it matters:
+Giving every workload only the permissions it needs limits the damage that
+can result from a compromised or misconfigured application.
+
+
+SCENARIO 6 - LATERAL MOVEMENT
+-----------------------------
+What it is:
+Two separate workloads share a namespace, and there is no NetworkPolicy in
+this scenario restricting traffic between them.
+
+What the files do:
+The namespace contains web-sa and api-sa. workloads.yaml creates a web
+Deployment and an API Deployment, each with its own ServiceAccount and
+ClusterIP Service. No NetworkPolicy is added. In a cluster without other
+network controls, pod-to-pod traffic is generally allowed by default.
+
+Used for:
+Explaining why separating workload identities is not enough on its own:
+network segmentation can also be needed to limit paths between services.
+
+Simple example:
+If a web workload is exposed or compromised, network rules determine whether
+it can make a connection to the API Service. This manifest creates the
+unrestricted-in-this-scenario setup; it does not run discovery or intrusion
+commands.
+
+Pros:
+The separate web and API labels, identities, and Services make it easy to
+discuss service-to-service boundaries.
+
+Cons:
+Without network restrictions, a weakness in one workload could create a path
+to other workloads. Actual connectivity also depends on the cluster's network
+plugin and any additional controls.
+
+Why it matters:
+Restricting communication to only the connections an application needs can
+reduce the paths available if one workload is compromised.
+
+
+SCENARIO 7 - SECRET EXPOSURE
+----------------------------
+What it is:
+A Kubernetes Secret with fake credentials is made available to the app as
+environment variables.
+
+What the files do:
+namespace.yaml creates an app-credentials Secret with the clearly fake values
+demo-user and NOT_A_REAL_PASSWORD. workloads.yaml references those values as
+APP_USERNAME and APP_PASSWORD in the app container.
+
+Used for:
+Checking whether teams notice exposed or unnecessarily distributed
+credentials and have suitable Secret-handling practices.
+
+Simple example:
+Kubernetes supplies the Secret's password value to the app process as the
+APP_PASSWORD environment variable. The value in this example is not a real
+password.
+
+Pros:
+It demonstrates a common way applications consume Secret values and gives
+scanners a harmless example to detect.
+
+Cons:
+Environment variables can be accessible to processes and diagnostic tools
+inside the container. Kubernetes Secret objects also need appropriate access
+controls and storage protection; the word "Secret" alone does not guarantee
+that a value is safe.
+
+Why it matters:
+Real credentials should be shared only with workloads that need them, kept
+out of source code, and protected from unnecessary access. Do not replace the
+example values with real credentials.
+
+
+SCENARIO 8 - SERVICEACCOUNT TOKEN ABUSE
+---------------------------------------
+What it is:
+The pod is explicitly configured to have its Kubernetes ServiceAccount token
+mounted into the container.
+
+What the files do:
+The app-sa ServiceAccount and app Deployment both set
+automountServiceAccountToken to true. Kubernetes makes a token available to
+the pod. No command in this example reads or sends the token, and no
+RoleBinding is added to grant the ServiceAccount extra permissions.
+
+Used for:
+Testing whether workloads that do not need Kubernetes API access are still
+given an automatically mounted identity token.
+
+Simple example:
+The NGINX container receives a token even though this sample web server has no
+shown need to call the Kubernetes API.
+
+Pros:
+The explicit setting makes token-mounting policy easy to identify and test.
+
+Cons:
+A token is a credential. If a workload that has no API need receives one, it
+creates avoidable exposure. The token does not automatically grant broad
+permissions; what it can do depends on the permissions assigned to its
+ServiceAccount.
+
+Why it matters:
+Turning off automatic token mounting for workloads that do not need it reduces
+the credentials available inside those containers.
+
+
+SCENARIO 9 - RESOURCE EXHAUSTION RISK
+-------------------------------------
+What it is:
+The app has no CPU or memory requests or limits configured.
+
+What the files do:
+The namespace and app-sa are created. The one-replica NGINX Deployment has no
+container resources.requests or resources.limits. A ClusterIP Service points
+to the pod. No load generator or resource-consuming command is included.
+
+Used for:
+Checking whether policy or review tools detect workloads missing resource
+planning and containment settings.
+
+Simple example:
+Without a memory limit, Kubernetes does not enforce a per-container memory
+ceiling for this app. If a real application used too much memory, it could
+compete with other workloads on the same node.
+
+Pros:
+It shows exactly what an omitted resource configuration looks like and is
+suitable for testing policy checks without deliberately creating load.
+
+Cons:
+Kubernetes has less information for scheduling the pod, and the container has
+no configured CPU or memory cap. Real resource pressure can affect other
+applications.
+
+Why it matters:
+Requests help Kubernetes plan where workloads fit, and limits can help prevent
+one container from consuming too much of a shared resource. Suitable values
+depend on the actual application.
+
+
+SCENARIO 10 - NETWORK POLICY MISCONFIGURATION
+---------------------------------------------
+What it is:
+A NetworkPolicy exists, but it allows broad communication to and from the app
+within its namespace.
+
+What the files do:
+The app Deployment has the label app: app. The NetworkPolicy selects that
+label and applies to both ingress and egress. Its empty podSelector peers mean
+all pods in the same namespace are allowed, on any port. This policy does not
+allow egress to arbitrary external destinations.
+
+Used for:
+Checking whether network rules are specific enough to restrict an app to only
+the peers and ports it needs.
+
+Simple example:
+Any pod in scenario-10-network-policy can be an allowed source for traffic to
+the app, and the app can send traffic to any pod in that namespace. The policy
+does not identify a specific trusted web tier or API peer.
+
+Pros:
+It demonstrates how to select pods and define ingress and egress rules. It is
+limited to one namespace and can be compared with a more restrictive policy.
+
+Cons:
+It provides little internal segmentation because all same-namespace pods are
+allowed on all ports. NetworkPolicy behavior also depends on support from the
+cluster's network plugin.
+
+Why it matters:
+Network policies are most useful when they express the minimum communication
+an application needs. Broad allow rules can leave unnecessary paths open
+between workloads.
+
+
+END OF NOTES

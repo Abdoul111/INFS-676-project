@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-identity-mapping
+  namespace: scenario-07-secret-exposure
+data:
+  app-sa.roleArn: arn:aws:iam::000000000000:role/scenario-07-app-role
+  scenarioNotes: |
+    Scenario: Secret Exposure
+    Kubernetes Secrets hold values such as passwords, but they should still be carefully protected and are not automatically encrypted just because they are called Secrets. This example deliberately puts clearly fake credentials in a Secret and makes them available to the app as environment variables. It lets you check whether your controls detect the exposure; never replace the placeholders with real credentials.

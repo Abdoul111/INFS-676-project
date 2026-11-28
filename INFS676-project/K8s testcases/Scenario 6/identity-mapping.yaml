@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-identity-mapping
+  namespace: scenario-06-lateral-movement
+data:
+  web-sa.roleArn: arn:aws:iam::000000000000:role/scenario-06-web-role
+  api-sa.roleArn: arn:aws:iam::000000000000:role/scenario-06-api-role
+  scenarioNotes: |
+    Scenario: Lateral Movement
+    The web and API are separate workloads, but they share one namespace and there is no NetworkPolicy restricting traffic between them. By default, Kubernetes networking may allow one pod to connect to another pod's Service unless the cluster has additional controls. This models how access to one workload can create a path toward another; it does not run any discovery or intrusion commands.

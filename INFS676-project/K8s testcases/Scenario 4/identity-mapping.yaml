@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-identity-mapping
+  namespace: scenario-04-privileged-container
+data:
+  app-sa.roleArn: arn:aws:iam::000000000000:role/scenario-04-app-role
+  scenarioNotes: |
+    Scenario: Privileged Container
+    This container is explicitly marked privileged, which gives it more access to the host machine than a typical container needs. That makes a container compromise more serious and is why production workloads should avoid this setting unless there is a specific, reviewed need. The example uses a basic web image and does not mount host files or use host namespaces; use this only in a disposable test cluster.

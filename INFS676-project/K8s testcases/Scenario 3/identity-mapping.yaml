@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-identity-mapping
+  namespace: scenario-03-low-replicas
+data:
+  app-sa.roleArn: arn:aws:iam::000000000000:role/scenario-03-app-role
+  scenarioNotes: |
+    Scenario: Low Replicas
+    The app has only one running replica. A replica is a copy of the application, so a single copy has no spare copy to handle a failure or a sudden increase in normal user traffic. The Service still provides a stable address, but it cannot create extra copies by itself. This scenario helps test whether availability checks or scaling rules detect the small capacity.
