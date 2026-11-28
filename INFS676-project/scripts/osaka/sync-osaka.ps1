@@ -13,8 +13,15 @@ $environmentScript = Join-Path $projectRoot "scripts\environment\start-environme
 $collectScript = Join-Path $PSScriptRoot "collect-osaka.ps1"
 $uploadScript = Join-Path $PSScriptRoot "upload-osaka-collection.ps1"
 $importScript = Join-Path $PSScriptRoot "import-attack-graph.py"
+$importValidationScript = Join-Path $PSScriptRoot "import-validation-report.py"
+$validationScript = Join-Path $projectRoot "scripts\pipeline\validate-osaka-scenarios.py"
 $publishScript = Join-Path $PSScriptRoot "publish-project-dashboard.py"
 $graphPath = Join-Path $projectRoot "data\graph\attack-graph.json"
+$statePath = Join-Path $projectRoot "data\raw\localstack-state.json"
+$scenarioCatalogPath = Join-Path $projectRoot "data\validation\scenario-catalog.json"
+$scenarioDirectory = Join-Path $projectRoot "data\scenarios"
+$observationsPath = Join-Path $projectRoot "data\validation\observations.json"
+$validationReportPath = Join-Path $projectRoot "data\validation\latest.json"
 $catalogPath = Join-Path $projectRoot "data\catalog\vulnerability-catalog.json"
 $dashboardPath = Join-Path $projectRoot "integrations\osaka\project-dashboard.json"
 $python = (Get-Command python -ErrorAction Stop).Source
@@ -37,6 +44,12 @@ if (-not (Test-Path $graphPath)) {
 
 if (-not (Test-Path $catalogPath)) {
     throw "Vulnerability catalog not found: $catalogPath."
+}
+
+foreach ($requiredPath in @($statePath, $scenarioCatalogPath, $observationsPath)) {
+    if (-not (Test-Path $requiredPath)) {
+        throw "OSAKA validation input not found: $requiredPath."
+    }
 }
 
 if ($RefreshEnvironment) {
@@ -67,9 +80,24 @@ else {
     Write-Host "Use -RefreshEnvironment to recollect LocalStack and Kubernetes state."
 }
 
+& $python $validationScript `
+    --state $statePath `
+    --scenario-catalog $scenarioCatalogPath `
+    --scenario-dir $scenarioDirectory `
+    --observations $observationsPath `
+    --output $validationReportPath
+if ($LASTEXITCODE -ne 0) {
+    throw "Scenario validation report generation failed."
+}
+
 & $python $importScript $graphPath --catalog $catalogPath --password $Neo4jPassword
 if ($LASTEXITCODE -ne 0) {
     throw "Unified graph import failed."
+}
+
+& $python $importValidationScript $validationReportPath --password $Neo4jPassword
+if ($LASTEXITCODE -ne 0) {
+    throw "Validation report import failed."
 }
 
 & $python $publishScript $dashboardPath --password $Neo4jPassword

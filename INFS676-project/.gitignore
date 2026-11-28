@@ -1,3 +1,5 @@
 .tools/osaka/
 data/osaka/
+data/validation/latest.json
 scripts/osaka/__pycache__/
+__pycache__/

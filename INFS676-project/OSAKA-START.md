@@ -90,6 +90,26 @@ The visualizer is configured to open `Cloud Twin Security Dashboard`, not
 OSAKA's stock `Dashboard`. If the page was already open, use `Ctrl+F5` after
 synchronization to reload the dashboard configuration.
 
+## Review the validation lab
+
+The **Validation Lab** dashboard page is populated by the synchronization
+workflow. It reports configuration-based model checks, observed outcomes
+(when recorded), known problematic scenarios, and external comparison
+resources. The offline fixtures are not live attack results; the initial
+empty observation file correctly leaves empirical metrics unscored.
+
+To regenerate the model report without starting or refreshing OSAKA:
+
+```powershell
+python .\scripts\pipeline\validate-osaka-scenarios.py
+```
+
+To include observed results, update `data\validation\observations.json` using
+the schema and evidence requirements in
+[`VALIDATION-METHODOLOGY.md`](./VALIDATION-METHODOLOGY.md), rerun validation,
+then synchronize OSAKA. Do not include credentials, tokens, or Secret values
+in the observation evidence.
+
 To explicitly refresh the simulated environment and recollect live state:
 
 ```powershell

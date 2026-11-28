@@ -1,6 +1,8 @@
 let graphData;
 let cy;
 let selectedSourceId = "workload:web-pod";
+let validationData;
+let selectedScenarioId;
 
 const typeLabels = {
   workload: "Workload",
@@ -395,6 +397,361 @@ function updateStatus(message) {
   document.getElementById("status").textContent = message || `${graphData.nodes.length} nodes · ${graphData.edges.length} edges · ${graphData.predictedPaths.length} predicted paths${metadata}`;
 }
 
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function statusClass(status) {
+  const value = String(status || "").toLowerCase().replaceAll("_", "-");
+  if (["pass", "match", "allow", "reachable"].includes(value)) return "pass";
+  if (["fail", "mismatch", "deny", "blocked"].includes(value)) return "fail";
+  if (["not-run", "partial"].includes(value)) return value;
+  return "neutral";
+}
+
+function appendStatus(parent, label, status) {
+  const badge = createElement("span", `status-pill ${statusClass(status)}`, label);
+  parent.append(badge);
+  return badge;
+}
+
+function classificationLabel(classification) {
+  const labels = {
+    "positive-control": "Positive control",
+    "negative-control": "Negative control",
+    "problematic-edge-case": "Problematic edge case",
+    "problematic-model-gap": "Model limitation",
+  };
+  return labels[classification] || classification || "Unclassified";
+}
+
+function reachabilityLabel(value) {
+  if (value === null || value === undefined) return "Not run";
+  return value ? "Reachable" : "Blocked";
+}
+
+function shortScenarioNode(id) {
+  const lastPart = String(id).split(":").pop();
+  return lastPart.split("/").pop();
+}
+
+function scenarioNodeType(id) {
+  return String(id).split(":")[0].replaceAll("_", "-");
+}
+
+function renderScenarioList() {
+  const list = document.getElementById("scenarioList");
+  list.replaceChildren();
+  validationData.scenarios.forEach((scenario) => {
+    const button = createElement("button", "scenario-item");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(scenario.scenarioId === selectedScenarioId));
+    const title = createElement("span", "scenario-item-title", scenario.title);
+    const subtitle = createElement(
+      "span",
+      "scenario-item-subtitle",
+      scenario.environment.replaceAll("-", " ")
+    );
+    const badges = createElement("span", "scenario-item-badges");
+    badges.append(
+      createElement(
+        "span",
+        `classification-badge ${scenario.classification}`,
+        classificationLabel(scenario.classification)
+      )
+    );
+    appendStatus(badges, `Model ${scenario.modelStatus}`, scenario.modelStatus);
+    appendStatus(badges, scenario.observedStatus.replaceAll("_", " "), scenario.observedStatus);
+    if (scenario.problematic) {
+      badges.append(createElement("span", "status-pill flagged", "Flagged"));
+    }
+    button.append(title, subtitle, badges);
+    button.addEventListener("click", () => {
+      selectedScenarioId = scenario.scenarioId;
+      renderValidation();
+    });
+    list.append(button);
+  });
+}
+
+function appendOutcome(parent, label, value, status) {
+  const card = createElement("div", "outcome-card");
+  card.append(
+    createElement("span", "", label),
+    createElement("strong", `outcome-value ${statusClass(status)}`, value)
+  );
+  parent.append(card);
+}
+
+function renderScenarioPath(parent, scenario) {
+  const heading = createElement("div", "detail-section-heading");
+  heading.append(
+    createElement("span", "", "Representative predicted path"),
+    createElement(
+      "span",
+      "path-count",
+      scenario.predictedPathCount > 1
+        ? `${scenario.predictedPathCount} predicted routes`
+        : scenario.predictedPathCount === 1
+          ? "1 predicted route"
+          : "No predicted route"
+    )
+  );
+  parent.append(heading);
+  const path = scenario.predictedPaths?.[0];
+  if (!path || !path.nodes.length) {
+    parent.append(
+      createElement("p", "empty-path", "The model predicts that the target is not reachable in this scenario.")
+    );
+    return;
+  }
+
+  const flow = createElement("div", "path-flow");
+  path.nodes.forEach((nodeId, index) => {
+    const node = createElement("span", "path-node");
+    node.dataset.type = scenarioNodeType(nodeId);
+    node.title = nodeId;
+    node.append(
+      createElement("small", "", scenarioNodeType(nodeId).replaceAll("-", " ")),
+      createElement("strong", "", shortScenarioNode(nodeId))
+    );
+    flow.append(node);
+    if (index < path.nodes.length - 1) {
+      const arrow = createElement("span", "path-arrow", "→");
+      arrow.setAttribute("aria-label", path.relations[index] || "leads to");
+      arrow.title = path.relations[index] || "leads to";
+      flow.append(arrow);
+    }
+  });
+  parent.append(flow);
+  if (scenario.predictedPathCount > 1) {
+    parent.append(createElement("p", "path-note", "One representative route is shown; the count includes alternate graph paths."));
+  }
+}
+
+function renderChecks(parent, checks) {
+  parent.append(createElement("div", "detail-section-heading", "Action checks"));
+  if (!checks.length) {
+    parent.append(createElement("p", "empty-path", "No action-level checks are defined for this scenario."));
+    return;
+  }
+  const header = createElement("div", "check-row check-head");
+  ["Action", "Resource", "Expected", "Observed", "Result"].forEach((label) => {
+    header.append(createElement("span", "", label));
+  });
+  const list = createElement("div", "check-list");
+  list.append(header);
+  checks.forEach((check) => {
+    const row = createElement("div", "check-row");
+    const cells = [
+      ["Action", check.action],
+      ["Resource", check.resource],
+      ["Expected", check.expectedOutcome],
+      ["Observed", check.observedOutcome || "NOT RUN"],
+      ["Result", check.status.replaceAll("_", " ")],
+    ];
+    cells.forEach(([label, value]) => {
+      const cell = createElement("span", "check-cell", value);
+      cell.dataset.label = label;
+      if (label === "Expected" || label === "Observed" || label === "Result") {
+        cell.classList.add("check-status");
+        cell.classList.add(statusClass(label === "Result" ? check.status : value));
+      }
+      row.append(cell);
+    });
+    list.append(row);
+  });
+  parent.append(list);
+}
+
+function renderScenarioDetail(scenario) {
+  const detail = document.getElementById("scenarioDetail");
+  detail.replaceChildren();
+
+  const heading = createElement("div", "detail-heading");
+  const titleGroup = createElement("div");
+  titleGroup.append(
+    createElement("h3", "", scenario.title),
+    createElement("p", "detail-description", scenario.description)
+  );
+  const badges = createElement("div", "detail-badges");
+  badges.append(
+    createElement(
+      "span",
+      `classification-badge ${scenario.classification}`,
+      classificationLabel(scenario.classification)
+    )
+  );
+  appendStatus(badges, `Model ${scenario.modelStatus}`, scenario.modelStatus);
+  appendStatus(badges, scenario.observedStatus.replaceAll("_", " "), scenario.observedStatus);
+  heading.append(titleGroup, badges);
+  detail.append(heading);
+
+  const meta = createElement("div", "detail-meta");
+  meta.append(
+    createElement("span", "", `Environment · ${scenario.environment.replaceAll("-", " ")}`),
+    createElement("span", "", `Start · ${shortScenarioNode(scenario.startNode)}`)
+  );
+  detail.append(meta);
+
+  const outcomes = createElement("section", "detail-section");
+  outcomes.append(createElement("div", "detail-section-heading", "Reachability comparison"));
+  const outcomeGrid = createElement("div", "outcome-grid");
+  appendOutcome(
+    outcomeGrid,
+    "Scenario expectation",
+    reachabilityLabel(scenario.expectedReachable),
+    scenario.expectedReachable ? "reachable" : "blocked"
+  );
+  appendOutcome(
+    outcomeGrid,
+    "Graph prediction",
+    reachabilityLabel(scenario.predictedReachable),
+    scenario.predictedReachable ? "reachable" : "blocked"
+  );
+  appendOutcome(
+    outcomeGrid,
+    "Observed outcome",
+    reachabilityLabel(scenario.observedReachable),
+    scenario.observedReachable === null
+      ? scenario.observedStatus
+      : scenario.observedReachable
+        ? "reachable"
+        : "blocked"
+  );
+  outcomes.append(outcomeGrid);
+  detail.append(outcomes);
+
+  const pathSection = createElement("section", "detail-section");
+  renderScenarioPath(pathSection, scenario);
+  detail.append(pathSection);
+
+  const checksSection = createElement("section", "detail-section");
+  renderChecks(checksSection, scenario.checks || []);
+  detail.append(checksSection);
+
+  if (scenario.problematic && scenario.problemNotes.length) {
+    const callout = createElement("aside", "problem-callout");
+    callout.append(createElement("strong", "", "Why this scenario is flagged"));
+    const notes = createElement("ul");
+    scenario.problemNotes.forEach((note) => notes.append(createElement("li", "", note)));
+    callout.append(notes);
+    detail.append(callout);
+  }
+  if (scenario.observation) {
+    detail.append(
+      createElement(
+        "p",
+        "observation-meta",
+        `Observed in ${scenario.observation.environment} · ${scenario.observation.executedAt} · ${scenario.observation.method}`
+      )
+    );
+  }
+}
+
+function renderValidationSources(sources) {
+  const list = document.getElementById("sourceList");
+  list.replaceChildren();
+  sources.forEach((source) => {
+    const item = createElement("article", "source-item");
+    item.append(
+      createElement("strong", "", source.title),
+      createElement("p", "source-kind", source.kind.replaceAll("-", " "))
+    );
+    const link = createElement("a", "", "Open comparison resource ↗");
+    if (source.url.startsWith("https://")) {
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+    item.append(link);
+    const limits = createElement("details", "source-limits");
+    limits.append(createElement("summary", "", "Fit and limitations"));
+    limits.append(createElement("p", "", `${source.fit} ${source.caveat}`));
+    item.append(limits);
+    list.append(item);
+  });
+  document.getElementById("sourceCount").textContent = sources.length;
+}
+
+function renderValidation() {
+  if (!validationData) return;
+  const { summary, metrics } = validationData;
+  document.getElementById("metricModel").textContent =
+    `${summary.modelPassCount}/${summary.scenarioCount}`;
+  document.getElementById("metricObserved").textContent =
+    `${summary.fullyObservedScenarioCount}/${summary.scenarioCount}`;
+  document.getElementById("metricAccuracy").textContent =
+    metrics.accuracy === null ? "NOT SCORED" : `${Math.round(metrics.accuracy * 100)}%`;
+  document.getElementById("metricProblems").textContent = summary.problematicScenarioCount;
+  document.getElementById("scenarioCount").textContent = summary.scenarioCount;
+  const evidence = document.getElementById("validationEvidence");
+  evidence.textContent = validationData.evidenceLevel.replaceAll("_", " ");
+  evidence.title = validationData.overallModelStatus === "PASS"
+    ? "Model checks agree with their scenario expectations; this is not empirical validation."
+    : "At least one graph prediction differs from its scenario expectation.";
+  const run = document.getElementById("validationRun");
+  run.textContent = `Updated ${new Date(validationData.generatedAt).toLocaleString()}`;
+  run.title = validationData.runId;
+
+  const snapshot = validationData.baseSnapshot;
+  const collected = snapshot.collectedAt ? new Date(snapshot.collectedAt).toLocaleString() : "unknown time";
+  document.getElementById("snapshotProvenance").textContent =
+    `${collected} · ${snapshot.region || "region unknown"} · ${snapshot.endpoint || "endpoint unknown"}`;
+
+  if (!validationData.scenarios.length) {
+    document.getElementById("scenarioList").replaceChildren();
+    document.getElementById("scenarioDetail").replaceChildren(
+      createElement("p", "empty-state", "No scenarios are present in the validation catalog.")
+    );
+  } else {
+    if (!validationData.scenarios.some((scenario) => scenario.scenarioId === selectedScenarioId)) {
+      selectedScenarioId = validationData.scenarios[0].scenarioId;
+    }
+    renderScenarioList();
+    renderScenarioDetail(
+      validationData.scenarios.find((scenario) => scenario.scenarioId === selectedScenarioId)
+    );
+  }
+  renderValidationSources(validationData.dataSources || []);
+}
+
+async function loadValidation() {
+  const button = document.getElementById("refreshValidationButton");
+  const error = document.getElementById("validationError");
+  button.disabled = true;
+  button.textContent = "Refreshing…";
+  error.hidden = true;
+  try {
+    const response = await fetch("/api/validation", { cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || `Validation request failed: ${response.status}`);
+    validationData = payload;
+    renderValidation();
+  } catch (requestError) {
+    error.textContent = requestError.message;
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Refresh scenarios";
+  }
+}
+
+function switchView(view) {
+  const showValidation = view === "validation";
+  document.getElementById("graphView").hidden = showValidation;
+  document.getElementById("validationView").hidden = !showValidation;
+  document.getElementById("graphTab").classList.toggle("active", !showValidation);
+  document.getElementById("validationTab").classList.toggle("active", showValidation);
+  document.getElementById("graphTab").setAttribute("aria-selected", String(!showValidation));
+  document.getElementById("validationTab").setAttribute("aria-selected", String(showValidation));
+  if (showValidation && !validationData) loadValidation();
+  if (!showValidation && cy) requestAnimationFrame(() => cy.resize());
+}
+
 function renderGraph() {
   if (cy) cy.destroy();
   cy = cytoscape({
@@ -467,6 +824,7 @@ async function regenerateGraph() {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "Graph regeneration failed.");
     graphData = payload.graph;
+    validationData = undefined;
     renderGraph();
     updateStatus("Graph regenerated from LocalStack state.");
   } catch (error) {
@@ -496,5 +854,8 @@ document.getElementById("zoomOutButton").addEventListener("click", () => {
 document.getElementById("highlightButton").addEventListener("click", () => {
   highlightReachability(selectedSourceId);
 });
+document.getElementById("graphTab").addEventListener("click", () => switchView("graph"));
+document.getElementById("validationTab").addEventListener("click", () => switchView("validation"));
+document.getElementById("refreshValidationButton").addEventListener("click", loadValidation);
 
 loadGraph().catch((error) => updateStatus(error.message));

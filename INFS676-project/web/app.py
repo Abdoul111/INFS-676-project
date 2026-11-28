@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 import time
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -11,6 +12,8 @@ from flask import Flask, jsonify, render_template
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GRAPH_PATH = PROJECT_ROOT / "data" / "graph" / "attack-graph.json"
 PIPELINE_PATH = PROJECT_ROOT / "scripts" / "pipeline" / "run-data-pipeline.ps1"
+VALIDATION_PATH = PROJECT_ROOT / "data" / "validation" / "latest.json"
+VALIDATION_SCRIPT_PATH = PROJECT_ROOT / "scripts" / "pipeline" / "validate-osaka-scenarios.py"
 
 app = Flask(__name__)
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
@@ -26,6 +29,34 @@ def load_graph():
 
 def graph_metadata():
     return {"updatedAt": GRAPH_PATH.stat().st_mtime_ns}
+
+
+def load_validation():
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(VALIDATION_SCRIPT_PATH),
+                "--output",
+                str(VALIDATION_PATH),
+            ],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError(f"Scenario validation could not run: {error}") from error
+
+    if result.returncode != 0:
+        details = (result.stderr or result.stdout).strip()
+        raise RuntimeError(f"Scenario validation failed: {details}")
+    if not VALIDATION_PATH.exists():
+        raise FileNotFoundError(
+            f"Scenario report was not created at {VALIDATION_PATH}."
+        )
+    return json.loads(VALIDATION_PATH.read_text(encoding="utf-8-sig"))
 
 
 def ensure_localstack():
@@ -77,6 +108,15 @@ def index():
 def graph():
     payload = load_graph()
     payload["_metadata"] = graph_metadata()
+    return jsonify(payload)
+
+
+@app.get("/api/validation")
+def validation():
+    try:
+        payload = load_validation()
+    except (FileNotFoundError, json.JSONDecodeError, RuntimeError) as error:
+        return jsonify({"error": str(error)}), 503
     return jsonify(payload)
 
 

@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0",
+  "scenarios": [
+    {
+      "id": "k8s-vulnerable-rbac",
+      "title": "Vulnerable RBAC: Secret read allowed",
+      "classification": "positive-control",
+      "environment": "offline-kubernetes-fixture",
+      "description": "web-sa is bound to a Role that grants get and list on Secrets.",
+      "fixture": "vulnerable/kubernetes-state.json",
+      "startNode": "workload:cloud-twin:web-pod",
+      "target": {
+        "types": ["secret"]
+      },
+      "expectedReachable": true,
+      "checks": [
+        {
+          "id": "get-secret",
+          "action": "get",
+          "resource": "secrets",
+          "expectedOutcome": "allow",
+          "requiredForPath": true
+        },
+        {
+          "id": "list-secrets",
+          "action": "list",
+          "resource": "secrets",
+          "expectedOutcome": "allow",
+          "requiredForPath": false
+        }
+      ],
+      "problematic": false,
+      "problemNotes": []
+    },
+    {
+      "id": "k8s-restricted-rbac",
+      "title": "Restricted RBAC: Secret read denied",
+      "classification": "negative-control",
+      "environment": "offline-kubernetes-fixture",
+      "description": "web-sa can read ConfigMaps but has no Secret permissions.",
+      "fixture": "restricted/kubernetes-state.json",
+      "startNode": "workload:cloud-twin:web-pod",
+      "target": {
+        "types": ["secret"]
+      },
+      "expectedReachable": false,
+      "checks": [
+        {
+          "id": "get-secret",
+          "action": "get",
+          "resource": "secrets",
+          "expectedOutcome": "deny",
+          "requiredForPath": true
+        }
+      ],
+      "problematic": false,
+      "problemNotes": []
+    },
+    {
+      "id": "k8s-mixed-rbac",
+      "title": "Problem: Partial restriction still exposes Secrets",
+      "classification": "problematic-edge-case",
+      "environment": "offline-kubernetes-fixture",
+      "description": "The Role removes list but retains get on Secrets, so a Secret remains reachable.",
+      "fixture": "mixed/kubernetes-state.json",
+      "startNode": "workload:cloud-twin:web-pod",
+      "target": {
+        "types": ["secret"]
+      },
+      "expectedReachable": true,
+      "checks": [
+        {
+          "id": "get-secret",
+          "action": "get",
+          "resource": "secrets",
+          "expectedOutcome": "allow",
+          "requiredForPath": true
+        },
+        {
+          "id": "list-secrets",
+          "action": "list",
+          "resource": "secrets",
+          "expectedOutcome": "deny",
+          "requiredForPath": false
+        }
+      ],
+      "problematic": true,
+      "problemNotes": [
+        "Removing list does not protect Secret contents while get remains granted.",
+        "This is an intentionally unsafe edge case, not a successful least-privilege control."
+      ]
+    },
+    {
+      "id": "cloud-twin-cross-cloud-path",
+      "title": "Problem: Cross-cloud path requires live trust validation",
+      "classification": "problematic-model-gap",
+      "environment": "localstack-configuration-snapshot",
+      "description": "The current snapshot predicts web-pod to API role to sensitive S3 object reachability.",
+      "startNode": "workload:web-pod",
+      "target": {
+        "nodeIds": [
+          "s3-object:cloud-twin-sensitive/sensitive-object.txt"
+        ]
+      },
+      "expectedReachable": true,
+      "checks": [
+        {
+          "id": "assume-api-role",
+          "action": "sts:AssumeRole",
+          "resource": "arn:aws:iam::000000000000:role/cloud-twin-api-role",
+          "expectedOutcome": "allow",
+          "requiredForPath": true
+        },
+        {
+          "id": "read-sensitive-object",
+          "action": "s3:GetObject",
+          "resource": "arn:aws:s3:::cloud-twin-sensitive/sensitive-object.txt",
+          "expectedOutcome": "allow",
+          "requiredForPath": true
+        }
+      ],
+      "problematic": true,
+      "problemNotes": [
+        "This is a graph prediction from configuration, not an observed credential exchange or object read.",
+        "The current graph builder does not verify that the target role trust policy permits the source role.",
+        "IAM trust-policy conditions are not evaluated; confirm both transitions with controlled LocalStack actions before treating this path as validated."
+      ]
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "invictus-sigma-aws-cloudtrail",
+      "title": "Invictus Sigma-AWS CloudTrail attack dataset",
+      "url": "https://github.com/invictus-ir/Sigma-AWS/tree/main/CloudTrail",
+      "kind": "static-cloudtrail-events",
+      "fit": "Supplementary evidence for AWS API-action interpretation and event-level checks.",
+      "caveat": "The event logs do not include the matching Kubernetes/IAM/S3 graph snapshot or graph-path labels. Map event groups to techniques before scoring.",
+      "license": "MIT (repository)"
+    },
+    {
+      "id": "datadog-kubehound",
+      "title": "Datadog KubeHound sample graph",
+      "url": "https://github.com/DataDog/KubeHound",
+      "kind": "kubernetes-graph-baseline",
+      "fit": "A secondary graph-model comparison; its sample graph can be generated with a temporary Kind cluster.",
+      "caveat": "A graph/tool baseline, not independent ground truth for executed attacks or the project's AWS/LocalStack paths.",
+      "license": "Check the upstream project license before reuse."
+    },
+    {
+      "id": "kubernetes-goat",
+      "title": "Kubernetes Goat vulnerable-by-design scenarios",
+      "url": "https://github.com/madhuakula/kubernetes-goat",
+      "kind": "kubernetes-testbed",
+      "fit": "Optional source of additional isolated Kubernetes scenarios, including RBAC and network-boundary cases.",
+      "caveat": "A lab rather than a labeled dataset; scenario semantics need mapping to this graph schema.",
+      "license": "MIT (repository)"
+    },
+    {
+      "id": "stratus-grimoire",
+      "title": "Stratus Red Team and Grimoire",
+      "url": "https://github.com/DataDog/grimoire",
+      "kind": "cloud-trace-generator",
+      "fit": "Can generate controlled AWS CloudTrail traces for supplementary cloud action validation.",
+      "caveat": "Requires a separately authorized AWS environment; it is not a drop-in LocalStack or Kubernetes dataset.",
+      "license": "Check the upstream project license before reuse."
+    }
+  ]
+}

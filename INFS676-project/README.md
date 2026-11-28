@@ -70,6 +70,8 @@ The pipeline runs in multiple phases:
 - **Completed:** Search the graph from a compromised `web-pod`
 - **Completed:** Identify direct public-object, API-role, and sensitive-object paths
 - **Completed:** Generate reachability data for every graph entity, not only `web-pod`
+- **Completed:** Evaluate the four documented scenarios against configuration-based reachability expectations
+- **Completed:** Import structured validation results and comparison resources into OSAKA's Validation Lab
 - **Completed:** Serve the generated graph through the Flask/Cytoscape.js visualization
 - **Completed:** Verify the visualization page and `/api/graph` endpoint return the current 21-node, 26-edge graph with entity-specific reachability
 - **Pending:** Execute controlled actions and compare them with graph predictions
@@ -103,7 +105,21 @@ python .\scripts\pipeline\validate-kubernetes-scenarios.py .\data\raw\localstack
 
 The validator compares vulnerable, restricted, and mixed RBAC configurations. It is intentionally
 separate from live attack execution so graph behavior can be tested without exposing real Secret
-values or requiring a cloud provider.
+values or requiring a cloud provider. The structured validation workflow evaluates those fixtures
+plus the current cross-cloud graph prediction and writes `data/validation/latest.json`:
+
+```powershell
+python .\scripts\pipeline\validate-osaka-scenarios.py
+powershell -ExecutionPolicy Bypass -File .\scripts\osaka\sync-osaka.ps1
+```
+
+OSAKA's **Validation Lab** page shows model checks separately from observed actions. The checked-in
+observation file is intentionally empty, so observed accuracy remains **NOT SCORED** until
+authorized actions are run in the isolated environment and recorded in
+`data/validation/observations.json`. The mixed RBAC scenario and the unverified cross-cloud role
+assumption are explicitly flagged as problematic. See
+[`VALIDATION-METHODOLOGY.md`](./VALIDATION-METHODOLOGY.md) for scenario definitions, evidence
+levels, the observation schema, metrics, and external dataset limitations.
 
 The collector and graph pipeline are now working. The visualization can select any graph entity and highlight its reachable entities. The remaining core work is condition-aware policy evaluation and empirical validation against controlled attack actions. Trust relationships are collected and represented in the graph; role-assumption reachability is currently derived from matching permission and resource statements and is not yet validated against an observed credential exchange.
 
@@ -164,6 +180,13 @@ The scripts are grouped by the part of the system they operate:
 ### Graph visualization
 
 The attack graph is now available through a small Flask and Cytoscape.js web application. The visualization can reload the current graph or regenerate the graph from the current LocalStack state.
+
+The Python visualization also includes a **Validation Lab** tab. Opening the tab
+generates a fresh report from the scenario catalog and displays compact scenario
+cards, predicted paths, action checks, known limitations, and comparison
+resources. Observed metrics remain **NOT SCORED** until controlled outcomes are
+added to `data/validation/observations.json`; viewing the tab does not execute
+cloud or Kubernetes actions and does not require OSAKA.
 
 Install the web dependency once:
 

@@ -2,9 +2,9 @@
 
 ## Overall assessment
 
-The runnable prototype is substantially built, but the project is not fully complete until controlled attack actions are executed and compared with the predicted graph paths.
+The runnable prototype and structured OSAKA validation reporting are implemented, but the project is not fully empirically validated until controlled actions are executed and compared with predicted graph paths.
 
-The current generated artifact contains 21 graph nodes, 26 graph edges, and 7 unique predicted paths from `web-pod`. The three required scenario paths all pass validation. These figures describe the JSON snapshot and should be refreshed by rerunning the pipeline after the LocalStack fixtures change.
+The current graph snapshot contains 21 nodes, 26 edges, and 7 unique predicted paths from `web-pod`. The structured validation report checks four scenarios against their declared configuration-based expectations; all four currently pass. **Zero scenarios have recorded action outcomes**, so empirical precision, recall, and accuracy are intentionally unscored.
 
 The current working pipeline is:
 
@@ -21,7 +21,9 @@ Reachability prediction
         ↓
 Blast-radius metrics
         ↓
-Interactive visualization
+Structured scenario validation
+        ↓
+OSAKA Validation Lab
 ```
 
 The current graph demonstrates the intended escalation scenario:
@@ -59,6 +61,8 @@ The main Abd Alwahed engineering responsibilities are implemented:
 | Kubernetes RBAC graph integration | Done | RBAC inheritance and Secret-read transitions are merged with IAM/S3 |
 | Blast-radius metrics | Done | Per-source reachable counts and sensitive targets in `blastRadius` |
 | Controlled Kubernetes scenarios | Done | Vulnerable, restricted, and mixed offline fixtures with validation |
+| Structured scenario/evidence reporting | Done | Scenario catalog, model-vs-observed statuses, action checks, and path metrics |
+| OSAKA validation dashboard | Done | Validation Lab page exposes scenarios, limitations, metrics, and external resources |
 
 The core implementation is documented in:
 
@@ -93,19 +97,23 @@ web-pod
 
 Controlled actions must still be executed and compared with these predictions.
 
-#### Improve validation reporting
+#### Record empirical action outcomes
 
-The project needs structured validation records containing fields such as:
+The project now has a scenario catalog and structured report at
+`data/validation/latest.json`. The observation file is deliberately empty until
+controlled actions are executed. Add evidence records to
+`data/validation/observations.json` using the schema in
+[`VALIDATION-METHODOLOGY.md`](./VALIDATION-METHODOLOGY.md). Configuration-based
+model checks must not be presented as observed results.
+
+Each recorded check should include fields such as:
 
 | Field | Example |
 |---|---|
-| Starting entity | `web-pod` |
-| Predicted path | `web-pod → web-sa → web-role → api-role` |
-| Attempted action | `sts:AssumeRole` |
-| Expected result | Allowed |
-| Observed result | Allowed |
-| Pass/fail | Pass |
-| Explanation | Matching allow policy and trust relationship |
+| Scenario and check | `cloud-twin-cross-cloud-path` / `assume-api-role` |
+| Expected action outcome | `allow` |
+| Observed action outcome | `allow` or `deny` |
+| Evidence | Sanitized response or test-runner assertion |
 
 #### Finalize documentation and findings
 
@@ -209,20 +217,17 @@ The test method must state which identity is being simulated for each action.
 
 #### Record pass/fail results
 
-There is currently no dedicated attack-results file or test report containing:
+The structured observation format is implemented in
+`data/validation/observations.json`; the current file is intentionally empty.
+Each observation records its scenario, environment, execution time, method,
+action outcomes, and sanitized evidence. See
+[`VALIDATION-METHODOLOGY.md`](./VALIDATION-METHODOLOGY.md) for the schema and
+workflow.
 
-```text
-test name
-identity used
-action
-resource
-expected result
-observed result
-pass/fail
-evidence/error
-```
-
-The existing `validate-attack-graph.ps1` validates the presence of modeled graph paths only; it does not execute AWS or LocalStack actions and must not be treated as an observed attack report.
+The OSAKA validation runner compares model predictions with the scenario
+oracle and any recorded observations; it does not execute AWS or Kubernetes
+actions. The existing `validate-attack-graph.ps1` only checks for modeled
+graph paths.
 
 #### Compare observed results with graph predictions
 
@@ -247,7 +252,9 @@ The vulnerable and mixed scenarios predict Secret reachability from `web-pod`; t
 scenario does not. This validates the new Kubernetes graph transitions, but it is not a substitute
 for live adversary emulation. OSAKA is now the primary visualization integration: its Neo4j
 database receives the Kubernetes collection first, then the Cloud Twin IAM/S3 graph, catalog
-findings, and predicted paths. Caldera remains an optional follow-up for live adversary emulation.
+findings, predicted paths, and timestamped validation results. The **Validation Lab** page separates
+model checks from observed evidence and flags the mixed-RBAC and cross-cloud trust cases. Caldera
+remains an optional follow-up for live adversary emulation.
 
 ### Avner status
 
@@ -266,12 +273,11 @@ Actual controlled attack result
 The remaining work is:
 
 1. Add or finish the boto3-based collector if required by the assignment.
-2. Add controlled attack scripts.
-3. Execute allowed and denied actions using explicitly documented identities.
-4. Record the results.
-5. Compare results with graph predictions.
-6. Implement IAM condition evaluation.
-7. Document final findings and mismatches.
+2. Execute allowed and denied actions in the isolated local environment using explicitly documented identities.
+3. Record sanitized evidence in the observation schema and regenerate the OSAKA report.
+4. Investigate prediction mismatches; in particular, verify target-role trust before accepting cross-cloud role-assumption paths.
+5. Implement IAM condition evaluation.
+6. Document final findings, observed metrics, and mismatches.
 
 ## Final status summary
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cloud Security Digital Twin</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='12') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='15') }}">
   <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
 </head>
 <body>
@@ -14,9 +14,13 @@
       <h1>Attack-path visualization</h1>
       <p class="subtitle">Explore the graph generated from the LocalStack IAM and S3 state.</p>
     </div>
+    <nav class="view-tabs" role="tablist" aria-label="Dashboard views">
+      <button id="graphTab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="graphView">Graph explorer</button>
+      <button id="validationTab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="validationView">Validation lab</button>
+    </nav>
   </header>
 
-  <main class="layout">
+  <main id="graphView" class="layout view-panel" role="tabpanel" aria-labelledby="graphTab">
     <section class="graph-card">
       <div class="legend">
         <span><i class="swatch workload"></i>Workload</span>
@@ -71,6 +75,73 @@
       <ol id="paths" class="paths"></ol>
     </aside>
   </main>
-  <script src="{{ url_for('static', filename='app.js', v='14') }}"></script>
+
+  <main id="validationView" class="validation-view view-panel" role="tabpanel" aria-labelledby="validationTab" hidden>
+    <section class="validation-heading">
+      <div>
+        <p class="eyebrow">Scenario validation</p>
+        <h2>Validation Lab</h2>
+        <p class="validation-intro">Compare graph predictions with documented scenarios and recorded actions. Model checks are not observed attack results.</p>
+      </div>
+      <div class="validation-run">
+        <span id="validationEvidence" class="evidence-badge">Loading evidence…</span>
+        <span id="validationRun" class="run-id"></span>
+        <button id="refreshValidationButton" type="button">Refresh scenarios</button>
+      </div>
+    </section>
+
+    <p id="validationError" class="validation-error" role="alert" hidden></p>
+
+    <section class="validation-metrics" aria-label="Validation summary">
+      <article class="metric-card metric-model">
+        <span>Model checks</span>
+        <strong id="metricModel">—</strong>
+        <small>Predicted vs scenario expectation</small>
+      </article>
+      <article class="metric-card metric-observed">
+        <span>Observed scenarios</span>
+        <strong id="metricObserved">—</strong>
+        <small>Complete action evidence recorded</small>
+      </article>
+      <article class="metric-card metric-accuracy">
+        <span>Observed accuracy</span>
+        <strong id="metricAccuracy">—</strong>
+        <small>Scored only from completed paths</small>
+      </article>
+      <article class="metric-card metric-problems">
+        <span>Flagged scenarios</span>
+        <strong id="metricProblems">—</strong>
+        <small>Unsafe configuration or model gap</small>
+      </article>
+    </section>
+
+    <section class="validation-workspace">
+      <aside class="validation-card scenario-index">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Scenario catalog</p>
+            <h3>Choose a scenario</h3>
+          </div>
+          <span id="scenarioCount" class="count-badge">—</span>
+        </div>
+        <div id="scenarioList" class="scenario-list" aria-label="Validation scenarios"></div>
+      </aside>
+      <article id="scenarioDetail" class="validation-card scenario-detail" aria-live="polite">
+        <p class="empty-state">Loading scenario details…</p>
+      </article>
+    </section>
+
+    <section class="validation-footer">
+      <div class="snapshot-provenance">
+        <span class="footer-label">Base snapshot</span>
+        <span id="snapshotProvenance">Not loaded</span>
+      </div>
+      <details class="source-details">
+        <summary>External comparison resources <span id="sourceCount" class="count-badge">—</span></summary>
+        <div id="sourceList" class="source-grid"></div>
+      </details>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js', v='15') }}"></script>
 </body>
 </html>

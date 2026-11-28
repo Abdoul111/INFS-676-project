@@ -265,6 +265,255 @@
           }
         }
       ]
-    }
+    },
+  {
+    "title": "Validation Lab",
+    "reports": [
+      {
+        "id": "validation-evidence-key",
+        "title": "How to read this page",
+        "query": "**Blue** = positive control. **Green** = negative control. **Red** = unsafe configuration. **Amber** = model limitation. Model PASS means agreement with a scenario expectation only; observed accuracy remains **NOT SCORED** until controlled actions are recorded.",
+        "width": 24,
+        "height": 2,
+        "x": 0,
+        "y": 0,
+        "type": "text",
+        "selection": {},
+        "settings": {},
+        "schema": []
+      },
+      {
+        "id": "validation-model-checks",
+        "title": "Model checks passed",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true}) RETURN toString(r.modelPassCount) + '/' + toString(r.scenarioCount)",
+        "width": 6,
+        "height": 3,
+        "x": 0,
+        "y": 2,
+        "type": "value",
+        "selection": {},
+        "settings": {
+          "verticalAlign": "middle",
+          "textAlign": "center",
+          "fontSize": 46
+        },
+        "schema": []
+      },
+      {
+        "id": "validation-observed-count",
+        "title": "Scenarios with observed outcomes",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true}) RETURN r.fullyObservedScenarioCount",
+        "width": 6,
+        "height": 3,
+        "x": 6,
+        "y": 2,
+        "type": "value",
+        "selection": {},
+        "settings": {
+          "verticalAlign": "middle",
+          "textAlign": "center",
+          "fontSize": 46
+        },
+        "schema": []
+      },
+      {
+        "id": "validation-observed-accuracy",
+        "title": "Observed path accuracy",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true}) RETURN CASE WHEN r.accuracy IS NULL THEN 'NOT SCORED' ELSE toString(round(r.accuracy * 100)) + '%' END",
+        "width": 6,
+        "height": 3,
+        "x": 12,
+        "y": 2,
+        "type": "value",
+        "selection": {},
+        "settings": {
+          "verticalAlign": "middle",
+          "textAlign": "center",
+          "fontSize": 38
+        },
+        "schema": []
+      },
+      {
+        "id": "validation-problem-count",
+        "title": "Flagged scenarios",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true}) RETURN r.problematicScenarioCount",
+        "width": 6,
+        "height": 3,
+        "x": 18,
+        "y": 2,
+        "type": "value",
+        "selection": {},
+        "settings": {
+          "verticalAlign": "middle",
+          "textAlign": "center",
+          "fontSize": 46
+        },
+        "schema": []
+      },
+      {
+        "id": "validation-scenario-map",
+        "title": "Scenario evidence map",
+        "query": "MATCH p=(r:CloudTwinValidationRun {current: true})-[:HAS_SCENARIO]->(s:CloudTwinValidationScenario) RETURN p",
+        "width": 24,
+        "height": 6,
+        "x": 0,
+        "y": 5,
+        "type": "graph",
+        "schema": [
+          [
+            "CloudTwinValidationRun",
+            "runId",
+            "title",
+            "evidenceLevel"
+          ],
+          [
+            "CloudTwinValidationScenario",
+            "scenarioId",
+            "title",
+            "classification",
+            "modelStatus",
+            "observedStatus",
+            "problematic"
+          ]
+        ],
+        "selection": {
+          "CloudTwinValidationRun": "evidenceLevel",
+          "CloudTwinValidationScenario": "classification"
+        },
+        "settings": {
+          "refreshButtonEnabled": true,
+          "fullscreenEnabled": true,
+          "layout": "tree-left-right",
+          "nodeLabelFontSize": 2.5,
+          "relLabelFontSize": 1.5,
+          "styleRules": [
+            {
+              "field": "CloudTwinValidationScenario.classification",
+              "condition": "=",
+              "value": "positive-control",
+              "customization": "node color",
+              "customizationValue": "#2563EB"
+            },
+            {
+              "field": "CloudTwinValidationScenario.classification",
+              "condition": "=",
+              "value": "negative-control",
+              "customization": "node color",
+              "customizationValue": "#16A34A"
+            },
+            {
+              "field": "CloudTwinValidationScenario.classification",
+              "condition": "=",
+              "value": "problematic-edge-case",
+              "customization": "node color",
+              "customizationValue": "#DC2626"
+            },
+            {
+              "field": "CloudTwinValidationScenario.classification",
+              "condition": "=",
+              "value": "problematic-model-gap",
+              "customization": "node color",
+              "customizationValue": "#D97706"
+            }
+          ]
+        }
+      },
+      {
+        "id": "validation-scenario-results",
+        "title": "Predicted vs observed scenarios",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true})-[:HAS_SCENARIO]->(s:CloudTwinValidationScenario) RETURN s.title AS Scenario, s.classification AS Classification, CASE WHEN s.expectedReachable THEN 'REACHABLE' ELSE 'BLOCKED' END AS Expected, CASE WHEN s.predictedReachable THEN 'REACHABLE' ELSE 'BLOCKED' END AS Predicted, CASE WHEN s.observedReachable IS NULL THEN 'NOT EXECUTED' WHEN s.observedReachable THEN 'REACHABLE' ELSE 'BLOCKED' END AS Observed, s.modelStatus AS ModelCheck, s.observedStatus AS EvidenceStatus ORDER BY s.problematic DESC, s.title",
+        "width": 24,
+        "height": 6,
+        "x": 0,
+        "y": 11,
+        "type": "table",
+        "schema": [],
+        "selection": {},
+        "settings": {
+          "refreshButtonEnabled": true,
+          "fullscreenEnabled": true
+        }
+      },
+      {
+        "id": "validation-problem-scenarios",
+        "title": "Problem scenarios and known limitations",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true})-[:HAS_SCENARIO]->(s:CloudTwinValidationScenario) WHERE s.problematic = true RETURN s.title AS Scenario, s.classification AS Type, s.problemNotes AS WhyFlagged, s.predictedReachable AS PredictedReachable, s.observedStatus AS EvidenceStatus ORDER BY s.title",
+        "width": 12,
+        "height": 5,
+        "x": 0,
+        "y": 17,
+        "type": "table",
+        "schema": [],
+        "selection": {},
+        "settings": {
+          "refreshButtonEnabled": true,
+          "fullscreenEnabled": true
+        }
+      },
+      {
+        "id": "validation-action-checks",
+        "title": "Action-level checks",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true})-[:HAS_SCENARIO]->(s:CloudTwinValidationScenario)-[:HAS_CHECK]->(c:CloudTwinValidationCheck) RETURN s.title AS Scenario, c.action AS Action, c.resource AS Resource, c.expectedOutcome AS Expected, coalesce(c.observedOutcome, 'NOT EXECUTED') AS Observed, c.status AS Status, c.requiredForPath AS RequiredForPath ORDER BY s.title, c.action",
+        "width": 12,
+        "height": 5,
+        "x": 12,
+        "y": 17,
+        "type": "table",
+        "schema": [],
+        "selection": {},
+        "settings": {
+          "refreshButtonEnabled": true,
+          "fullscreenEnabled": true
+        }
+      },
+      {
+        "id": "validation-confusion-matrix",
+        "title": "Observed path metrics (unobserved scenarios are excluded)",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true}) RETURN r.truePositive AS TruePositive, r.falsePositive AS FalsePositive, r.falseNegative AS FalseNegative, r.trueNegative AS TrueNegative, r.precision AS Precision, r.recall AS Recall, r.accuracy AS Accuracy",
+        "width": 24,
+        "height": 3,
+        "x": 0,
+        "y": 22,
+        "type": "table",
+        "schema": [],
+        "selection": {},
+        "settings": {
+          "refreshButtonEnabled": true,
+          "fullscreenEnabled": true
+        }
+      },
+      {
+        "id": "validation-snapshot-provenance",
+        "title": "Source snapshot provenance",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true}) RETURN r.generatedAt AS ReportGeneratedAt, coalesce(r.snapshotCollectedAt, 'UNKNOWN') AS SnapshotCollectedAt, coalesce(r.snapshotRegion, 'UNKNOWN') AS Region, coalesce(r.snapshotEndpoint, 'UNKNOWN') AS Endpoint, r.evidenceLevel AS EvidenceLevel",
+        "width": 24,
+        "height": 2,
+        "x": 0,
+        "y": 25,
+        "type": "table",
+        "schema": [],
+        "selection": {},
+        "settings": {
+          "refreshButtonEnabled": true
+        }
+      },
+      {
+        "id": "validation-public-sources",
+        "title": "External validation resources",
+        "query": "MATCH (r:CloudTwinValidationRun {current: true})-[:REFERENCES_SOURCE]->(d:CloudTwinValidationSource) RETURN d.title AS Resource, d.kind AS Type, d.fit AS Relevance, d.caveat AS Limitation, d.license AS License, d.url AS URL ORDER BY d.kind",
+        "width": 24,
+        "height": 5,
+        "x": 0,
+        "y": 27,
+        "type": "table",
+        "schema": [],
+        "selection": {},
+        "settings": {
+          "refreshButtonEnabled": true,
+          "fullscreenEnabled": true
+        }
+      }
+    ]
+  }
   ]
 }
