@@ -1,0 +1,160 @@
+{
+  "sizes": [
+    10,
+    25,
+    50,
+    100,
+    200,
+    400
+  ],
+  "seeds": 3,
+  "perProbeSeconds": 0.0031550181716522227,
+  "perProbeSource": "controlplane-k3s-generated",
+  "workloadsPerNamespace": 5,
+  "rows": [
+    {
+      "workloads": 10,
+      "namespaces": 2,
+      "serviceAccounts": 14,
+      "bindings": 4,
+      "secrets": 4,
+      "candidateEdges": 711,
+      "candidateByLayer": {
+        "kubernetes": 574,
+        "cloud": 8,
+        "network": 117
+      },
+      "stateSeconds": 0.0006481336665729032,
+      "universeSeconds": 0.00011634600014076568,
+      "predict_v1": 0.000683646333300203,
+      "predictedEdges_v1": 17.333333333333332,
+      "predict_v2": 0.0016755306667164405,
+      "predictedEdges_v2": 27.333333333333332,
+      "predict_v3": 0.0018076496666405244,
+      "predictedEdges_v3": 27.666666666666668,
+      "blastRadiusSeconds": 1.54743333193134e-05,
+      "blastRadiusNodes": 3.3333333333333335,
+      "estimatedProbeSeconds": 2.24321792004473
+    },
+    {
+      "workloads": 25,
+      "namespaces": 5,
+      "serviceAccounts": 35,
+      "bindings": 7.333333333333333,
+      "secrets": 11,
+      "candidateEdges": 4635,
+      "candidateByLayer": {
+        "kubernetes": 3715,
+        "cloud": 24,
+        "network": 912
+      },
+      "stateSeconds": 0.0013055210000250856,
+      "universeSeconds": 0.0006677196666563153,
+      "predict_v1": 0.0019014543333166027,
+      "predictedEdges_v1": 38.333333333333336,
+      "predict_v2": 0.010473146333273084,
+      "predictedEdges_v2": 57,
+      "predict_v3": 0.01292594400009269,
+      "predictedEdges_v3": 470.3333333333333,
+      "blastRadiusSeconds": 0.00010861233333040825,
+      "blastRadiusNodes": 29.666666666666668,
+      "estimatedProbeSeconds": 14.623509225608052
+    },
+    {
+      "workloads": 50,
+      "namespaces": 10,
+      "serviceAccounts": 70,
+      "bindings": 17,
+      "secrets": 20.333333333333332,
+      "candidateEdges": 18565.333333333332,
+      "candidateByLayer": {
+        "kubernetes": 14870,
+        "cloud": 8,
+        "network": 3822
+      },
+      "stateSeconds": 0.0024550356667229303,
+      "universeSeconds": 0.00348907066669805,
+      "predict_v1": 0.0007652470000418058,
+      "predictedEdges_v1": 81.66666666666667,
+      "predict_v2": 0.060129509000034886,
+      "predictedEdges_v2": 129.33333333333334,
+      "predict_v3": 0.07579925100011072,
+      "predictedEdges_v3": 1792.6666666666667,
+      "blastRadiusSeconds": 0.0005820990000605283,
+      "blastRadiusNodes": 53.333333333333336,
+      "estimatedProbeSeconds": 58.573964029447396
+    },
+    {
+      "workloads": 100,
+      "namespaces": 20,
+      "serviceAccounts": 140,
+      "bindings": 32,
+      "secrets": 40,
+      "candidateEdges": 74697,
+      "candidateByLayer": {
+        "kubernetes": 59740,
+        "cloud": 8,
+        "network": 15444
+      },
+      "stateSeconds": 0.004833475333271053,
+      "universeSeconds": 0.019123611666752065,
+      "predict_v1": 0.0013822236666480119,
+      "predictedEdges_v1": 138.66666666666666,
+      "predict_v2": 0.3178224446665657,
+      "predictedEdges_v2": 212.33333333333334,
+      "predict_v3": 0.40130565433332777,
+      "predictedEdges_v3": 4439.333333333333,
+      "blastRadiusSeconds": 0.001856948999981493,
+      "blastRadiusNodes": 60.666666666666664,
+      "estimatedProbeSeconds": 235.6703923679061
+    },
+    {
+      "workloads": 200,
+      "namespaces": 40,
+      "serviceAccounts": 280,
+      "bindings": 60,
+      "secrets": 80.66666666666667,
+      "candidateEdges": 299140,
+      "candidateByLayer": {
+        "kubernetes": 239480,
+        "cloud": 8,
+        "network": 60098
+      },
+      "stateSeconds": 0.013288190999977209,
+      "universeSeconds": 0.055372612333409656,
+      "predict_v1": 0.002883047333398281,
+      "predictedEdges_v1": 240.66666666666666,
+      "predict_v2": 1.795871272666621,
+      "predictedEdges_v2": 375,
+      "predict_v3": 2.3579035366666026,
+      "predictedEdges_v3": 23914,
+      "blastRadiusSeconds": 0.011992527999988548,
+      "blastRadiusNodes": 163.66666666666666,
+      "estimatedProbeSeconds": 943.7921358680459
+    },
+    {
+      "workloads": 400,
+      "namespaces": 80,
+      "serviceAccounts": 560,
+      "bindings": 121.66666666666667,
+      "secrets": 161,
+      "candidateEdges": 1195423,
+      "candidateByLayer": {
+        "kubernetes": 959440,
+        "cloud": 174,
+        "network": 237405
+      },
+      "stateSeconds": 0.029386284666694944,
+      "universeSeconds": 0.2183537860000039,
+      "predict_v1": 0.007054917999994359,
+      "predictedEdges_v1": 492.3333333333333,
+      "predict_v2": 13.270480678666672,
+      "predictedEdges_v2": 703,
+      "predict_v3": 18.259508728666788,
+      "predictedEdges_v3": 96840.33333333333,
+      "blastRadiusSeconds": 0.06907025533337219,
+      "blastRadiusNodes": 350,
+      "estimatedProbeSeconds": 3771.581287811015
+    }
+  ]
+}

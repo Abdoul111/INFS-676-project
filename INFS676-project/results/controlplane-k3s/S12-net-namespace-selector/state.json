@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T02:32:43.399167+00:00",
+  "collectedAt": "2026-11-29T04:55:03.325221+00:00",
   "scope": {
     "namespaces": [
       "s12-guest",
@@ -6431,5 +6431,5 @@
       }
     ]
   },
-  "collectionSeconds": 1.311
+  "collectionSeconds": 1.193
 }

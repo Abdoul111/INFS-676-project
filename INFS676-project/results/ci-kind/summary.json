@@ -99,6 +99,7 @@
     ],
     "finishedAt": "2026-11-29T03:05:04.846827+00:00"
   },
+  "remediation": null,
   "posture": {
     "engine": "opa binary",
     "scenarioLevel": {

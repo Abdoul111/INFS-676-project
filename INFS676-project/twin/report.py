@@ -53,7 +53,9 @@ def write_report(out_dir, summary):
                   f"{fixes['withSurvivingPaths']} left a surviving attack path. "
                   f"Twin pre-deployment prediction of the residual sensitive blast radius correct for "
                   f"{fixes['twinCorrect']}/{fixes['count']}; OPA what-if on the baseline graph correct for "
-                  f"{fixes['whatifCorrect']}/{fixes['whatifEvaluated']}.", "",
+                  f"{fixes['whatifCorrect']}/{fixes['whatifEvaluated']}."
+                  + (f" Not measurable without a dataplane (network fixes): {', '.join(fixes['notMeasured'])}."
+                     if fixes.get("notMeasured") else ""), "",
                   "| Fix | Title | Baseline reach | What-if predicted | Twin predicted | Observed after fix | Effective | Safe |",
                   "|---|---|---|---|---|---|---|---|"]
         for row in fixes["rows"]:
@@ -61,7 +63,8 @@ def write_report(out_dir, summary):
             whatif = "–" if r["whatifPredicted"] is None else names(r["whatifPredicted"])
             lines.append(f"| {row['id']} | {row['title']} | {names(r['baselineObserved'])} | {whatif} | "
                          f"{names(r['twinPredicted'])} | {names(r['observed'])} | "
-                         f"{'yes' if row['effective'] else '**no**'} | {'yes' if row['operationallySafe'] else '**no**'} |")
+                         f"{'–' if row['effective'] is None else 'yes' if row['effective'] else '**no**'} | "
+                         f"{'–' if row['operationallySafe'] is None else 'yes' if row['operationallySafe'] else '**no**'} |")
         lines.append("")
     posture = summary.get("posture")
     if posture:

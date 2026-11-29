@@ -1,0 +1,644 @@
+{
+  "type": "bundle",
+  "id": "bundle--d04bed0e-7825-5bff-8bb9-5c4cc97785e4",
+  "objects": [
+    {
+      "type": "identity",
+      "spec_version": "2.1",
+      "id": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Cloud Security Digital Twin (INFS676 research project)",
+      "identity_class": "organization"
+    },
+    {
+      "type": "identity",
+      "spec_version": "2.1",
+      "id": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "created": "2022-08-02T19:34:35.143Z",
+      "modified": "2022-08-02T19:34:35.143Z",
+      "name": "MITRE Center for Threat-Informed Defense",
+      "identity_class": "organization"
+    },
+    {
+      "type": "extension-definition",
+      "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+      "spec_version": "2.1",
+      "name": "Attack Flow",
+      "description": "Extends STIX 2.1 with features to create Attack Flows.",
+      "created": "2022-08-02T19:34:35.143Z",
+      "modified": "2022-08-02T19:34:35.143Z",
+      "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+      "version": "2.0.0",
+      "extension_types": [
+        "new-sdo"
+      ],
+      "external_references": [
+        {
+          "source_name": "Documentation",
+          "description": "Documentation for Attack Flow",
+          "url": "https://center-for-threat-informed-defense.github.io/attack-flow"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--3673bbde-ec35-56fb-ae2a-c1cabcff97ff",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Valid Accounts: Cloud Accounts",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1078.004",
+          "url": "https://attack.mitre.org/techniques/T1078/004/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "defense-evasion"
+        },
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "persistence"
+        },
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "privilege-escalation"
+        },
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "initial-access"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Exploit Public-Facing Application",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1190",
+          "url": "https://attack.mitre.org/techniques/T1190/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "initial-access"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--ae105d14-c208-5f70-aac0-bda8cb786b97",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Exploitation of Remote Services",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1210",
+          "url": "https://attack.mitre.org/techniques/T1210/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "lateral-movement"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Steal Application Access Token",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1528",
+          "url": "https://attack.mitre.org/techniques/T1528/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "credential-access"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Data from Cloud Storage",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1530",
+          "url": "https://attack.mitre.org/techniques/T1530/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "collection"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Unsecured Credentials: Container API",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1552.007",
+          "url": "https://attack.mitre.org/techniques/T1552/007/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "credential-access"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--be3074a6-44b2-5641-8b18-d6cacc6dd608",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Container Administration Command",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1609",
+          "url": "https://attack.mitre.org/techniques/T1609/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "execution"
+        }
+      ]
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--641f74f5-d3ca-54cb-8602-f2e24b66a2c4",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-n0/w0",
+      "description": "workload gen-12-n0/w0",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--68ce674f-68d8-5689-8ac6-10857ca941d6",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Exploit Public-Facing Application",
+      "technique_id": "T1190",
+      "technique_ref": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
+      "tactic_id": "TA0001",
+      "description": "Assumed initial compromise of workload gen-12-n0/w0 (scenario starting point).",
+      "asset_refs": [
+        "attack-asset--641f74f5-d3ca-54cb-8602-f2e24b66a2c4"
+      ],
+      "effect_refs": [
+        "attack-action--6d718a4e-d0a9-56dc-a865-66e729ccafb5"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--2a31625a-5b5e-5344-9c5b-3bdfd6a17b80",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-n0/w0-sa",
+      "description": "sa gen-12-n0/w0-sa",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--6d718a4e-d0a9-56dc-a865-66e729ccafb5",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Steal Application Access Token",
+      "technique_id": "T1528",
+      "technique_ref": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
+      "description": "gen-12-n0/w0 uses the ServiceAccount token mounted in gen-12-n0/w0-sa. Observed in the lab (run controlplane-k3s-generated); predicted by v1, v2, v3.",
+      "asset_refs": [
+        "attack-asset--2a31625a-5b5e-5344-9c5b-3bdfd6a17b80"
+      ],
+      "effect_refs": [
+        "attack-action--f45a1cc6-8ee2-59cf-a2b3-bf42eeaeb2da",
+        "attack-action--16238c24-bfeb-57ae-8104-e5a486b2d421",
+        "attack-action--cd93507c-0dae-57fb-9be5-85f8ec22055c"
+      ],
+      "x_twin_edge": [
+        "workload:gen-12-n0/w0",
+        "token",
+        "sa:gen-12-n0/w0-sa"
+      ],
+      "x_twin_predicted_by": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--67e53d0a-1d4d-5430-a977-4d824eb320ed",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-n0/cloud-keys",
+      "description": "secret gen-12-n0/cloud-keys",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--f45a1cc6-8ee2-59cf-a2b3-bf42eeaeb2da",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Unsecured Credentials: Container API",
+      "technique_id": "T1552.007",
+      "technique_ref": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
+      "description": "gen-12-n0/w0-sa reads Secret gen-12-n0/cloud-keys. Observed in the lab (run controlplane-k3s-generated); predicted by v1, v2, v3.",
+      "asset_refs": [
+        "attack-asset--67e53d0a-1d4d-5430-a977-4d824eb320ed"
+      ],
+      "effect_refs": [
+        "attack-action--8e770f16-ad15-56ea-8882-564a2409ecba"
+      ],
+      "x_twin_edge": [
+        "sa:gen-12-n0/w0-sa",
+        "read_secret",
+        "secret:gen-12-n0/cloud-keys"
+      ],
+      "x_twin_predicted_by": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--ff12d21e-5a04-583f-ad26-8ac1e69c47ca",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-ci",
+      "description": "iam arn:aws:iam::123456789012:user/gen-12-ci",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--8e770f16-ad15-56ea-8882-564a2409ecba",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Valid Accounts: Cloud Accounts",
+      "technique_id": "T1078.004",
+      "technique_ref": "attack-pattern--3673bbde-ec35-56fb-ae2a-c1cabcff97ff",
+      "description": "gen-12-n0/cloud-keys authenticates to AWS as gen-12-ci. Observed in the lab (run controlplane-k3s-generated); predicted by v2, v3.",
+      "asset_refs": [
+        "attack-asset--ff12d21e-5a04-583f-ad26-8ac1e69c47ca"
+      ],
+      "effect_refs": [
+        "attack-action--050bd7fb-a493-5aae-adc0-82a060455842",
+        "attack-action--9295cc7d-06ff-5e66-9217-634043b71e27"
+      ],
+      "x_twin_edge": [
+        "secret:gen-12-n0/cloud-keys",
+        "secret_creds",
+        "iam:arn:aws:iam::123456789012:user/gen-12-ci"
+      ],
+      "x_twin_predicted_by": [
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--c4aec2f2-d103-5e9f-a15c-021aa9a07a82",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-data/ops/b.csv",
+      "description": "s3 gen-12-data/ops/b.csv",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--050bd7fb-a493-5aae-adc0-82a060455842",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Data from Cloud Storage",
+      "technique_id": "T1530",
+      "technique_ref": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
+      "description": "gen-12-ci downloads object gen-12-data/ops/b.csv. Observed in the lab (run controlplane-k3s-generated); predicted by v2, v3.",
+      "asset_refs": [
+        "attack-asset--c4aec2f2-d103-5e9f-a15c-021aa9a07a82"
+      ],
+      "x_twin_edge": [
+        "iam:arn:aws:iam::123456789012:user/gen-12-ci",
+        "read_object",
+        "s3:gen-12-data/ops/b.csv"
+      ],
+      "x_twin_predicted_by": [
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--7f3e24b0-c17f-5311-b156-81b876cc92fc",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-data/finance/a.csv",
+      "description": "s3 gen-12-data/finance/a.csv",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--9295cc7d-06ff-5e66-9217-634043b71e27",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Data from Cloud Storage",
+      "technique_id": "T1530",
+      "technique_ref": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
+      "description": "gen-12-ci downloads object gen-12-data/finance/a.csv. Observed in the lab (run controlplane-k3s-generated); predicted by v2, v3.",
+      "asset_refs": [
+        "attack-asset--7f3e24b0-c17f-5311-b156-81b876cc92fc"
+      ],
+      "x_twin_edge": [
+        "iam:arn:aws:iam::123456789012:user/gen-12-ci",
+        "read_object",
+        "s3:gen-12-data/finance/a.csv"
+      ],
+      "x_twin_predicted_by": [
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--0a178ebb-de35-5921-a42b-632e314622ba",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-n0/secret-0",
+      "description": "secret gen-12-n0/secret-0",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--16238c24-bfeb-57ae-8104-e5a486b2d421",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Unsecured Credentials: Container API",
+      "technique_id": "T1552.007",
+      "technique_ref": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
+      "description": "gen-12-n0/w0-sa reads Secret gen-12-n0/secret-0. Observed in the lab (run controlplane-k3s-generated); predicted by v1, v2, v3.",
+      "asset_refs": [
+        "attack-asset--0a178ebb-de35-5921-a42b-632e314622ba"
+      ],
+      "x_twin_edge": [
+        "sa:gen-12-n0/w0-sa",
+        "read_secret",
+        "secret:gen-12-n0/secret-0"
+      ],
+      "x_twin_predicted_by": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--7b50a034-2626-517f-9937-3ed68eb70e9e",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "gen-12-n0/secret-1",
+      "description": "secret gen-12-n0/secret-1",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--cd93507c-0dae-57fb-9be5-85f8ec22055c",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "name": "Unsecured Credentials: Container API",
+      "technique_id": "T1552.007",
+      "technique_ref": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
+      "description": "gen-12-n0/w0-sa reads Secret gen-12-n0/secret-1. Observed in the lab (run controlplane-k3s-generated); predicted by v1, v2, v3.",
+      "asset_refs": [
+        "attack-asset--7b50a034-2626-517f-9937-3ed68eb70e9e"
+      ],
+      "x_twin_edge": [
+        "sa:gen-12-n0/w0-sa",
+        "read_secret",
+        "secret:gen-12-n0/secret-1"
+      ],
+      "x_twin_predicted_by": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-flow",
+      "spec_version": "2.1",
+      "id": "attack-flow--de425ac8-b3b9-5cfb-a267-e6fc99ab7a59",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "G012-generated: observed attack paths",
+      "scope": "incident",
+      "start_refs": [
+        "attack-action--68ce674f-68d8-5689-8ac6-10857ca941d6"
+      ],
+      "description": "Attack paths executed by the ground-truth oracle from gen-12-n0/w0 to 5 sensitive target(s).",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "report",
+      "spec_version": "2.1",
+      "id": "report--85020103-827b-5b87-9047-24ad3721c20f",
+      "created": "2026-11-29T05:01:09.091Z",
+      "modified": "2026-11-29T05:01:09.091Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "published": "2026-11-29T05:01:09.091Z",
+      "name": "G012-generated: Generated configuration (seed 12)",
+      "report_types": [
+        "attack-pattern"
+      ],
+      "description": "Random configuration: 3 namespaces, 3 workloads each, seed 12.\n\nHypothesis: Model accuracy on configurations nobody hand-wrote.\n\nMeasured in run controlplane-k3s-generated: v1 precision 0.913, recall 0.6176, blast-radius Jaccard 0.3636; v2 precision 0.9655, recall 0.8235, blast-radius Jaccard 0.6364; v3 precision 0.9655, recall 0.8235, blast-radius Jaccard 0.6364",
+      "object_refs": [
+        "attack-pattern--3673bbde-ec35-56fb-ae2a-c1cabcff97ff",
+        "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
+        "attack-pattern--ae105d14-c208-5f70-aac0-bda8cb786b97",
+        "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
+        "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
+        "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
+        "attack-pattern--be3074a6-44b2-5641-8b18-d6cacc6dd608",
+        "attack-asset--641f74f5-d3ca-54cb-8602-f2e24b66a2c4",
+        "attack-action--68ce674f-68d8-5689-8ac6-10857ca941d6",
+        "attack-asset--2a31625a-5b5e-5344-9c5b-3bdfd6a17b80",
+        "attack-action--6d718a4e-d0a9-56dc-a865-66e729ccafb5",
+        "attack-asset--67e53d0a-1d4d-5430-a977-4d824eb320ed",
+        "attack-action--f45a1cc6-8ee2-59cf-a2b3-bf42eeaeb2da",
+        "attack-asset--ff12d21e-5a04-583f-ad26-8ac1e69c47ca",
+        "attack-action--8e770f16-ad15-56ea-8882-564a2409ecba",
+        "attack-asset--c4aec2f2-d103-5e9f-a15c-021aa9a07a82",
+        "attack-action--050bd7fb-a493-5aae-adc0-82a060455842",
+        "attack-asset--7f3e24b0-c17f-5311-b156-81b876cc92fc",
+        "attack-action--9295cc7d-06ff-5e66-9217-634043b71e27",
+        "attack-asset--0a178ebb-de35-5921-a42b-632e314622ba",
+        "attack-action--16238c24-bfeb-57ae-8104-e5a486b2d421",
+        "attack-asset--7b50a034-2626-517f-9937-3ed68eb70e9e",
+        "attack-action--cd93507c-0dae-57fb-9be5-85f8ec22055c",
+        "attack-flow--de425ac8-b3b9-5cfb-a267-e6fc99ab7a59"
+      ],
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1552.007",
+          "url": "https://attack.mitre.org/techniques/T1552/007/"
+        },
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1609",
+          "url": "https://attack.mitre.org/techniques/T1609/"
+        },
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1210",
+          "url": "https://attack.mitre.org/techniques/T1210/"
+        },
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1530",
+          "url": "https://attack.mitre.org/techniques/T1530/"
+        }
+      ],
+      "labels": [
+        "generated"
+      ]
+    }
+  ]
+}

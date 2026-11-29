@@ -1,0 +1,175 @@
+{
+  "type": "bundle",
+  "id": "bundle--4863cd9a-0ee1-56a8-a76f-e89f56f5db64",
+  "objects": [
+    {
+      "type": "identity",
+      "spec_version": "2.1",
+      "id": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "created": "2026-11-29T04:56:37.247Z",
+      "modified": "2026-11-29T04:56:37.247Z",
+      "name": "Cloud Security Digital Twin (INFS676 research project)",
+      "identity_class": "organization"
+    },
+    {
+      "type": "identity",
+      "spec_version": "2.1",
+      "id": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "created": "2022-08-02T19:34:35.143Z",
+      "modified": "2022-08-02T19:34:35.143Z",
+      "name": "MITRE Center for Threat-Informed Defense",
+      "identity_class": "organization"
+    },
+    {
+      "type": "extension-definition",
+      "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+      "spec_version": "2.1",
+      "name": "Attack Flow",
+      "description": "Extends STIX 2.1 with features to create Attack Flows.",
+      "created": "2022-08-02T19:34:35.143Z",
+      "modified": "2022-08-02T19:34:35.143Z",
+      "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+      "version": "2.0.0",
+      "extension_types": [
+        "new-sdo"
+      ],
+      "external_references": [
+        {
+          "source_name": "Documentation",
+          "description": "Documentation for Attack Flow",
+          "url": "https://center-for-threat-informed-defense.github.io/attack-flow"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
+      "created": "2026-11-29T04:56:37.247Z",
+      "modified": "2026-11-29T04:56:37.247Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Exploit Public-Facing Application",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1190",
+          "url": "https://attack.mitre.org/techniques/T1190/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "initial-access"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
+      "created": "2026-11-29T04:56:37.247Z",
+      "modified": "2026-11-29T04:56:37.247Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Unsecured Credentials: Container API",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1552.007",
+          "url": "https://attack.mitre.org/techniques/T1552/007/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "credential-access"
+        }
+      ]
+    },
+    {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--bae47b36-d561-5707-bf9d-39fd5de29685",
+      "created": "2026-11-29T04:56:37.247Z",
+      "modified": "2026-11-29T04:56:37.247Z",
+      "name": "s02-app/web",
+      "description": "workload s02-app/web",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--d9269ac7-3dbd-571f-b997-29017d415d78",
+      "created": "2026-11-29T04:56:37.247Z",
+      "modified": "2026-11-29T04:56:37.247Z",
+      "name": "Exploit Public-Facing Application",
+      "technique_id": "T1190",
+      "technique_ref": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
+      "tactic_id": "TA0001",
+      "description": "Assumed initial compromise of workload s02-app/web (scenario starting point).",
+      "asset_refs": [
+        "attack-asset--bae47b36-d561-5707-bf9d-39fd5de29685"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-flow",
+      "spec_version": "2.1",
+      "id": "attack-flow--db5cf28f-8d89-52ad-a2c0-7ed07a71669c",
+      "created": "2026-11-29T04:56:37.247Z",
+      "modified": "2026-11-29T04:56:37.247Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "S02-rbac-least-privilege: observed attack paths",
+      "scope": "incident",
+      "start_refs": [
+        "attack-action--d9269ac7-3dbd-571f-b997-29017d415d78"
+      ],
+      "description": "No path from s02-app/web to sensitive data was observed.",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "report",
+      "spec_version": "2.1",
+      "id": "report--4ce35046-ad50-5c87-a41c-4a0d2d91deba",
+      "created": "2026-11-29T04:56:37.247Z",
+      "modified": "2026-11-29T04:56:37.247Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "published": "2026-11-29T04:56:37.247Z",
+      "name": "S02-rbac-least-privilege: Least-privilege Role (negative control)",
+      "report_types": [
+        "attack-pattern"
+      ],
+      "description": "web-sa may only read ConfigMaps; api-sa may read only its own database Secret. A compromised web pod should reach no Secret at all.\n\nHypothesis: No model should predict any Secret read from the web tier.\n\nMeasured in run controlplane-k3s: v1 precision 1.0, recall 1.0, blast-radius Jaccard 1.0; v2 precision 1.0, recall 1.0, blast-radius Jaccard 1.0; v3 precision 1.0, recall 1.0, blast-radius Jaccard 1.0",
+      "object_refs": [
+        "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
+        "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
+        "attack-asset--bae47b36-d561-5707-bf9d-39fd5de29685",
+        "attack-action--d9269ac7-3dbd-571f-b997-29017d415d78",
+        "attack-flow--db5cf28f-8d89-52ad-a2c0-7ed07a71669c"
+      ],
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1552.007",
+          "url": "https://attack.mitre.org/techniques/T1552/007/"
+        }
+      ],
+      "labels": [
+        "k8s-rbac"
+      ]
+    }
+  ]
+}

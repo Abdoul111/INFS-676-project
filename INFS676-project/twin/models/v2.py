@@ -133,6 +133,21 @@ def _trust_decision(trust, caller_arn, account):
     return "named" if named else "root" if root else "none"
 
 
+def trust_only_assumption(state, source, target):
+    """True when AWS would allow ``source`` to assume ``target`` purely because the
+    trust policy names it, without any identity-policy grant.  The cloud sandbox
+    denies this case (oracle self-test check ``trust-named-only``)."""
+    roles = {iam_id(r["arn"]): r for r in state["cloud"]["roles"]}
+    documents = {iam_id(r["arn"]): r["policies"] for r in state["cloud"]["roles"]}
+    documents.update({iam_id(u["arn"]): u["policies"] for u in state["cloud"]["users"]})
+    if target not in roles or source not in documents:
+        return False
+    role = roles[target]
+    identity = identity_decision(documents[source], "sts:AssumeRole", role["arn"])
+    return identity == "implicit-deny" and _trust_decision(
+        role["trustPolicy"], source[len("iam:"):], role["arn"].split(":")[4]) == "named"
+
+
 def predict(state, universe, network):
     kubernetes, cloud = state["kubernetes"], state["cloud"]
     rbac = Rbac(kubernetes)

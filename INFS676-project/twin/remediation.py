@@ -94,17 +94,25 @@ def validate(scenario, fix, baseline, run_once, cluster, sandbox, dataplane):
         edge = tuple(edge)
         outcome = probes.get(edge, {}).get("outcome", "not-in-universe")
         preserve.append({"edge": list(edge), "outcome": outcome, "kept": outcome == "allow"})
-    surviving = shortest_paths((observed & measured) | structural_edges(state), start, set(residual["observed"]))
+    # Paths that still reach a target the fix was meant to protect: what an adapting attacker uses.
+    surviving = shortest_paths((observed & measured) | structural_edges(state), start,
+                               set(residual["observed"]) & intent)
     observed_set = set(residual["observed"])
+    unmeasured = scenario.needs_dataplane and not dataplane
+
+    def judged(value):
+        return None if unmeasured else value
+
     return {
         "id": fix["id"], "scenario": scenario.id, "title": fix["title"], "rationale": fix.get("rationale", ""),
         "mitigation": fix.get("mitigation"), "intent": sorted(intent),
         "residualSensitive": residual,
-        "effective": not (intent & observed_set),
-        "whatifCorrect": None if whatif_edges is None else set(residual["whatifPredicted"]) == observed_set,
-        "twinCorrect": set(residual["twinPredicted"]) == observed_set,
+        "measured": not unmeasured,
+        "effective": judged(not (intent & observed_set)),
+        "whatifCorrect": None if whatif_edges is None or unmeasured else set(residual["whatifPredicted"]) == observed_set,
+        "twinCorrect": judged(set(residual["twinPredicted"]) == observed_set),
         "preserve": preserve,
-        "operationallySafe": all(p["kept"] for p in preserve if p["outcome"] != "skipped"),
+        "operationallySafe": judged(all(p["kept"] for p in preserve if p["outcome"] != "skipped")),
         "preserveUnmeasured": [p["edge"] for p in preserve if p["outcome"] in ("skipped", "not-in-universe")],
         "survivingPaths": {t: [list(e) for e in path] for t, path in surviving.items()},
         "removedTargets": sorted(set(residual["baselineObserved"]) - observed_set),
@@ -118,15 +126,17 @@ def validate(scenario, fix, baseline, run_once, cluster, sandbox, dataplane):
 def summarize(rows):
     if not rows:
         return None
-    measured = [r for r in rows if r["whatifCorrect"] is not None]
+    judged = [r for r in rows if r.get("measured", True)]
+    measured = [r for r in judged if r["whatifCorrect"] is not None]
     return {
-        "count": len(rows),
-        "effective": sum(r["effective"] for r in rows),
-        "operationallySafe": sum(r["operationallySafe"] for r in rows),
-        "twinCorrect": sum(r["twinCorrect"] for r in rows),
-        "whatifCorrect": sum(r["whatifCorrect"] for r in measured),
+        "count": len(judged),
+        "notMeasured": [r["id"] for r in rows if not r.get("measured", True)],
+        "effective": sum(bool(r["effective"]) for r in judged),
+        "operationallySafe": sum(bool(r["operationallySafe"]) for r in judged),
+        "twinCorrect": sum(bool(r["twinCorrect"]) for r in judged),
+        "whatifCorrect": sum(bool(r["whatifCorrect"]) for r in measured),
         "whatifEvaluated": len(measured),
-        "withSurvivingPaths": sum(bool(r["survivingPaths"]) for r in rows),
+        "withSurvivingPaths": sum(bool(r["survivingPaths"]) for r in judged),
         "rows": [{k: r[k] for k in ("id", "scenario", "title", "effective", "operationallySafe", "twinCorrect",
                                      "whatifCorrect", "residualSensitive", "removedTargets", "mitigation")}
                  for r in rows],

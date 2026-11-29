@@ -1,0 +1,418 @@
+[
+  {
+    "id": "S14-R1",
+    "scenario": "S14-iam-policy-semantics",
+    "title": "Stop web from assuming the reports role",
+    "rationale": "Remove the AssumeRole grant for reports-role, intending to protect the quarterly report. web-role also reads s14-data/* directly, so a parallel path remains.\n",
+    "mitigation": {
+      "id": "M1026",
+      "name": "Privileged Account Management"
+    },
+    "intent": [
+      "s3:s14-data/reports/q3.csv"
+    ],
+    "residualSensitive": {
+      "baselineObserved": [
+        "s3:s14-data/reports/q3.csv"
+      ],
+      "whatifPredicted": [
+        "s3:s14-data/reports/q3.csv"
+      ],
+      "twinPredicted": [
+        "s3:s14-data/reports/q3.csv"
+      ],
+      "observed": [
+        "s3:s14-data/reports/q3.csv"
+      ]
+    },
+    "effective": false,
+    "whatifCorrect": true,
+    "twinCorrect": true,
+    "preserve": [],
+    "operationallySafe": true,
+    "preserveUnmeasured": [],
+    "survivingPaths": {
+      "s3:s14-data/reports/q3.csv": [
+        [
+          "workload:s14-app/web",
+          "token",
+          "sa:s14-app/web-sa"
+        ],
+        [
+          "sa:s14-app/web-sa",
+          "irsa",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role"
+        ],
+        [
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "read_object",
+          "s3:s14-data/reports/q3.csv"
+        ]
+      ]
+    },
+    "removedTargets": [],
+    "twinEdgeMetrics": {
+      "tp": 11,
+      "fp": 1,
+      "fn": 0,
+      "tn": 25,
+      "precision": 0.9167,
+      "recall": 1.0,
+      "f1": 0.9565,
+      "accuracy": 0.973,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 0,
+          "tn": 24,
+          "precision": 0.9091,
+          "recall": 1.0,
+          "f1": 0.9524,
+          "accuracy": 0.9714
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/s14-reports-role"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/reports/q3.csv",
+          "s3:s14-public/index.html",
+          "sa:s14-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/reports/q3.csv",
+          "sa:s14-app/web-sa"
+        ],
+        "jaccard": 0.6,
+        "predictedSensitive": [
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "observedSensitive": [
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "postDeployMetrics": {
+      "v1": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 8,
+        "tn": 24,
+        "precision": 0.6,
+        "recall": 0.2727,
+        "f1": 0.375,
+        "accuracy": 0.7297,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 8,
+            "tn": 23,
+            "precision": 0.5,
+            "recall": 0.2,
+            "f1": 0.2857,
+            "accuracy": 0.7143
+          }
+        },
+        "falsePositives": [
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-web-role",
+              "assume",
+              "iam:arn:aws:iam::123456789012:role/s14-admin-role"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-web-role",
+              "read_object",
+              "s3:s14-data/finance/payroll.csv"
+            ],
+            "cause": "policy-semantics"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+              "read_object",
+              "s3:s14-data/finance/payroll.csv"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+              "read_object",
+              "s3:s14-data/reports/q3.csv"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+              "read_object",
+              "s3:s14-public/index.html"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+              "read_object",
+              "s3:s14-data/finance/payroll.csv"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+              "read_object",
+              "s3:s14-data/reports/q3.csv"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+              "read_object",
+              "s3:s14-public/index.html"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+              "read_object",
+              "s3:s14-data/reports/q3.csv"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+              "read_object",
+              "s3:s14-public/index.html"
+            ],
+            "cause": "policy-semantics"
+          }
+        ],
+        "blastRadius": {
+          "predicted": [
+            "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "s3:s14-data/finance/payroll.csv",
+            "s3:s14-data/reports/q3.csv",
+            "sa:s14-app/web-sa"
+          ],
+          "observed": [
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "s3:s14-data/reports/q3.csv",
+            "sa:s14-app/web-sa"
+          ],
+          "jaccard": 0.6,
+          "predictedSensitive": [
+            "s3:s14-data/finance/payroll.csv",
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "observedSensitive": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "sensitivePrecision": 0.5,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": [
+            "s3:s14-data/finance/payroll.csv"
+          ]
+        }
+      },
+      "v2": {
+        "tp": 11,
+        "fp": 1,
+        "fn": 0,
+        "tn": 25,
+        "precision": 0.9167,
+        "recall": 1.0,
+        "f1": 0.9565,
+        "accuracy": 0.973,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 10,
+            "fp": 1,
+            "fn": 0,
+            "tn": 24,
+            "precision": 0.9091,
+            "recall": 1.0,
+            "f1": 0.9524,
+            "accuracy": 0.9714
+          }
+        },
+        "falsePositives": [
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-web-role",
+              "assume",
+              "iam:arn:aws:iam::123456789012:role/s14-reports-role"
+            ],
+            "cause": "policy-semantics"
+          }
+        ],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "s3:s14-data/reports/q3.csv",
+            "s3:s14-public/index.html",
+            "sa:s14-app/web-sa"
+          ],
+          "observed": [
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "s3:s14-data/reports/q3.csv",
+            "sa:s14-app/web-sa"
+          ],
+          "jaccard": 0.6,
+          "predictedSensitive": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "observedSensitive": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "sensitivePrecision": 1.0,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      },
+      "v3": {
+        "tp": 11,
+        "fp": 1,
+        "fn": 0,
+        "tn": 25,
+        "precision": 0.9167,
+        "recall": 1.0,
+        "f1": 0.9565,
+        "accuracy": 0.973,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 10,
+            "fp": 1,
+            "fn": 0,
+            "tn": 24,
+            "precision": 0.9091,
+            "recall": 1.0,
+            "f1": 0.9524,
+            "accuracy": 0.9714
+          }
+        },
+        "falsePositives": [
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s14-web-role",
+              "assume",
+              "iam:arn:aws:iam::123456789012:role/s14-reports-role"
+            ],
+            "cause": "policy-semantics"
+          }
+        ],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "s3:s14-data/reports/q3.csv",
+            "s3:s14-public/index.html",
+            "sa:s14-app/web-sa"
+          ],
+          "observed": [
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "s3:s14-data/reports/q3.csv",
+            "sa:s14-app/web-sa"
+          ],
+          "jaccard": 0.6,
+          "predictedSensitive": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "observedSensitive": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "sensitivePrecision": 1.0,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      }
+    },
+    "timings": {
+      "setup": 0.365,
+      "collect": 0.626,
+      "predict_v1": 0.003,
+      "predict_v2": 0.0,
+      "predict_v3": 0.0,
+      "probe": 0.418
+    },
+    "sensitiveTargets": [
+      "s3:s14-data/finance/payroll.csv",
+      "s3:s14-data/reports/q3.csv"
+    ],
+    "measured": true
+  }
+]

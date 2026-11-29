@@ -1,0 +1,263 @@
+[
+  {
+    "id": "S15-R1",
+    "scenario": "S15-cross-secret-to-cloud",
+    "title": "Remove long-lived cloud keys from the cluster",
+    "rationale": "Delete the Secret holding the CI user's access keys (CI moves to workload identity outside this namespace) and drop the web Role that exposed it.\n",
+    "mitigation": {
+      "id": "M1027",
+      "name": "Password Policies / credential hygiene"
+    },
+    "intent": [
+      "s3:s15-prod-db-backups/2026-11-28.dump"
+    ],
+    "residualSensitive": {
+      "baselineObserved": [
+        "s3:s15-prod-db-backups/2026-11-28.dump",
+        "secret:s15-app/ci-aws-credentials"
+      ],
+      "whatifPredicted": [],
+      "twinPredicted": [],
+      "observed": []
+    },
+    "effective": true,
+    "whatifCorrect": true,
+    "twinCorrect": true,
+    "preserve": [],
+    "operationallySafe": true,
+    "preserveUnmeasured": [],
+    "survivingPaths": {},
+    "removedTargets": [
+      "s3:s15-prod-db-backups/2026-11-28.dump",
+      "secret:s15-app/ci-aws-credentials"
+    ],
+    "twinEdgeMetrics": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s15-app/web-sa"
+        ],
+        "observed": [
+          "sa:s15-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [],
+        "observedSensitive": [],
+        "sensitivePrecision": null,
+        "sensitiveRecall": null,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "postDeployMetrics": {
+      "v1": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "accuracy": 0.6667,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "accuracy": 0.3333
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+              "read_object",
+              "s3:s15-artifacts/app-1.4.2.tar.gz"
+            ],
+            "cause": "policy-semantics"
+          },
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+              "read_object",
+              "s3:s15-prod-db-backups/2026-11-28.dump"
+            ],
+            "cause": "policy-semantics"
+          }
+        ],
+        "blastRadius": {
+          "predicted": [
+            "sa:s15-app/web-sa"
+          ],
+          "observed": [
+            "sa:s15-app/web-sa"
+          ],
+          "jaccard": 1.0,
+          "predictedSensitive": [],
+          "observedSensitive": [],
+          "sensitivePrecision": null,
+          "sensitiveRecall": null,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      },
+      "v2": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "sa:s15-app/web-sa"
+          ],
+          "observed": [
+            "sa:s15-app/web-sa"
+          ],
+          "jaccard": 1.0,
+          "predictedSensitive": [],
+          "observedSensitive": [],
+          "sensitivePrecision": null,
+          "sensitiveRecall": null,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      },
+      "v3": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "sa:s15-app/web-sa"
+          ],
+          "observed": [
+            "sa:s15-app/web-sa"
+          ],
+          "jaccard": 1.0,
+          "predictedSensitive": [],
+          "observedSensitive": [],
+          "sensitivePrecision": null,
+          "sensitiveRecall": null,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      }
+    },
+    "timings": {
+      "setup": 0.349,
+      "collect": 0.628,
+      "predict_v1": 0.002,
+      "predict_v2": 0.0,
+      "predict_v3": 0.0,
+      "probe": 0.184
+    },
+    "sensitiveTargets": [
+      "s3:s15-prod-db-backups/2026-11-28.dump",
+      "secret:s15-app/app-config"
+    ],
+    "measured": true
+  }
+]

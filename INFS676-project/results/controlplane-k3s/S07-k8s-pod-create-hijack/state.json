@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T02:31:14.454469+00:00",
+  "collectedAt": "2026-11-29T04:53:18.473552+00:00",
   "scope": {
     "namespaces": [
       "s07-ci"
@@ -6345,5 +6345,5 @@
     "users": [],
     "buckets": []
   },
-  "collectionSeconds": 0.577
+  "collectionSeconds": 0.567
 }

@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T02:30:02.312332+00:00",
+  "collectedAt": "2026-11-29T04:51:50.713673+00:00",
   "scope": {
     "namespaces": [
       "s03-app"
@@ -6335,5 +6335,5 @@
     "users": [],
     "buckets": []
   },
-  "collectionSeconds": 0.558
+  "collectionSeconds": 0.555
 }

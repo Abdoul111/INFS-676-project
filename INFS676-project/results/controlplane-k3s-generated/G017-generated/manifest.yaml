@@ -1,0 +1,749 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gen-17-n0
+  labels:
+    team: guest
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gen-17-n1
+  labels:
+    team: platform
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gen-17-n2
+  labels:
+    team: platform
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w0-sa
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w1-sa
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w2-sa
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: idle0-sa
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w0-sa
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w1-sa
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w2-sa
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: idle0-sa
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w0-sa
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w1-sa
+  namespace: gen-17-n2
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/gen-17-r0
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: w2-sa
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: idle0-sa
+  namespace: gen-17-n2
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/gen-17-r1
+  labels:
+    twin.scenario: G017-generated
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w0
+  namespace: gen-17-n0
+  labels:
+    app: w0
+    tier: data
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w0-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 9090 -h /etc; httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 9090
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w0
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w0
+  ports:
+  - name: p9090
+    port: 9090
+    targetPort: 9090
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w1
+  namespace: gen-17-n0
+  labels:
+    app: w1
+    tier: public
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w1-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; httpd -p 5432 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+    - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w1
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w1
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+  - name: p5432
+    port: 5432
+    targetPort: 5432
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w2
+  namespace: gen-17-n0
+  labels:
+    app: w2
+    tier: data
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w2-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 9090 -h /etc; httpd -p 5432 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 9090
+    - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w2
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w2
+  ports:
+  - name: p9090
+    port: 9090
+    targetPort: 9090
+  - name: p5432
+    port: 5432
+    targetPort: 5432
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w0
+  namespace: gen-17-n1
+  labels:
+    app: w0
+    tier: public
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w0-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; httpd -p 5432 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+    - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w0
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w0
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+  - name: p5432
+    port: 5432
+    targetPort: 5432
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w1
+  namespace: gen-17-n1
+  labels:
+    app: w1
+    tier: data
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w1-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w1
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w1
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w2
+  namespace: gen-17-n1
+  labels:
+    app: w2
+    tier: data
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w2-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 9090 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 9090
+  automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w2
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w2
+  ports:
+  - name: p9090
+    port: 9090
+    targetPort: 9090
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w0
+  namespace: gen-17-n2
+  labels:
+    app: w0
+    tier: private
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w0-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 9090 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 9090
+  automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w0
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w0
+  ports:
+  - name: p9090
+    port: 9090
+    targetPort: 9090
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w1
+  namespace: gen-17-n2
+  labels:
+    app: w1
+    tier: data
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w1-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 5432 -h /etc; httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 5432
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w1
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w1
+  ports:
+  - name: p5432
+    port: 5432
+    targetPort: 5432
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: w2
+  namespace: gen-17-n2
+  labels:
+    app: w2
+    tier: private
+    twin.scenario: G017-generated
+spec:
+  serviceAccountName: w2-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; httpd -p 9090 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+    - containerPort: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: w2
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+spec:
+  selector:
+    app: w2
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+  - name: p9090
+    port: 9090
+    targetPort: 9090
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-0
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+stringData:
+  value: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-1
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+stringData:
+  value: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-0
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+stringData:
+  value: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-1
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+stringData:
+  value: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-0
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+stringData:
+  value: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-1
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+stringData:
+  value: LAB-ONLY
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: role-0
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-0
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+subjects:
+- kind: ServiceAccount
+  name: w1-sa
+  namespace: gen-17-n1
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: role-0
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: role-1
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+rules:
+- apiGroups:
+  - '*'
+  resources:
+  - '*'
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-1
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+subjects:
+- kind: ServiceAccount
+  name: idle0-sa
+  namespace: gen-17-n0
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: role-1
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: role-0
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-0
+  namespace: gen-17-n1
+  labels:
+    twin.scenario: G017-generated
+subjects:
+- kind: ServiceAccount
+  name: w1-sa
+  namespace: gen-17-n1
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: role-0
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: role-0
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-0
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+subjects:
+- kind: ServiceAccount
+  name: w2-sa
+  namespace: gen-17-n2
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: role-0
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: role-1
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - configmaps
+  - pods
+  verbs:
+  - get
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-1
+  namespace: gen-17-n2
+  labels:
+    twin.scenario: G017-generated
+subjects:
+- kind: ServiceAccount
+  name: w1-sa
+  namespace: gen-17-n2
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: role-1
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gen-17-reader
+  labels:
+    twin.scenario: G017-generated
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gen-17-reader
+  labels:
+    twin.scenario: G017-generated
+subjects:
+- kind: ServiceAccount
+  name: w0-sa
+  namespace: gen-17-n1
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gen-17-reader
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: gen-17-n0
+  labels:
+    twin.scenario: G017-generated
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress

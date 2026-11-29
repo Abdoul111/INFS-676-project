@@ -1,0 +1,258 @@
+[
+  {
+    "id": "S01-R1",
+    "scenario": "S01-rbac-secret-read",
+    "title": "Scope the web Role to the one Secret it needs",
+    "rationale": "The web tier only needs the API signing key; restrict the Role with resourceNames.",
+    "mitigation": {
+      "id": "M1026",
+      "name": "Privileged Account Management"
+    },
+    "intent": [
+      "secret:s01-app/db-credentials"
+    ],
+    "residualSensitive": {
+      "baselineObserved": [
+        "secret:s01-app/api-signing-key",
+        "secret:s01-app/db-credentials"
+      ],
+      "whatifPredicted": [
+        "secret:s01-app/api-signing-key"
+      ],
+      "twinPredicted": [
+        "secret:s01-app/api-signing-key"
+      ],
+      "observed": [
+        "secret:s01-app/api-signing-key"
+      ]
+    },
+    "effective": true,
+    "whatifCorrect": true,
+    "twinCorrect": true,
+    "preserve": [
+      {
+        "edge": [
+          "sa:s01-app/web-sa",
+          "read_secret",
+          "secret:s01-app/api-signing-key"
+        ],
+        "outcome": "allow",
+        "kept": true
+      }
+    ],
+    "operationallySafe": true,
+    "preserveUnmeasured": [],
+    "survivingPaths": {},
+    "removedTargets": [
+      "secret:s01-app/db-credentials"
+    ],
+    "twinEdgeMetrics": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 13,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key"
+        ],
+        "observed": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s01-app/api-signing-key"
+        ],
+        "observedSensitive": [
+          "secret:s01-app/api-signing-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "postDeployMetrics": {
+      "v1": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "tn": 12,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571,
+        "accuracy": 0.9375,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 0,
+            "tn": 12,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571,
+            "accuracy": 0.9375
+          }
+        },
+        "falsePositives": [
+          {
+            "edge": [
+              "sa:s01-app/web-sa",
+              "read_secret",
+              "secret:s01-app/db-credentials"
+            ],
+            "cause": "policy-semantics"
+          }
+        ],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "sa:s01-app/web-sa",
+            "secret:s01-app/api-signing-key",
+            "secret:s01-app/db-credentials"
+          ],
+          "observed": [
+            "sa:s01-app/web-sa",
+            "secret:s01-app/api-signing-key"
+          ],
+          "jaccard": 0.6667,
+          "predictedSensitive": [
+            "secret:s01-app/api-signing-key",
+            "secret:s01-app/db-credentials"
+          ],
+          "observedSensitive": [
+            "secret:s01-app/api-signing-key"
+          ],
+          "sensitivePrecision": 0.5,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": [
+            "secret:s01-app/db-credentials"
+          ]
+        }
+      },
+      "v2": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 13,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 13,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "sa:s01-app/web-sa",
+            "secret:s01-app/api-signing-key"
+          ],
+          "observed": [
+            "sa:s01-app/web-sa",
+            "secret:s01-app/api-signing-key"
+          ],
+          "jaccard": 1.0,
+          "predictedSensitive": [
+            "secret:s01-app/api-signing-key"
+          ],
+          "observedSensitive": [
+            "secret:s01-app/api-signing-key"
+          ],
+          "sensitivePrecision": 1.0,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      },
+      "v3": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 13,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 13,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "sa:s01-app/web-sa",
+            "secret:s01-app/api-signing-key"
+          ],
+          "observed": [
+            "sa:s01-app/web-sa",
+            "secret:s01-app/api-signing-key"
+          ],
+          "jaccard": 1.0,
+          "predictedSensitive": [
+            "secret:s01-app/api-signing-key"
+          ],
+          "observedSensitive": [
+            "secret:s01-app/api-signing-key"
+          ],
+          "sensitivePrecision": 1.0,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      }
+    },
+    "timings": {
+      "setup": 0.486,
+      "collect": 0.524,
+      "predict_v1": 0.002,
+      "predict_v2": 0.001,
+      "predict_v3": 0.001,
+      "probe": 0.197
+    },
+    "sensitiveTargets": [
+      "secret:s01-app/api-signing-key",
+      "secret:s01-app/db-credentials"
+    ],
+    "measured": true
+  }
+]

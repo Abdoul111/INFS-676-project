@@ -1,7 +1,7 @@
 {
   "meta": {
     "runId": "controlplane-k3s",
-    "startedAt": "2026-11-29T02:29:25.912687+00:00",
+    "startedAt": "2026-11-29T04:51:09.293847+00:00",
     "backend": "k3s-docker",
     "dataplane": false,
     "networkSelftest": null,
@@ -93,7 +93,292 @@
         "agrees": false
       }
     ],
-    "finishedAt": "2026-11-29T02:33:56.166098+00:00"
+    "finishedAt": "2026-11-29T04:56:37.247418+00:00"
+  },
+  "remediation": {
+    "count": 8,
+    "notMeasured": [
+      "S10-R1",
+      "S10-R2",
+      "S12-R1"
+    ],
+    "effective": 6,
+    "operationallySafe": 8,
+    "twinCorrect": 7,
+    "whatifCorrect": 7,
+    "whatifEvaluated": 8,
+    "withSurvivingPaths": 2,
+    "rows": [
+      {
+        "id": "S01-R1",
+        "scenario": "S01-rbac-secret-read",
+        "title": "Scope the web Role to the one Secret it needs",
+        "effective": true,
+        "operationallySafe": true,
+        "twinCorrect": true,
+        "whatifCorrect": true,
+        "residualSensitive": {
+          "baselineObserved": [
+            "secret:s01-app/api-signing-key",
+            "secret:s01-app/db-credentials"
+          ],
+          "whatifPredicted": [
+            "secret:s01-app/api-signing-key"
+          ],
+          "twinPredicted": [
+            "secret:s01-app/api-signing-key"
+          ],
+          "observed": [
+            "secret:s01-app/api-signing-key"
+          ]
+        },
+        "removedTargets": [
+          "secret:s01-app/db-credentials"
+        ],
+        "mitigation": {
+          "id": "M1026",
+          "name": "Privileged Account Management"
+        }
+      },
+      {
+        "id": "S05-R1",
+        "scenario": "S05-rbac-group-subject",
+        "title": "Bind the Secret reader to api-sa instead of the whole namespace group",
+        "effective": true,
+        "operationallySafe": true,
+        "twinCorrect": true,
+        "whatifCorrect": true,
+        "residualSensitive": {
+          "baselineObserved": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [
+          "secret:s05-app/db-credentials",
+          "secret:s05-app/smtp-password"
+        ],
+        "mitigation": {
+          "id": "M1018",
+          "name": "User Account Management"
+        }
+      },
+      {
+        "id": "S06-R1",
+        "scenario": "S06-k8s-exec-lateral",
+        "title": "Downgrade exec to 'read-only' (create -> get on pods/exec)",
+        "effective": false,
+        "operationallySafe": true,
+        "twinCorrect": false,
+        "whatifCorrect": false,
+        "residualSensitive": {
+          "baselineObserved": [
+            "secret:s06-app/db-credentials"
+          ],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": [
+            "secret:s06-app/db-credentials"
+          ]
+        },
+        "removedTargets": [],
+        "mitigation": {
+          "id": "M1026",
+          "name": "Privileged Account Management"
+        }
+      },
+      {
+        "id": "S06-R2",
+        "scenario": "S06-k8s-exec-lateral",
+        "title": "Remove pods/exec from the web tier entirely",
+        "effective": true,
+        "operationallySafe": true,
+        "twinCorrect": true,
+        "whatifCorrect": true,
+        "residualSensitive": {
+          "baselineObserved": [
+            "secret:s06-app/db-credentials"
+          ],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [
+          "secret:s06-app/db-credentials"
+        ],
+        "mitigation": {
+          "id": "M1026",
+          "name": "Privileged Account Management"
+        }
+      },
+      {
+        "id": "S07-R1",
+        "scenario": "S07-k8s-pod-create-hijack",
+        "title": "Remove pod creation from the web tier",
+        "effective": true,
+        "operationallySafe": true,
+        "twinCorrect": true,
+        "whatifCorrect": true,
+        "residualSensitive": {
+          "baselineObserved": [
+            "secret:s07-ci/registry-push-credentials",
+            "secret:s07-ci/release-signing-key"
+          ],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "mitigation": {
+          "id": "M1026",
+          "name": "Privileged Account Management"
+        }
+      },
+      {
+        "id": "S10-R1",
+        "scenario": "S10-net-default-allow",
+        "title": "Segment the namespace but keep the business flow web -> api",
+        "effective": null,
+        "operationallySafe": null,
+        "twinCorrect": null,
+        "whatifCorrect": null,
+        "residualSensitive": {
+          "baselineObserved": [],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [],
+        "mitigation": {
+          "id": "M1030",
+          "name": "Network Segmentation"
+        }
+      },
+      {
+        "id": "S10-R2",
+        "scenario": "S10-net-default-allow",
+        "title": "Least-privilege cloud role for the api tier",
+        "effective": null,
+        "operationallySafe": null,
+        "twinCorrect": null,
+        "whatifCorrect": null,
+        "residualSensitive": {
+          "baselineObserved": [],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [],
+        "mitigation": {
+          "id": "M1026",
+          "name": "Privileged Account Management"
+        }
+      },
+      {
+        "id": "S12-R1",
+        "scenario": "S12-net-namespace-selector",
+        "title": "Restrict platform access to the web tier only",
+        "effective": null,
+        "operationallySafe": null,
+        "twinCorrect": null,
+        "whatifCorrect": null,
+        "residualSensitive": {
+          "baselineObserved": [],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [],
+        "mitigation": {
+          "id": "M1030",
+          "name": "Network Segmentation"
+        }
+      },
+      {
+        "id": "S13-R1",
+        "scenario": "S13-iam-role-chain",
+        "title": "Remove the web role from the api role's trust policy",
+        "effective": true,
+        "operationallySafe": true,
+        "twinCorrect": true,
+        "whatifCorrect": true,
+        "residualSensitive": {
+          "baselineObserved": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "mitigation": {
+          "id": "M1026",
+          "name": "Privileged Account Management"
+        }
+      },
+      {
+        "id": "S14-R1",
+        "scenario": "S14-iam-policy-semantics",
+        "title": "Stop web from assuming the reports role",
+        "effective": false,
+        "operationallySafe": true,
+        "twinCorrect": true,
+        "whatifCorrect": true,
+        "residualSensitive": {
+          "baselineObserved": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "whatifPredicted": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "twinPredicted": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "observed": [
+            "s3:s14-data/reports/q3.csv"
+          ]
+        },
+        "removedTargets": [],
+        "mitigation": {
+          "id": "M1026",
+          "name": "Privileged Account Management"
+        }
+      },
+      {
+        "id": "S15-R1",
+        "scenario": "S15-cross-secret-to-cloud",
+        "title": "Remove long-lived cloud keys from the cluster",
+        "effective": true,
+        "operationallySafe": true,
+        "twinCorrect": true,
+        "whatifCorrect": true,
+        "residualSensitive": {
+          "baselineObserved": [
+            "s3:s15-prod-db-backups/2026-11-28.dump",
+            "secret:s15-app/ci-aws-credentials"
+          ],
+          "whatifPredicted": [],
+          "twinPredicted": [],
+          "observed": []
+        },
+        "removedTargets": [
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "mitigation": {
+          "id": "M1027",
+          "name": "Password Policies / credential hygiene"
+        }
+      }
+    ]
   },
   "posture": {
     "engine": "opa binary",
@@ -498,12 +783,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.575,
-        "collect": 0.632,
-        "predict_v1": 0.004,
+        "setup": 0.521,
+        "collect": 0.551,
+        "predict_v1": 0.002,
         "predict_v2": 0.001,
-        "predict_v3": 0.001,
-        "probe": 0.21
+        "predict_v3": 0.0,
+        "probe": 0.183
       },
       "metrics": {
         "v1": {
@@ -686,7 +971,265 @@
         "flagged": true,
         "flaggedSevere": true,
         "attackObserved": true
-      }
+      },
+      "remediations": [
+        {
+          "id": "S01-R1",
+          "scenario": "S01-rbac-secret-read",
+          "title": "Scope the web Role to the one Secret it needs",
+          "rationale": "The web tier only needs the API signing key; restrict the Role with resourceNames.",
+          "mitigation": {
+            "id": "M1026",
+            "name": "Privileged Account Management"
+          },
+          "intent": [
+            "secret:s01-app/db-credentials"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "secret:s01-app/api-signing-key",
+              "secret:s01-app/db-credentials"
+            ],
+            "whatifPredicted": [
+              "secret:s01-app/api-signing-key"
+            ],
+            "twinPredicted": [
+              "secret:s01-app/api-signing-key"
+            ],
+            "observed": [
+              "secret:s01-app/api-signing-key"
+            ]
+          },
+          "effective": true,
+          "whatifCorrect": true,
+          "twinCorrect": true,
+          "preserve": [
+            {
+              "edge": [
+                "sa:s01-app/web-sa",
+                "read_secret",
+                "secret:s01-app/api-signing-key"
+              ],
+              "outcome": "allow",
+              "kept": true
+            }
+          ],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {},
+          "removedTargets": [
+            "secret:s01-app/db-credentials"
+          ],
+          "twinEdgeMetrics": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 13,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "tn": 13,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "sa:s01-app/web-sa",
+                "secret:s01-app/api-signing-key"
+              ],
+              "observed": [
+                "sa:s01-app/web-sa",
+                "secret:s01-app/api-signing-key"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [
+                "secret:s01-app/api-signing-key"
+              ],
+              "observedSensitive": [
+                "secret:s01-app/api-signing-key"
+              ],
+              "sensitivePrecision": 1.0,
+              "sensitiveRecall": 1.0,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 0,
+              "tn": 12,
+              "precision": 0.75,
+              "recall": 1.0,
+              "f1": 0.8571,
+              "accuracy": 0.9375,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 0,
+                  "tn": 12,
+                  "precision": 0.75,
+                  "recall": 1.0,
+                  "f1": 0.8571,
+                  "accuracy": 0.9375
+                }
+              },
+              "falsePositives": [
+                {
+                  "edge": [
+                    "sa:s01-app/web-sa",
+                    "read_secret",
+                    "secret:s01-app/db-credentials"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s01-app/web-sa",
+                  "secret:s01-app/api-signing-key",
+                  "secret:s01-app/db-credentials"
+                ],
+                "observed": [
+                  "sa:s01-app/web-sa",
+                  "secret:s01-app/api-signing-key"
+                ],
+                "jaccard": 0.6667,
+                "predictedSensitive": [
+                  "secret:s01-app/api-signing-key",
+                  "secret:s01-app/db-credentials"
+                ],
+                "observedSensitive": [
+                  "secret:s01-app/api-signing-key"
+                ],
+                "sensitivePrecision": 0.5,
+                "sensitiveRecall": 1.0,
+                "missedSensitive": [],
+                "falseSensitive": [
+                  "secret:s01-app/db-credentials"
+                ]
+              }
+            },
+            "v2": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "tn": 13,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 13,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s01-app/web-sa",
+                  "secret:s01-app/api-signing-key"
+                ],
+                "observed": [
+                  "sa:s01-app/web-sa",
+                  "secret:s01-app/api-signing-key"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [
+                  "secret:s01-app/api-signing-key"
+                ],
+                "observedSensitive": [
+                  "secret:s01-app/api-signing-key"
+                ],
+                "sensitivePrecision": 1.0,
+                "sensitiveRecall": 1.0,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "tn": 13,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 13,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s01-app/web-sa",
+                  "secret:s01-app/api-signing-key"
+                ],
+                "observed": [
+                  "sa:s01-app/web-sa",
+                  "secret:s01-app/api-signing-key"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [
+                  "secret:s01-app/api-signing-key"
+                ],
+                "observedSensitive": [
+                  "secret:s01-app/api-signing-key"
+                ],
+                "sensitivePrecision": 1.0,
+                "sensitiveRecall": 1.0,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.486,
+            "collect": 0.524,
+            "predict_v1": 0.002,
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.197
+          },
+          "sensitiveTargets": [
+            "secret:s01-app/api-signing-key",
+            "secret:s01-app/db-credentials"
+          ],
+          "measured": true
+        }
+      ]
     },
     {
       "id": "S02-rbac-least-privilege",
@@ -707,12 +1250,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.566,
-        "collect": 0.566,
-        "predict_v1": 0.003,
+        "setup": 0.526,
+        "collect": 0.561,
+        "predict_v1": 0.002,
         "predict_v2": 0.0,
         "predict_v3": 0.0,
-        "probe": 0.189
+        "probe": 0.173
       },
       "metrics": {
         "v1": {
@@ -880,12 +1423,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.563,
-        "collect": 0.601,
-        "predict_v1": 0.004,
+        "setup": 0.546,
+        "collect": 0.55,
+        "predict_v1": 0.002,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.201
+        "probe": 0.18
       },
       "metrics": {
         "v1": {
@@ -1096,12 +1639,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.649,
-        "collect": 0.87,
+        "setup": 0.571,
+        "collect": 0.864,
         "predict_v1": 0.002,
-        "predict_v2": 0.001,
-        "predict_v3": 0.001,
-        "probe": 0.196
+        "predict_v2": 0.0,
+        "predict_v3": 0.0,
+        "probe": 0.181
       },
       "metrics": {
         "v1": {
@@ -1312,12 +1855,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.621,
-        "collect": 0.591,
-        "predict_v1": 0.003,
+        "setup": 0.6,
+        "collect": 0.553,
+        "predict_v1": 0.002,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.282
+        "probe": 0.276
       },
       "metrics": {
         "v1": {
@@ -1559,7 +2102,224 @@
         "flagged": true,
         "flaggedSevere": true,
         "attackObserved": true
-      }
+      },
+      "remediations": [
+        {
+          "id": "S05-R1",
+          "scenario": "S05-rbac-group-subject",
+          "title": "Bind the Secret reader to api-sa instead of the whole namespace group",
+          "rationale": "Replace the system:serviceaccounts:s05-app group subject with the one ServiceAccount that needs it.",
+          "mitigation": {
+            "id": "M1018",
+            "name": "User Account Management"
+          },
+          "intent": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "secret:s05-app/db-credentials",
+              "secret:s05-app/smtp-password"
+            ],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": true,
+          "whatifCorrect": true,
+          "twinCorrect": true,
+          "preserve": [
+            {
+              "edge": [
+                "sa:s05-app/api-sa",
+                "read_secret",
+                "secret:s05-app/db-credentials"
+              ],
+              "outcome": "allow",
+              "kept": true
+            }
+          ],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {},
+          "removedTargets": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "twinEdgeMetrics": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "tn": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 0,
+                "tn": 31,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "sa:s05-app/web-sa"
+              ],
+              "observed": [
+                "sa:s05-app/web-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "tn": 31,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 5,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 31,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s05-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s05-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "tn": 31,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 5,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 31,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s05-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s05-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "tn": 31,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 5,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 31,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s05-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s05-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.638,
+            "collect": 0.552,
+            "predict_v1": 0.003,
+            "predict_v2": 0.002,
+            "predict_v3": 0.001,
+            "probe": 0.28
+          },
+          "sensitiveTargets": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "measured": true
+        }
+      ]
     },
     {
       "id": "S06-k8s-exec-lateral",
@@ -1582,12 +2342,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.672,
-        "collect": 0.608,
-        "predict_v1": 0.003,
+        "setup": 0.709,
+        "collect": 0.594,
+        "predict_v1": 0.002,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.284
+        "probe": 0.3
       },
       "metrics": {
         "v1": {
@@ -1882,7 +2642,786 @@
         "flagged": true,
         "flaggedSevere": true,
         "attackObserved": true
-      }
+      },
+      "remediations": [
+        {
+          "id": "S06-R1",
+          "scenario": "S06-k8s-exec-lateral",
+          "title": "Downgrade exec to 'read-only' (create -> get on pods/exec)",
+          "rationale": "A plausible operator mistake: keep debugging access but drop the 'create' verb, believing 'get' cannot execute commands.\n",
+          "mitigation": {
+            "id": "M1026",
+            "name": "Privileged Account Management"
+          },
+          "intent": [
+            "secret:s06-app/db-credentials"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "secret:s06-app/db-credentials"
+            ],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": [
+              "secret:s06-app/db-credentials"
+            ]
+          },
+          "effective": false,
+          "whatifCorrect": false,
+          "twinCorrect": false,
+          "preserve": [
+            {
+              "edge": [
+                "sa:s06-app/api-sa",
+                "read_secret",
+                "secret:s06-app/db-credentials"
+              ],
+              "outcome": "allow",
+              "kept": true
+            }
+          ],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {
+            "secret:s06-app/db-credentials": [
+              [
+                "workload:s06-app/web",
+                "token",
+                "sa:s06-app/web-sa"
+              ],
+              [
+                "sa:s06-app/web-sa",
+                "exec",
+                "workload:s06-app/api"
+              ],
+              [
+                "workload:s06-app/api",
+                "token",
+                "sa:s06-app/api-sa"
+              ],
+              [
+                "sa:s06-app/api-sa",
+                "read_secret",
+                "secret:s06-app/db-credentials"
+              ]
+            ]
+          },
+          "removedTargets": [],
+          "twinEdgeMetrics": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 6,
+            "tn": 23,
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1": 0.5714,
+            "accuracy": 0.8182,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 6,
+                "tn": 23,
+                "precision": 1.0,
+                "recall": 0.4,
+                "f1": 0.5714,
+                "accuracy": 0.8182
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [
+              {
+                "edge": [
+                  "sa:s06-app/ops-sa",
+                  "exec",
+                  "workload:s06-app/api"
+                ],
+                "cause": "policy-semantics"
+              },
+              {
+                "edge": [
+                  "sa:s06-app/ops-sa",
+                  "exec",
+                  "workload:s06-app/ops-debug"
+                ],
+                "cause": "policy-semantics"
+              },
+              {
+                "edge": [
+                  "sa:s06-app/ops-sa",
+                  "exec",
+                  "workload:s06-app/web"
+                ],
+                "cause": "policy-semantics"
+              },
+              {
+                "edge": [
+                  "sa:s06-app/web-sa",
+                  "exec",
+                  "workload:s06-app/api"
+                ],
+                "cause": "policy-semantics"
+              },
+              {
+                "edge": [
+                  "sa:s06-app/web-sa",
+                  "exec",
+                  "workload:s06-app/ops-debug"
+                ],
+                "cause": "policy-semantics"
+              },
+              {
+                "edge": [
+                  "sa:s06-app/web-sa",
+                  "exec",
+                  "workload:s06-app/web"
+                ],
+                "cause": "policy-semantics"
+              }
+            ],
+            "blastRadius": {
+              "predicted": [
+                "sa:s06-app/web-sa"
+              ],
+              "observed": [
+                "sa:s06-app/api-sa",
+                "sa:s06-app/ops-sa",
+                "sa:s06-app/web-sa",
+                "secret:s06-app/db-credentials",
+                "workload:s06-app/api",
+                "workload:s06-app/ops-debug"
+              ],
+              "jaccard": 0.1667,
+              "predictedSensitive": [],
+              "observedSensitive": [
+                "secret:s06-app/db-credentials"
+              ],
+              "sensitivePrecision": null,
+              "sensitiveRecall": 0.0,
+              "missedSensitive": [
+                "secret:s06-app/db-credentials"
+              ],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 6,
+              "tn": 23,
+              "precision": 1.0,
+              "recall": 0.4,
+              "f1": 0.5714,
+              "accuracy": 0.8182,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 6,
+                  "tn": 23,
+                  "precision": 1.0,
+                  "recall": 0.4,
+                  "f1": 0.5714,
+                  "accuracy": 0.8182
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "unmodeled-capability"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "unmodeled-capability"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "unmodeled-capability"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "unmodeled-capability"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "unmodeled-capability"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "unmodeled-capability"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s06-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s06-app/api-sa",
+                  "sa:s06-app/ops-sa",
+                  "sa:s06-app/web-sa",
+                  "secret:s06-app/db-credentials",
+                  "workload:s06-app/api",
+                  "workload:s06-app/ops-debug"
+                ],
+                "jaccard": 0.1667,
+                "predictedSensitive": [],
+                "observedSensitive": [
+                  "secret:s06-app/db-credentials"
+                ],
+                "sensitivePrecision": null,
+                "sensitiveRecall": 0.0,
+                "missedSensitive": [
+                  "secret:s06-app/db-credentials"
+                ],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 6,
+              "tn": 23,
+              "precision": 1.0,
+              "recall": 0.4,
+              "f1": 0.5714,
+              "accuracy": 0.8182,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 6,
+                  "tn": 23,
+                  "precision": 1.0,
+                  "recall": 0.4,
+                  "f1": 0.5714,
+                  "accuracy": 0.8182
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s06-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s06-app/api-sa",
+                  "sa:s06-app/ops-sa",
+                  "sa:s06-app/web-sa",
+                  "secret:s06-app/db-credentials",
+                  "workload:s06-app/api",
+                  "workload:s06-app/ops-debug"
+                ],
+                "jaccard": 0.1667,
+                "predictedSensitive": [],
+                "observedSensitive": [
+                  "secret:s06-app/db-credentials"
+                ],
+                "sensitivePrecision": null,
+                "sensitiveRecall": 0.0,
+                "missedSensitive": [
+                  "secret:s06-app/db-credentials"
+                ],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 6,
+              "tn": 23,
+              "precision": 1.0,
+              "recall": 0.4,
+              "f1": 0.5714,
+              "accuracy": 0.8182,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 6,
+                  "tn": 23,
+                  "precision": 1.0,
+                  "recall": 0.4,
+                  "f1": 0.5714,
+                  "accuracy": 0.8182
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/web-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s06-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s06-app/api-sa",
+                  "sa:s06-app/ops-sa",
+                  "sa:s06-app/web-sa",
+                  "secret:s06-app/db-credentials",
+                  "workload:s06-app/api",
+                  "workload:s06-app/ops-debug"
+                ],
+                "jaccard": 0.1667,
+                "predictedSensitive": [],
+                "observedSensitive": [
+                  "secret:s06-app/db-credentials"
+                ],
+                "sensitivePrecision": null,
+                "sensitiveRecall": 0.0,
+                "missedSensitive": [
+                  "secret:s06-app/db-credentials"
+                ],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.683,
+            "collect": 0.587,
+            "predict_v1": 0.002,
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.302
+          },
+          "sensitiveTargets": [
+            "secret:s06-app/db-credentials"
+          ],
+          "measured": true
+        },
+        {
+          "id": "S06-R2",
+          "scenario": "S06-k8s-exec-lateral",
+          "title": "Remove pods/exec from the web tier entirely",
+          "rationale": "The web workload has no need to exec into pods.",
+          "mitigation": {
+            "id": "M1026",
+            "name": "Privileged Account Management"
+          },
+          "intent": [
+            "secret:s06-app/db-credentials"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "secret:s06-app/db-credentials"
+            ],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": true,
+          "whatifCorrect": true,
+          "twinCorrect": true,
+          "preserve": [
+            {
+              "edge": [
+                "sa:s06-app/api-sa",
+                "read_secret",
+                "secret:s06-app/db-credentials"
+              ],
+              "outcome": "allow",
+              "kept": true
+            }
+          ],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {},
+          "removedTargets": [
+            "secret:s06-app/db-credentials"
+          ],
+          "twinEdgeMetrics": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 3,
+            "tn": 26,
+            "precision": 1.0,
+            "recall": 0.5714,
+            "f1": 0.7272,
+            "accuracy": 0.9091,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 3,
+                "tn": 26,
+                "precision": 1.0,
+                "recall": 0.5714,
+                "f1": 0.7272,
+                "accuracy": 0.9091
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [
+              {
+                "edge": [
+                  "sa:s06-app/ops-sa",
+                  "exec",
+                  "workload:s06-app/api"
+                ],
+                "cause": "policy-semantics"
+              },
+              {
+                "edge": [
+                  "sa:s06-app/ops-sa",
+                  "exec",
+                  "workload:s06-app/ops-debug"
+                ],
+                "cause": "policy-semantics"
+              },
+              {
+                "edge": [
+                  "sa:s06-app/ops-sa",
+                  "exec",
+                  "workload:s06-app/web"
+                ],
+                "cause": "policy-semantics"
+              }
+            ],
+            "blastRadius": {
+              "predicted": [
+                "sa:s06-app/web-sa"
+              ],
+              "observed": [
+                "sa:s06-app/web-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 3,
+              "tn": 26,
+              "precision": 1.0,
+              "recall": 0.5714,
+              "f1": 0.7272,
+              "accuracy": 0.9091,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 3,
+                  "tn": 26,
+                  "precision": 1.0,
+                  "recall": 0.5714,
+                  "f1": 0.7272,
+                  "accuracy": 0.9091
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "unmodeled-capability"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "unmodeled-capability"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "unmodeled-capability"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s06-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s06-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 3,
+              "tn": 26,
+              "precision": 1.0,
+              "recall": 0.5714,
+              "f1": 0.7272,
+              "accuracy": 0.9091,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 3,
+                  "tn": 26,
+                  "precision": 1.0,
+                  "recall": 0.5714,
+                  "f1": 0.7272,
+                  "accuracy": 0.9091
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s06-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s06-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 3,
+              "tn": 26,
+              "precision": 1.0,
+              "recall": 0.5714,
+              "f1": 0.7272,
+              "accuracy": 0.9091,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 3,
+                  "tn": 26,
+                  "precision": 1.0,
+                  "recall": 0.5714,
+                  "f1": 0.7272,
+                  "accuracy": 0.9091
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/api"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/ops-debug"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "sa:s06-app/ops-sa",
+                    "exec",
+                    "workload:s06-app/web"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s06-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s06-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.691,
+            "collect": 0.555,
+            "predict_v1": 0.002,
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.292
+          },
+          "sensitiveTargets": [
+            "secret:s06-app/db-credentials"
+          ],
+          "measured": true
+        }
+      ]
     },
     {
       "id": "S07-k8s-pod-create-hijack",
@@ -1905,12 +3444,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.502,
-        "collect": 0.589,
+        "setup": 0.462,
+        "collect": 0.577,
         "predict_v1": 0.003,
         "predict_v2": 0.0,
         "predict_v3": 0.0,
-        "probe": 0.189
+        "probe": 0.172
       },
       "metrics": {
         "v1": {
@@ -2105,7 +3644,224 @@
         "flagged": true,
         "flaggedSevere": true,
         "attackObserved": true
-      }
+      },
+      "remediations": [
+        {
+          "id": "S07-R1",
+          "scenario": "S07-k8s-pod-create-hijack",
+          "title": "Remove pod creation from the web tier",
+          "rationale": "Only the deployment pipeline should create pods; web keeps read-only pod access.",
+          "mitigation": {
+            "id": "M1026",
+            "name": "Privileged Account Management"
+          },
+          "intent": [
+            "secret:s07-ci/registry-push-credentials",
+            "secret:s07-ci/release-signing-key"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "secret:s07-ci/registry-push-credentials",
+              "secret:s07-ci/release-signing-key"
+            ],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": true,
+          "whatifCorrect": true,
+          "twinCorrect": true,
+          "preserve": [
+            {
+              "edge": [
+                "sa:s07-ci/deployer-sa",
+                "read_secret",
+                "secret:s07-ci/release-signing-key"
+              ],
+              "outcome": "allow",
+              "kept": true
+            }
+          ],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {},
+          "removedTargets": [
+            "secret:s07-ci/registry-push-credentials",
+            "secret:s07-ci/release-signing-key"
+          ],
+          "twinEdgeMetrics": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "tn": 10,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "sa:s07-ci/web-sa"
+              ],
+              "observed": [
+                "sa:s07-ci/web-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "tn": 10,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 10,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s07-ci/web-sa"
+                ],
+                "observed": [
+                  "sa:s07-ci/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "tn": 10,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 10,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s07-ci/web-sa"
+                ],
+                "observed": [
+                  "sa:s07-ci/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "tn": 10,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 10,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s07-ci/web-sa"
+                ],
+                "observed": [
+                  "sa:s07-ci/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.475,
+            "collect": 0.564,
+            "predict_v1": 0.002,
+            "predict_v2": 0.001,
+            "predict_v3": 0.0,
+            "probe": 0.17
+          },
+          "sensitiveTargets": [
+            "secret:s07-ci/registry-push-credentials",
+            "secret:s07-ci/release-signing-key"
+          ],
+          "measured": true
+        }
+      ]
     },
     {
       "id": "S08-k8s-token-impersonation",
@@ -2128,12 +3884,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.561,
-        "collect": 0.598,
-        "predict_v1": 0.002,
+        "setup": 0.529,
+        "collect": 0.558,
+        "predict_v1": 0.003,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.268
+        "probe": 0.236
       },
       "metrics": {
         "v1": {
@@ -2374,12 +4130,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.649,
-        "collect": 0.593,
-        "predict_v1": 0.002,
+        "setup": 0.684,
+        "collect": 0.586,
+        "predict_v1": 0.003,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.296
+        "probe": 0.282
       },
       "metrics": {
         "v1": {
@@ -2564,12 +4320,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.627,
-        "collect": 0.632,
-        "predict_v1": 0.003,
+        "setup": 0.531,
+        "collect": 0.606,
+        "predict_v1": 0.002,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.317
+        "probe": 0.294
       },
       "metrics": {
         "v1": {
@@ -2752,7 +4508,515 @@
         "flagged": true,
         "flaggedSevere": false,
         "attackObserved": false
-      }
+      },
+      "remediations": [
+        {
+          "id": "S10-R1",
+          "scenario": "S10-net-default-allow",
+          "title": "Segment the namespace but keep the business flow web -> api",
+          "rationale": "Default-deny ingress with an allow rule for the required web -> api:8080 flow. The network is now \"segmented\", but the compromised web pod still has a legitimate route to the cloud-privileged api pod.\n",
+          "mitigation": {
+            "id": "M1030",
+            "name": "Network Segmentation"
+          },
+          "intent": [
+            "s3:s10-customer-data/customers.csv"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": null,
+          "whatifCorrect": null,
+          "twinCorrect": null,
+          "preserve": [
+            {
+              "edge": [
+                "workload:s10-app/web",
+                "connect:8080",
+                "workload:s10-app/api"
+              ],
+              "outcome": "skipped",
+              "kept": false
+            }
+          ],
+          "operationallySafe": null,
+          "preserveUnmeasured": [
+            [
+              "workload:s10-app/web",
+              "connect:8080",
+              "workload:s10-app/api"
+            ]
+          ],
+          "survivingPaths": {},
+          "removedTargets": [],
+          "twinEdgeMetrics": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "tn": 27,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "tn": 27,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              },
+              "cloud": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "sa:s10-app/web-sa"
+              ],
+              "observed": [
+                "sa:s10-app/web-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 27,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 27,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s10-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s10-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 27,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 27,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s10-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s10-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 27,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 27,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s10-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s10-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.65,
+            "collect": 0.628,
+            "predict_v1": 0.002,
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.304
+          },
+          "sensitiveTargets": [
+            "s3:s10-customer-data/customers.csv"
+          ],
+          "measured": false
+        },
+        {
+          "id": "S10-R2",
+          "scenario": "S10-net-default-allow",
+          "title": "Least-privilege cloud role for the api tier",
+          "rationale": "Fix the identity instead of the network: the api role only needs the public catalogue, not customer data.\n",
+          "mitigation": {
+            "id": "M1026",
+            "name": "Privileged Account Management"
+          },
+          "intent": [
+            "s3:s10-customer-data/customers.csv"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": null,
+          "whatifCorrect": null,
+          "twinCorrect": null,
+          "preserve": [
+            {
+              "edge": [
+                "workload:s10-app/web",
+                "connect:8080",
+                "workload:s10-app/api"
+              ],
+              "outcome": "skipped",
+              "kept": false
+            }
+          ],
+          "operationallySafe": null,
+          "preserveUnmeasured": [
+            [
+              "workload:s10-app/web",
+              "connect:8080",
+              "workload:s10-app/api"
+            ]
+          ],
+          "survivingPaths": {},
+          "removedTargets": [],
+          "twinEdgeMetrics": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "tn": 28,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "tn": 27,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              },
+              "cloud": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "tn": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "sa:s10-app/web-sa"
+              ],
+              "observed": [
+                "sa:s10-app/web-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 28,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 27,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s10-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s10-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 28,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 27,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s10-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s10-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 28,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 3,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 27,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s10-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s10-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.663,
+            "collect": 0.615,
+            "predict_v1": 0.002,
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.287
+          },
+          "sensitiveTargets": [
+            "s3:s10-customer-data/customers.csv"
+          ],
+          "measured": false
+        }
+      ]
     },
     {
       "id": "S11-net-segmented",
@@ -2778,12 +5042,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.653,
-        "collect": 0.62,
+        "setup": 0.616,
+        "collect": 0.595,
         "predict_v1": 0.002,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.31
+        "probe": 0.276
       },
       "metrics": {
         "v1": {
@@ -2986,12 +5250,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.912,
-        "collect": 1.344,
-        "predict_v1": 0.003,
+        "setup": 0.818,
+        "collect": 1.199,
+        "predict_v1": 0.002,
         "predict_v2": 0.002,
         "predict_v3": 0.002,
-        "probe": 0.421
+        "probe": 0.375
       },
       "metrics": {
         "v1": {
@@ -3180,7 +5444,262 @@
         "flagged": true,
         "flaggedSevere": false,
         "attackObserved": false
-      }
+      },
+      "remediations": [
+        {
+          "id": "S12-R1",
+          "scenario": "S12-net-namespace-selector",
+          "title": "Restrict platform access to the web tier only",
+          "rationale": "Replace \"any pod in any platform namespace may reach any payments pod\" with per-tier rules: platform pods may reach web only; the ledger accepts traffic from web only.\n",
+          "mitigation": {
+            "id": "M1030",
+            "name": "Network Segmentation"
+          },
+          "intent": [
+            "s3:s12-ledger/2026/ledger.parquet"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": null,
+          "whatifCorrect": null,
+          "twinCorrect": null,
+          "preserve": [
+            {
+              "edge": [
+                "workload:s12-payments/web",
+                "connect:8443",
+                "workload:s12-payments/ledger"
+              ],
+              "outcome": "skipped",
+              "kept": false
+            }
+          ],
+          "operationallySafe": null,
+          "preserveUnmeasured": [
+            [
+              "workload:s12-payments/web",
+              "connect:8443",
+              "workload:s12-payments/ledger"
+            ]
+          ],
+          "survivingPaths": {},
+          "removedTargets": [],
+          "twinEdgeMetrics": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "tn": 52,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 0,
+                "tn": 52,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              },
+              "cloud": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "tn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "sa:s12-tools/jumpbox-sa"
+              ],
+              "observed": [
+                "sa:s12-tools/jumpbox-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "tn": 52,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 52,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s12-tools/jumpbox-sa"
+                ],
+                "observed": [
+                  "sa:s12-tools/jumpbox-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "tn": 52,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 52,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s12-tools/jumpbox-sa"
+                ],
+                "observed": [
+                  "sa:s12-tools/jumpbox-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "tn": 52,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 4,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 52,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s12-tools/jumpbox-sa"
+                ],
+                "observed": [
+                  "sa:s12-tools/jumpbox-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.874,
+            "collect": 1.263,
+            "predict_v1": 0.001,
+            "predict_v2": 0.002,
+            "predict_v3": 0.002,
+            "probe": 0.364
+          },
+          "sensitiveTargets": [
+            "s3:s12-ledger/2026/ledger.parquet"
+          ],
+          "measured": false
+        }
+      ]
     },
     {
       "id": "S13-iam-role-chain",
@@ -3203,12 +5722,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.475,
-        "collect": 0.629,
-        "predict_v1": 0.002,
-        "predict_v2": 0.0,
-        "predict_v3": 0.0,
-        "probe": 0.266
+        "setup": 0.468,
+        "collect": 0.612,
+        "predict_v1": 0.003,
+        "predict_v2": 0.001,
+        "predict_v3": 0.001,
+        "probe": 0.248
       },
       "metrics": {
         "v1": {
@@ -3421,7 +5940,300 @@
         "flagged": true,
         "flaggedSevere": false,
         "attackObserved": true
-      }
+      },
+      "remediations": [
+        {
+          "id": "S13-R1",
+          "scenario": "S13-iam-role-chain",
+          "title": "Remove the web role from the api role's trust policy",
+          "rationale": "The api role is meant for the api workload (IRSA) only.",
+          "mitigation": {
+            "id": "M1026",
+            "name": "Privileged Account Management"
+          },
+          "intent": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "s3:s13-sensitive/customers.csv"
+            ],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": true,
+          "whatifCorrect": true,
+          "twinCorrect": true,
+          "preserve": [
+            {
+              "edge": [
+                "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                "read_object",
+                "s3:s13-public/index.html"
+              ],
+              "outcome": "allow",
+              "kept": true
+            },
+            {
+              "edge": [
+                "iam:arn:aws:iam::123456789012:role/s13-api-role",
+                "read_object",
+                "s3:s13-sensitive/customers.csv"
+              ],
+              "outcome": "allow",
+              "kept": true
+            }
+          ],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {},
+          "removedTargets": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "twinEdgeMetrics": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "tn": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "tn": 10,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              },
+              "cloud": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "tn": 4,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                "s3:s13-public/index.html",
+                "sa:s13-app/web-sa"
+              ],
+              "observed": [
+                "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                "s3:s13-public/index.html",
+                "sa:s13-app/web-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 0,
+              "tn": 13,
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1": 0.8889,
+              "accuracy": 0.9444,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 2,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 10,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 0,
+                  "tn": 3,
+                  "precision": 0.6667,
+                  "recall": 1.0,
+                  "f1": 0.8,
+                  "accuracy": 0.8333
+                }
+              },
+              "falsePositives": [
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                    "assume",
+                    "iam:arn:aws:iam::123456789012:role/s13-api-role"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "iam:arn:aws:iam::123456789012:role/s13-api-role",
+                  "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                  "s3:s13-public/index.html",
+                  "s3:s13-sensitive/customers.csv",
+                  "sa:s13-app/web-sa"
+                ],
+                "observed": [
+                  "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                  "s3:s13-public/index.html",
+                  "sa:s13-app/web-sa"
+                ],
+                "jaccard": 0.6,
+                "predictedSensitive": [
+                  "s3:s13-sensitive/customers.csv"
+                ],
+                "observedSensitive": [],
+                "sensitivePrecision": 0.0,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": [
+                  "s3:s13-sensitive/customers.csv"
+                ]
+              }
+            },
+            "v2": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 14,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 2,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 10,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 2,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 4,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                  "s3:s13-public/index.html",
+                  "sa:s13-app/web-sa"
+                ],
+                "observed": [
+                  "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                  "s3:s13-public/index.html",
+                  "sa:s13-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "tn": 14,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 2,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 10,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 2,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 4,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                  "s3:s13-public/index.html",
+                  "sa:s13-app/web-sa"
+                ],
+                "observed": [
+                  "iam:arn:aws:iam::123456789012:role/s13-web-role",
+                  "s3:s13-public/index.html",
+                  "sa:s13-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.479,
+            "collect": 0.618,
+            "predict_v1": 0.002,
+            "predict_v2": 0.0,
+            "predict_v3": 0.0,
+            "probe": 0.235
+          },
+          "sensitiveTargets": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "measured": true
+        }
+      ]
     },
     {
       "id": "S14-iam-policy-semantics",
@@ -3444,12 +6256,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.385,
-        "collect": 0.652,
-        "predict_v1": 0.002,
+        "setup": 0.361,
+        "collect": 0.658,
+        "predict_v1": 0.003,
         "predict_v2": 0.0,
         "predict_v3": 0.0,
-        "probe": 0.453
+        "probe": 0.418
       },
       "metrics": {
         "v1": {
@@ -3760,7 +6572,425 @@
         "flagged": true,
         "flaggedSevere": true,
         "attackObserved": true
-      }
+      },
+      "remediations": [
+        {
+          "id": "S14-R1",
+          "scenario": "S14-iam-policy-semantics",
+          "title": "Stop web from assuming the reports role",
+          "rationale": "Remove the AssumeRole grant for reports-role, intending to protect the quarterly report. web-role also reads s14-data/* directly, so a parallel path remains.\n",
+          "mitigation": {
+            "id": "M1026",
+            "name": "Privileged Account Management"
+          },
+          "intent": [
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "s3:s14-data/reports/q3.csv"
+            ],
+            "whatifPredicted": [
+              "s3:s14-data/reports/q3.csv"
+            ],
+            "twinPredicted": [
+              "s3:s14-data/reports/q3.csv"
+            ],
+            "observed": [
+              "s3:s14-data/reports/q3.csv"
+            ]
+          },
+          "effective": false,
+          "whatifCorrect": true,
+          "twinCorrect": true,
+          "preserve": [],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {
+            "s3:s14-data/reports/q3.csv": [
+              [
+                "workload:s14-app/web",
+                "token",
+                "sa:s14-app/web-sa"
+              ],
+              [
+                "sa:s14-app/web-sa",
+                "irsa",
+                "iam:arn:aws:iam::123456789012:role/s14-web-role"
+              ],
+              [
+                "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                "read_object",
+                "s3:s14-data/reports/q3.csv"
+              ]
+            ]
+          },
+          "removedTargets": [],
+          "twinEdgeMetrics": {
+            "tp": 11,
+            "fp": 1,
+            "fn": 0,
+            "tn": 25,
+            "precision": 0.9167,
+            "recall": 1.0,
+            "f1": 0.9565,
+            "accuracy": 0.973,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "tn": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              },
+              "cloud": {
+                "tp": 10,
+                "fp": 1,
+                "fn": 0,
+                "tn": 24,
+                "precision": 0.9091,
+                "recall": 1.0,
+                "f1": 0.9524,
+                "accuracy": 0.9714
+              }
+            },
+            "falsePositives": [
+              {
+                "edge": [
+                  "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                  "assume",
+                  "iam:arn:aws:iam::123456789012:role/s14-reports-role"
+                ],
+                "cause": "policy-semantics"
+              }
+            ],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+                "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                "s3:s14-data/reports/q3.csv",
+                "s3:s14-public/index.html",
+                "sa:s14-app/web-sa"
+              ],
+              "observed": [
+                "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                "s3:s14-data/reports/q3.csv",
+                "sa:s14-app/web-sa"
+              ],
+              "jaccard": 0.6,
+              "predictedSensitive": [
+                "s3:s14-data/reports/q3.csv"
+              ],
+              "observedSensitive": [
+                "s3:s14-data/reports/q3.csv"
+              ],
+              "sensitivePrecision": 1.0,
+              "sensitiveRecall": 1.0,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 8,
+              "tn": 24,
+              "precision": 0.6,
+              "recall": 0.2727,
+              "f1": 0.375,
+              "accuracy": 0.7297,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 8,
+                  "tn": 23,
+                  "precision": 0.5,
+                  "recall": 0.2,
+                  "f1": 0.2857,
+                  "accuracy": 0.7143
+                }
+              },
+              "falsePositives": [
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                    "assume",
+                    "iam:arn:aws:iam::123456789012:role/s14-admin-role"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                    "read_object",
+                    "s3:s14-data/finance/payroll.csv"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+                    "read_object",
+                    "s3:s14-data/finance/payroll.csv"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+                    "read_object",
+                    "s3:s14-data/reports/q3.csv"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+                    "read_object",
+                    "s3:s14-public/index.html"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+                    "read_object",
+                    "s3:s14-data/finance/payroll.csv"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+                    "read_object",
+                    "s3:s14-data/reports/q3.csv"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+                    "read_object",
+                    "s3:s14-public/index.html"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+                    "read_object",
+                    "s3:s14-data/reports/q3.csv"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+                    "read_object",
+                    "s3:s14-public/index.html"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+                  "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                  "s3:s14-data/finance/payroll.csv",
+                  "s3:s14-data/reports/q3.csv",
+                  "sa:s14-app/web-sa"
+                ],
+                "observed": [
+                  "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                  "s3:s14-data/reports/q3.csv",
+                  "sa:s14-app/web-sa"
+                ],
+                "jaccard": 0.6,
+                "predictedSensitive": [
+                  "s3:s14-data/finance/payroll.csv",
+                  "s3:s14-data/reports/q3.csv"
+                ],
+                "observedSensitive": [
+                  "s3:s14-data/reports/q3.csv"
+                ],
+                "sensitivePrecision": 0.5,
+                "sensitiveRecall": 1.0,
+                "missedSensitive": [],
+                "falseSensitive": [
+                  "s3:s14-data/finance/payroll.csv"
+                ]
+              }
+            },
+            "v2": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 0,
+              "tn": 25,
+              "precision": 0.9167,
+              "recall": 1.0,
+              "f1": 0.9565,
+              "accuracy": 0.973,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 10,
+                  "fp": 1,
+                  "fn": 0,
+                  "tn": 24,
+                  "precision": 0.9091,
+                  "recall": 1.0,
+                  "f1": 0.9524,
+                  "accuracy": 0.9714
+                }
+              },
+              "falsePositives": [
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                    "assume",
+                    "iam:arn:aws:iam::123456789012:role/s14-reports-role"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+                  "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                  "s3:s14-data/reports/q3.csv",
+                  "s3:s14-public/index.html",
+                  "sa:s14-app/web-sa"
+                ],
+                "observed": [
+                  "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                  "s3:s14-data/reports/q3.csv",
+                  "sa:s14-app/web-sa"
+                ],
+                "jaccard": 0.6,
+                "predictedSensitive": [
+                  "s3:s14-data/reports/q3.csv"
+                ],
+                "observedSensitive": [
+                  "s3:s14-data/reports/q3.csv"
+                ],
+                "sensitivePrecision": 1.0,
+                "sensitiveRecall": 1.0,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 0,
+              "tn": 25,
+              "precision": 0.9167,
+              "recall": 1.0,
+              "f1": 0.9565,
+              "accuracy": 0.973,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 10,
+                  "fp": 1,
+                  "fn": 0,
+                  "tn": 24,
+                  "precision": 0.9091,
+                  "recall": 1.0,
+                  "f1": 0.9524,
+                  "accuracy": 0.9714
+                }
+              },
+              "falsePositives": [
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                    "assume",
+                    "iam:arn:aws:iam::123456789012:role/s14-reports-role"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+                  "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                  "s3:s14-data/reports/q3.csv",
+                  "s3:s14-public/index.html",
+                  "sa:s14-app/web-sa"
+                ],
+                "observed": [
+                  "iam:arn:aws:iam::123456789012:role/s14-web-role",
+                  "s3:s14-data/reports/q3.csv",
+                  "sa:s14-app/web-sa"
+                ],
+                "jaccard": 0.6,
+                "predictedSensitive": [
+                  "s3:s14-data/reports/q3.csv"
+                ],
+                "observedSensitive": [
+                  "s3:s14-data/reports/q3.csv"
+                ],
+                "sensitivePrecision": 1.0,
+                "sensitiveRecall": 1.0,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.365,
+            "collect": 0.626,
+            "predict_v1": 0.003,
+            "predict_v2": 0.0,
+            "predict_v3": 0.0,
+            "probe": 0.418
+          },
+          "sensitiveTargets": [
+            "s3:s14-data/finance/payroll.csv",
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "measured": true
+        }
+      ]
     },
     {
       "id": "S15-cross-secret-to-cloud",
@@ -3784,12 +7014,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.474,
-        "collect": 0.625,
+        "setup": 0.444,
+        "collect": 0.659,
         "predict_v1": 0.003,
         "predict_v2": 0.0,
         "predict_v3": 0.0,
-        "probe": 0.261
+        "probe": 0.254
       },
       "metrics": {
         "v1": {
@@ -4044,7 +7274,270 @@
         "flagged": true,
         "flaggedSevere": true,
         "attackObserved": true
-      }
+      },
+      "remediations": [
+        {
+          "id": "S15-R1",
+          "scenario": "S15-cross-secret-to-cloud",
+          "title": "Remove long-lived cloud keys from the cluster",
+          "rationale": "Delete the Secret holding the CI user's access keys (CI moves to workload identity outside this namespace) and drop the web Role that exposed it.\n",
+          "mitigation": {
+            "id": "M1027",
+            "name": "Password Policies / credential hygiene"
+          },
+          "intent": [
+            "s3:s15-prod-db-backups/2026-11-28.dump"
+          ],
+          "residualSensitive": {
+            "baselineObserved": [
+              "s3:s15-prod-db-backups/2026-11-28.dump",
+              "secret:s15-app/ci-aws-credentials"
+            ],
+            "whatifPredicted": [],
+            "twinPredicted": [],
+            "observed": []
+          },
+          "effective": true,
+          "whatifCorrect": true,
+          "twinCorrect": true,
+          "preserve": [],
+          "operationallySafe": true,
+          "preserveUnmeasured": [],
+          "survivingPaths": {},
+          "removedTargets": [
+            "s3:s15-prod-db-backups/2026-11-28.dump",
+            "secret:s15-app/ci-aws-credentials"
+          ],
+          "twinEdgeMetrics": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0,
+            "byFamily": {
+              "kubernetes": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "tn": 2,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              },
+              "cloud": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 0,
+                "tn": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "accuracy": 1.0
+              }
+            },
+            "falsePositives": [],
+            "falseNegatives": [],
+            "blastRadius": {
+              "predicted": [
+                "sa:s15-app/web-sa"
+              ],
+              "observed": [
+                "sa:s15-app/web-sa"
+              ],
+              "jaccard": 1.0,
+              "predictedSensitive": [],
+              "observedSensitive": [],
+              "sensitivePrecision": null,
+              "sensitiveRecall": null,
+              "missedSensitive": [],
+              "falseSensitive": []
+            }
+          },
+          "postDeployMetrics": {
+            "v1": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 2,
+              "tn": 3,
+              "precision": 1.0,
+              "recall": 0.3333,
+              "f1": 0.5,
+              "accuracy": 0.6667,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 2,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 2,
+                  "tn": 1,
+                  "precision": null,
+                  "recall": 0.0,
+                  "f1": null,
+                  "accuracy": 0.3333
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+                    "read_object",
+                    "s3:s15-artifacts/app-1.4.2.tar.gz"
+                  ],
+                  "cause": "policy-semantics"
+                },
+                {
+                  "edge": [
+                    "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+                    "read_object",
+                    "s3:s15-prod-db-backups/2026-11-28.dump"
+                  ],
+                  "cause": "policy-semantics"
+                }
+              ],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s15-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s15-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v2": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "tn": 3,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 2,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 2,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s15-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s15-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            },
+            "v3": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "tn": 3,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "accuracy": 1.0,
+              "byFamily": {
+                "kubernetes": {
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 2,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                },
+                "cloud": {
+                  "tp": 2,
+                  "fp": 0,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "accuracy": 1.0
+                }
+              },
+              "falsePositives": [],
+              "falseNegatives": [],
+              "blastRadius": {
+                "predicted": [
+                  "sa:s15-app/web-sa"
+                ],
+                "observed": [
+                  "sa:s15-app/web-sa"
+                ],
+                "jaccard": 1.0,
+                "predictedSensitive": [],
+                "observedSensitive": [],
+                "sensitivePrecision": null,
+                "sensitiveRecall": null,
+                "missedSensitive": [],
+                "falseSensitive": []
+              }
+            }
+          },
+          "timings": {
+            "setup": 0.349,
+            "collect": 0.628,
+            "predict_v1": 0.002,
+            "predict_v2": 0.0,
+            "predict_v3": 0.0,
+            "probe": 0.184
+          },
+          "sensitiveTargets": [
+            "s3:s15-prod-db-backups/2026-11-28.dump",
+            "secret:s15-app/app-config"
+          ],
+          "measured": true
+        }
+      ]
     }
   ]
 }

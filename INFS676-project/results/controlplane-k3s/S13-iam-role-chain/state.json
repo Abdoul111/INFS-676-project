@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T02:33:03.450728+00:00",
+  "collectedAt": "2026-11-29T04:55:28.597895+00:00",
   "scope": {
     "namespaces": [
       "s13-app"
@@ -6272,6 +6272,50 @@
   "cloud": {
     "roles": [
       {
+        "name": "s13-web-role",
+        "arn": "arn:aws:iam::123456789012:role/s13-web-role",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "kubernetes.default.svc:sub": "system:serviceaccount:s13-app:web-sa"
+                }
+              }
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:ListBucket",
+                  "s3:GetObject"
+                ],
+                "Resource": [
+                  "arn:aws:s3:::s13-public",
+                  "arn:aws:s3:::s13-public/*"
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::123456789012:role/s13-api-role"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "s13-api-role",
         "arn": "arn:aws:iam::123456789012:role/s13-api-role",
         "trustPolicy": {
@@ -6316,50 +6360,6 @@
             ]
           }
         ]
-      },
-      {
-        "name": "s13-web-role",
-        "arn": "arn:aws:iam::123456789012:role/s13-web-role",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
-              },
-              "Action": "sts:AssumeRoleWithWebIdentity",
-              "Condition": {
-                "StringEquals": {
-                  "kubernetes.default.svc:sub": "system:serviceaccount:s13-app:web-sa"
-                }
-              }
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": [
-                  "s3:ListBucket",
-                  "s3:GetObject"
-                ],
-                "Resource": [
-                  "arn:aws:s3:::s13-public",
-                  "arn:aws:s3:::s13-public/*"
-                ]
-              },
-              {
-                "Effect": "Allow",
-                "Action": "sts:AssumeRole",
-                "Resource": "arn:aws:iam::123456789012:role/s13-api-role"
-              }
-            ]
-          }
-        ]
       }
     ],
     "users": [],
@@ -6380,5 +6380,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.694
+  "collectionSeconds": 0.646
 }

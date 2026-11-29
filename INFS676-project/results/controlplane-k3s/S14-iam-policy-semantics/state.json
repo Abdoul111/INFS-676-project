@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T02:33:21.051680+00:00",
+  "collectedAt": "2026-11-29T04:55:51.476936+00:00",
   "scope": {
     "namespaces": [
       "s14-app"
@@ -6246,6 +6246,66 @@
   "cloud": {
     "roles": [
       {
+        "name": "s14-auditor-role",
+        "arn": "arn:aws:iam::123456789012:role/s14-auditor-role",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "NotAction": [
+                  "s3:DeleteObject",
+                  "iam:*",
+                  "sts:*"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "s14-ci-role",
+        "arn": "arn:aws:iam::123456789012:role/s14-ci-role",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::123456789012:role/s14-admin-role"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "s14-web-role",
         "arn": "arn:aws:iam::123456789012:role/s14-web-role",
         "trustPolicy": {
@@ -6320,38 +6380,6 @@
         ]
       },
       {
-        "name": "s14-auditor-role",
-        "arn": "arn:aws:iam::123456789012:role/s14-auditor-role",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "codebuild.amazonaws.com"
-              },
-              "Action": "sts:AssumeRole"
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "NotAction": [
-                  "s3:DeleteObject",
-                  "iam:*",
-                  "sts:*"
-                ],
-                "Resource": "*"
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "s14-reports-role",
         "arn": "arn:aws:iam::123456789012:role/s14-reports-role",
         "trustPolicy": {
@@ -6383,34 +6411,6 @@
             ]
           }
         ]
-      },
-      {
-        "name": "s14-ci-role",
-        "arn": "arn:aws:iam::123456789012:role/s14-ci-role",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "codebuild.amazonaws.com"
-              },
-              "Action": "sts:AssumeRole"
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "sts:AssumeRole",
-                "Resource": "arn:aws:iam::123456789012:role/s14-admin-role"
-              }
-            ]
-          }
-        ]
       }
     ],
     "users": [],
@@ -6432,5 +6432,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.631
+  "collectionSeconds": 0.63
 }

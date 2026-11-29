@@ -11,6 +11,8 @@ classified ``sensitive``) with precision/recall.
 Every FP/FN is classified automatically:
   unmodeled-capability  the model has no notion of this capability at all
   policy-semantics      the capability is modeled but evaluated incorrectly
+  oracle-fidelity-gap   the edge depends on a semantic where the cloud sandbox is
+                        known (by the oracle self-test) to deviate from AWS
 """
 
 from .universe import STRUCTURAL, capability_family, reachable, sensitive_nodes, structural_edges
@@ -43,8 +45,12 @@ def confusion(predicted, observed, measured):
 def evaluate(model, predicted, observed, measured, state, start):
     capabilities = MODEL_CAPABILITIES[model]
 
+    from .models.v2 import trust_only_assumption
+
     def cause(edge):
         base = edge[1].split(":")[0]
+        if base == "assume" and trust_only_assumption(state, edge[0], edge[2]):
+            return "oracle-fidelity-gap"
         return "policy-semantics" if base in capabilities else "unmodeled-capability"
 
     result = confusion(predicted, observed, measured)
