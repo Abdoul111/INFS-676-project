@@ -41,7 +41,6 @@ jobs:
         run: |
           pip install -r requirements.txt
           curl -sSfLo /usr/local/bin/kind https://github.com/kubernetes-sigs/kind/releases/download/v0.29.0/kind-linux-amd64
-          chmod +x /usr/local/bin/kind
           curl -sSfLo /usr/local/bin/opa https://github.com/open-policy-agent/opa/releases/download/v1.4.2/opa_linux_amd64_static
           chmod +x /usr/local/bin/kind /usr/local/bin/opa
           kind version && kubectl version --client && opa version
