@@ -133,3 +133,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .graph-note { padding: 0 10px; font-size: 13px; }
 .graph-note:not(:empty) { padding: 8px 10px; border-bottom: 1px solid var(--border); }
 .sw.bl { border-color: var(--neutral); border-top-style: dashed; opacity: .6; }
+
+.whatif-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+.whatif-bar .whatif { display: flex; flex-direction: column; gap: 6px; }
+.wf-group { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.wf-title { font-weight: 600; color: var(--text); min-width: 170px; }
+.wf-details summary { cursor: pointer; color: var(--accent); }
+.wf-ns { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 0 0 12px; }
+.wf-details { flex-basis: 100%; padding-left: 184px; }
+@media (max-width: 1000px) { .wf-details { padding-left: 0; } .wf-title { min-width: 0; } }
+.whatif-bar .whatif { align-items: stretch; }
+.wf-group { justify-content: flex-start; }

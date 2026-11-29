@@ -339,16 +339,35 @@ function drawGraph(nodes, edges, structural) {
 }
 
 // --------------------------------------------------------------- what-if
+const CONTROL_TEXT = {
+  exec: ["Exec into other pods", "Deny pods/exec: no identity may run commands inside another pod."],
+  create_pod_as: ["Start pods as another identity", "Deny creating pods that run as a different ServiceAccount."],
+  mint_token: ["Issue tokens for other identities", "Deny the TokenRequest API (serviceaccounts/token) for other ServiceAccounts."],
+  impersonate: ["Impersonate other identities", "Deny Kubernetes impersonation of other ServiceAccounts."],
+  secret_creds: ["Use cloud keys stored in Secrets", "Treat AWS access keys found in Kubernetes Secrets as revoked."],
+  assume: ["Switch to other cloud roles", "Deny sts:AssumeRole between cloud identities (role chaining)."],
+  connect: ["Pod-to-pod network traffic", "Deny all pod-to-pod connections (as a default-deny NetworkPolicy would)."],
+};
+
 function renderWhatifControls() {
   const { edges } = ui.detail;
   const present = new Set(edges.filter((e) => e[`predicted_${ui.model}`]).map((e) => e.capability.split(":")[0]));
-  const readers = [...new Set(edges.filter((e) => e.capability === "read_secret").map((e) => e.source))];
-  const capabilityBoxes = BLOCKABLE.filter((c) => present.has(c)).map((c) =>
-    `<label><input type="checkbox" class="wf-cap" value="${c}"> block ${esc(c === "connect" ? "pod-to-pod connections" : capabilityLabel(c))}</label>`);
-  const readerBoxes = readers.length ? [`<label><input type="checkbox" id="wf-readers"> only these may read Secrets:</label>`,
-    ...readers.map((r) => `<label><input type="checkbox" class="wf-reader" value="${esc(r)}"> ${esc(shortNode(r))}</label>`)] : [];
-  $("whatif").innerHTML = [...capabilityBoxes, ...readerBoxes, `<button id="wf-run">Apply</button>`,
-    `<button id="wf-reset" class="secondary">Reset</button>`].join("");
+  const techniques = BLOCKABLE.filter((c) => present.has(c)).map((c) =>
+    `<label title="${esc(CONTROL_TEXT[c][1])}"><input type="checkbox" class="wf-cap" value="${c}"> ${esc(CONTROL_TEXT[c][0])}</label>`);
+  const readers = [...new Set(edges.filter((e) => e.capability === "read_secret").map((e) => e.source))].sort();
+  const byNamespace = {};
+  readers.forEach((r) => { const [ns, name] = r.slice(3).split("/"); (byNamespace[ns] = byNamespace[ns] || []).push([r, name]); });
+  const readerList = Object.entries(byNamespace).map(([ns, list]) =>
+    `<div class="wf-ns"><span class="muted">${esc(ns)} /</span> ${list.map(([id, name]) =>
+      `<label><input type="checkbox" class="wf-reader" value="${esc(id)}"> ${esc(name)}</label>`).join("")}</div>`).join("");
+  $("whatif").innerHTML = `
+    <div class="wf-group"><span class="wf-title">Block an attack technique:</span>
+      ${techniques.join("") || "<span class='muted'>none in this scenario</span>"}</div>
+    ${readers.length ? `<div class="wf-group"><span class="wf-title">Restrict Secret access:</span>
+      <label title="Every ServiceAccount not ticked below loses its Secret read permissions.">
+        <input type="checkbox" id="wf-readers"> only allow the selected ServiceAccounts to read Secrets</label>
+      <details class="wf-details"><summary>choose allowed readers (${readers.length})</summary>${readerList}</details></div>` : ""}
+    <div class="wf-group"><button id="wf-run">Apply</button><button id="wf-reset" class="secondary">Reset</button></div>`;
   $("whatif-result").innerHTML = "";
   $("wf-run").addEventListener("click", runWhatif);
   $("wf-reset").addEventListener("click", () => {
