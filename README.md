@@ -70,6 +70,16 @@ Main findings:
   Service principals. An oracle self-test measures 8/11 AWS-documented
   behaviours before every run.
 
+### Remediation, generalization, scale
+
+| Experiment | Result (full lab, [`ci-kind`](INFS676-project/results/ci-kind/report.md) / [`ci-kind-generated`](INFS676-project/results/ci-kind-generated/report.md)) |
+|---|---|
+| **Remediation**: 11 fixes predicted before deployment, then applied and re-attacked | **The twin predicted the residual blast radius correctly for 11/11 fixes**, the OPA what-if for 10/11. All 11 fixes kept the declared legitimate access, but only 4 removed every intended target. In 7 cases the attacker *adapts*: identity fixes (S05-R1, S06-R2, S13-R1) cut their path, but the flat network still lets the web pod reach the API pod, which legitimately holds the access. Without the network layer (control-plane run), 6/8 identity fixes look effective. S06-R1 (downgrading exec to `get`) and S14-R1 (a parallel cloud grant) fail in both labs. |
+| **Generalization**: 20 random configurations nobody hand-wrote (14,308 measured edges) | v1 F1 0.32 · v2 0.48 · **v3 0.96**, with an exact sensitive blast radius in 20/20 (v3). v3 makes no new kind of error: all 105 misses are the `get pods/exec` finding, and its 10 false positives all depend on a documented sandbox gap (same-account trust without an identity grant), labelled `oracle-fidelity-gap`. |
+| **Scalability**: offline twin, 10 → 400 workloads ([`scale`](INFS676-project/results/scale/report.md)) | Prediction stays cheap (v3: 0.27 s at 100 workloads, 11 s at 400). The candidate space grows quadratically in identities (1.2 M edges at 400 workloads), so exhaustive lab validation goes from 52 min to about 14 h. Beyond small clusters, ground truth must be *sampled*. |
+| **STIX / ATT&CK** | Each run writes one STIX 2.1 bundle per scenario: ATT&CK attack patterns, the observed path as a MITRE CTID **Attack Flow** with per-step model predictions, and validated courses of action. All bundles are validated with `stix2` and the Attack Flow schema ([`results/ci-kind/stix`](INFS676-project/results/ci-kind/stix/)). |
+| **Caldera** | Designed, not built: [`CALDERA.md`](INFS676-project/CALDERA.md) (autonomous second oracle and an adaptation experiment) |
+
 A control-plane-only run ([`results/controlplane-k3s`](INFS676-project/results/controlplane-k3s/report.md),
 no pods, so no network probes) reproduces the identity-layer numbers exactly.
 
@@ -114,10 +124,13 @@ the workflow commits its results to `INFS676-project/results/ci-kind/`.
 | Ground-truth oracle (K8s API, IAM-enforcing cloud sandbox, in-pod network probes) | Done |
 | Models v1 (original), v2 (semantics), v3 (+network) | Done |
 | OPA posture scanner baseline + what-if controls | Done |
+| Remediation validation (11 fixes) | Done |
+| Generalization (random configurations) and scalability sweep | Done |
+| STIX 2.1 + Attack Flow export | Done |
 | Results dashboard | Done |
 | Full-lab (kind) results incl. network scenarios | Done (CI, `results/ci-kind`) |
 | Report and presentation update with the measured results | To do |
-| Caldera adversary emulation | Future work |
+| Caldera adversary emulation | Designed ([`CALDERA.md`](INFS676-project/CALDERA.md)), future work |
 
 ## Contributions
 
