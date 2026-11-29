@@ -24,41 +24,54 @@ blast-radius accuracy, and shows where the model breaks down.
 
 ## Results at a glance
 
-Latest committed run: [`results/controlplane-k3s`](INFS676-project/results/controlplane-k3s/report.md)
-(15 scenarios × 3 repetitions, 389 measured candidate edges, identical outcomes in every repetition).
-This run used the control-plane-only lab, so the network edges of S10–S12 were not measured.
-The full kind lab, which also measures them, runs in CI.
+Main run: [`results/ci-kind`](INFS676-project/results/ci-kind/report.md). This is the full lab on kind
+(real pods, NetworkPolicy enforcement verified by a deny-all self-test): 15 scenarios × 3 repetitions,
+443 measured candidate edges, identical outcomes in every repetition. It is produced automatically by
+GitHub Actions on every change to the harness or the scenarios.
 
-| Model | Precision | Recall | F1 | Blast radius exactly right (sensitive targets) |
+| Model | Precision | Recall | F1 | Sensitive blast radius exactly right |
 |---|---|---|---|---|
-| v1: original graph builder | 0.86 | 0.68 | 0.76 | 7 / 15 scenarios |
-| v2: documented RBAC + IAM semantics | 1.00 | 0.96 | 0.98 | 15 / 15 scenarios |
-| v3: v2 + NetworkPolicy layer | 1.00 | 0.96 | 0.98 | 15 / 15 scenarios |
+| v1: original graph builder | 0.86 | 0.43 | 0.57 | 3 / 15 scenarios |
+| v2: documented RBAC + IAM semantics | 1.00 | 0.62 | 0.76 | 11 / 15 scenarios |
+| v3: v2 + NetworkPolicy layer | 1.00 | 0.98 | 0.99 | 15 / 15 scenarios |
 
-Main findings so far:
+Main findings:
 
-- **Most errors come from evaluation semantics, not from the graph search.**
-  Of v1's 35 edge errors, 25 are policy-semantics errors: ignored
-  `resourceNames`, ignored group subjects, assuming every pod mounts its
-  token, trust policies, explicit Deny on prefixes, `Resource: "*"`, and IAM
-  users. The other 10 are capabilities v1 does not model at all (`exec`, pod
-  creation, TokenRequest, impersonation, Secrets that hold cloud keys). As a
-  result, v1 misses sensitive targets in 5 scenarios and reports false ones
-  in 4.
+- **Most identity-layer errors come from evaluation semantics, not from the
+  graph search.** On the Kubernetes and cloud layers, v1 makes 35 edge errors:
+  - 25 are policy-semantics errors: ignored `resourceNames`, ignored group
+    subjects, assuming every pod mounts its token, trust policies, explicit
+    Deny on prefixes, `Resource: "*"`, and IAM users;
+  - the other 10 are capabilities v1 does not model at all (`exec`, pod
+    creation, TokenRequest, impersonation, Secrets that hold cloud keys).
+
+  v2 fixes all of them except one (see the next point).
+- **The network layer matters (sub-question 2).** Identity-only models (v1,
+  v2) miss all 45 pod-to-pod edges. As a result:
+  - they under-estimate the blast radius in every network scenario;
+  - they declare the "least-privilege" scenario S02 safe, but its flat
+    network lets the web pod reach the API pod, whose ServiceAccount reads
+    the database Secret.
+
+  With NetworkPolicy reachability, v3 predicts the observed blast radius
+  exactly in 15 of 15 scenarios.
 - **Measured finding: `get` on `pods/exec` is enough to exec.** On
-  Kubernetes 1.33 a ServiceAccount whose role allows only `get` on
+  Kubernetes 1.33, a ServiceAccount whose role allows only `get` on
   `pods/exec` passes authorization for exec over WebSocket. Models and
   scanners that follow the usual "exec needs `create`" rule miss it. These
-  are v2's only 3 misses.
-- **Isolated-misconfiguration scanning is noisy.** CIS-style OPA rules flag
-  all 15 scenarios, including all 5 where no attack path to sensitive data
-  exists: 59 findings in total, 18 of them on safe scenarios. Restricted to
-  severe rules, the scanner misses the role-chaining scenario, in which every
-  individual policy looks reasonable.
+  are v3's only 3 misses.
+- **Isolated-misconfiguration scanning does not prioritise.** CIS-style OPA
+  rules raise 59 findings, 31 of which are the same token-automount
+  warning. With all rules on, the scanner flags every scenario. Restricted
+  to severe rules, it detects only 8 of the 14 scenarios that have a real
+  path. v3 detects 14 of 14 with no false alarm.
 - **The lab itself needs validation.** LocalStack Community does not enforce
   IAM at all. The moto sandbox needed two fixes, for role chaining and
-  Service principals. An oracle self-test now measures 8/11 AWS-documented
+  Service principals. An oracle self-test measures 8/11 AWS-documented
   behaviours before every run.
+
+A control-plane-only run ([`results/controlplane-k3s`](INFS676-project/results/controlplane-k3s/report.md),
+no pods, so no network probes) reproduces the identity-layer numbers exactly.
 
 ## Repository map
 
@@ -102,7 +115,7 @@ the workflow commits its results to `INFS676-project/results/ci-kind/`.
 | Models v1 (original), v2 (semantics), v3 (+network) | Done |
 | OPA posture scanner baseline + what-if controls | Done |
 | Results dashboard | Done |
-| Full-lab (kind) results for the network scenarios | Pending: needs the CI workflow or a local run with kind |
+| Full-lab (kind) results incl. network scenarios | Done (CI, `results/ci-kind`) |
 | Report and presentation update with the measured results | To do |
 | Caldera adversary emulation | Future work |
 
