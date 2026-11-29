@@ -7,7 +7,7 @@ agree with scenario expectations and, when controlled actions have been run,
 with observed outcomes. It is an empirical graph-modeling exercise, not a
 machine-learning benchmark.
 
-The repository currently has three offline Kubernetes RBAC fixtures and one
+The repository currently has five offline Kubernetes RBAC fixtures and one
 diagnostic cross-cloud path built from the collected LocalStack snapshot. The
 offline fixtures are reproducible model tests; they do not execute Kubernetes
 API calls. The cross-cloud path is a configuration-derived prediction; it does
@@ -28,12 +28,31 @@ environment.
 | `k8s-vulnerable-rbac` | Positive control | Secret reachable | `web-sa` is granted `get` and `list` on Secrets. |
 | `k8s-restricted-rbac` | Negative control | Secret not reachable | `web-sa` can read ConfigMaps but has no Secret permission. |
 | `k8s-mixed-rbac` | **Problematic edge case** | Secret reachable | `list` is removed, but `get` remains. Secret contents are still exposed. |
+| `k8s-wildcard-secret-rbac` | **Problematic edge case** | Three Secrets reachable | Wildcard verbs and resources grant broad access to all modeled Secrets in the namespace. |
+| `k8s-cross-namespace-secret-binding` | **Problematic edge case** | Two shared Secrets reachable | A RoleBinding in `shared-secrets` binds the `cloud-twin/web-sa` identity; access is scoped to the binding namespace. |
 | `cloud-twin-cross-cloud-path` | **Problematic model gap** | Sensitive object predicted reachable | The graph predicts role assumption and S3 access, but role trust is not checked against the source principal, IAM trust conditions are not evaluated, and no credential exchange/object read has been observed. |
 
 `data/validation/scenario-catalog.json` is the authoritative scenario and
 external-source registry. Fixture data stays in `data/scenarios/`. The
 `problematic` flag means a scenario contains a known unsafe configuration or
 modeling limitation; it is not synonymous with a failed test.
+
+## Policy-profile demonstrations
+
+The legacy dashboard's OPA policy lab can replay the same graph with six
+different guardrails: an approved-ServiceAccount allow-list, wildcard-RBAC
+denial, cross-namespace denial, IAM role-chaining prevention, sensitive-S3
+protection, and a layered combination. These rules target different graph
+edges, so a class demonstration can show a precise control boundary—for
+example, wildcard denial blocks the wildcard fixture but leaves a narrow
+`get` permission alone, while the namespace rule blocks cross-namespace
+Secret edges but preserves same-namespace access.
+
+The dashboard recalculates modeled paths after each OPA decision. This validates
+the rule against the local fixture graph, not against a live Kubernetes API,
+AWS authorization decision, or observed attack outcome. Record controlled
+observations separately before treating a policy profile as empirically
+validated.
 
 ## Run the validation report
 
@@ -153,7 +172,7 @@ The OSAKA **Validation Lab** page includes:
 - external dataset and testbed references with relevance and caveats
 
 The first synchronization with the checked-in empty observation file should
-show four model checks passing, zero fully observed scenarios, and **NOT
+show six model checks passing, zero fully observed scenarios, and **NOT
 SCORED** observed accuracy. These are the correct labels until actions have
 actually been executed and recorded.
 
@@ -172,7 +191,7 @@ transitions succeeded.
 
 ## Current limitations and next validation work
 
-1. The four current scenarios have configuration-derived expected outcomes,
+1. The six current scenarios have configuration-derived expected outcomes,
    not execution-backed results.
 2. The cross-cloud role-assumption prediction does not currently enforce the
    target role's trust principal or IAM trust-policy conditions. It is

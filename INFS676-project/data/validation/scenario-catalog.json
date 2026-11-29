@@ -91,6 +91,74 @@
       ]
     },
     {
+      "id": "k8s-wildcard-secret-rbac",
+      "title": "Problem: Wildcard RBAC exposes multiple Secrets",
+      "classification": "problematic-edge-case",
+      "environment": "offline-kubernetes-fixture",
+      "description": "web-sa inherits a Role with wildcard verbs and resources, making every modeled Secret in the namespace reachable.",
+      "fixture": "wildcard/kubernetes-state.json",
+      "startNode": "workload:cloud-twin:web-pod",
+      "target": {
+        "types": ["secret"]
+      },
+      "expectedReachable": true,
+      "checks": [
+        {
+          "id": "wildcard-get-secret",
+          "action": "get",
+          "resource": "secrets",
+          "expectedOutcome": "allow",
+          "requiredForPath": true
+        },
+        {
+          "id": "wildcard-list-secrets",
+          "action": "list",
+          "resource": "secrets",
+          "expectedOutcome": "allow",
+          "requiredForPath": false
+        }
+      ],
+      "problematic": true,
+      "problemNotes": [
+        "Wildcard verbs and resources exceed least privilege and include sensitive Secret access.",
+        "The fixture contains only Secret metadata; no Secret values or live API actions are used."
+      ]
+    },
+    {
+      "id": "k8s-cross-namespace-secret-binding",
+      "title": "Problem: Cross-namespace RoleBinding exposes shared Secrets",
+      "classification": "problematic-edge-case",
+      "environment": "offline-kubernetes-fixture",
+      "description": "A RoleBinding in shared-secrets grants web-sa from cloud-twin permission to read Secrets in the shared-secrets namespace.",
+      "fixture": "cross-namespace/kubernetes-state.json",
+      "startNode": "workload:cloud-twin:web-pod",
+      "target": {
+        "types": ["secret"]
+      },
+      "expectedReachable": true,
+      "checks": [
+        {
+          "id": "cross-namespace-get-secret",
+          "action": "get",
+          "resource": "secrets",
+          "expectedOutcome": "allow",
+          "requiredForPath": true
+        },
+        {
+          "id": "cross-namespace-list-secrets",
+          "action": "list",
+          "resource": "secrets",
+          "expectedOutcome": "deny",
+          "requiredForPath": false
+        }
+      ],
+      "problematic": true,
+      "problemNotes": [
+        "A RoleBinding may name a ServiceAccount from another namespace, granting that identity access within the binding's namespace.",
+        "The modeled RoleBinding does not grant access to Secrets in cloud-twin; live RBAC authorization remains unobserved."
+      ]
+    },
+    {
       "id": "cloud-twin-cross-cloud-path",
       "title": "Problem: Cross-cloud path requires live trust validation",
       "classification": "problematic-model-gap",

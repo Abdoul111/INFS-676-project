@@ -1,8 +1,31 @@
 let graphData;
 let cy;
 let selectedSourceId = "workload:web-pod";
+let graphHighlight;
+let activeEnvironmentId = "snapshot";
 let validationData;
 let selectedScenarioId;
+let policyScenarios;
+let policyProfiles;
+let policyData;
+let policyScenariosLoaded = false;
+let selectedApprovedAccounts = ["service-account:cloud-twin:api-sa"];
+
+const validationEnvironmentByScenario = {
+  "k8s-vulnerable-rbac": "vulnerable",
+  "k8s-restricted-rbac": "restricted",
+  "k8s-mixed-rbac": "mixed",
+  "k8s-wildcard-secret-rbac": "wildcard",
+  "k8s-cross-namespace-secret-binding": "cross-namespace",
+  "cloud-twin-cross-cloud-path": "snapshot",
+};
+
+const validationScenarioByEnvironment = Object.fromEntries(
+  Object.entries(validationEnvironmentByScenario).map(([scenarioId, environmentId]) => [
+    environmentId,
+    scenarioId,
+  ])
+);
 
 const typeLabels = {
   workload: "Workload",
@@ -12,9 +35,19 @@ const typeLabels = {
   permission: "Permission",
   s3_bucket: "S3 bucket",
   s3_object: "S3 object",
+  secret: "Kubernetes Secret",
 };
 
 const sourceTypes = new Set(["workload", "service_account", "iam_role"]);
+const graphNodeTypes = new Set([
+  "workload",
+  "service_account",
+  "iam_role",
+  "principal",
+  "s3_bucket",
+  "s3_object",
+  "secret",
+]);
 let tooltipHideTimer;
 let hoveredNodeId;
 
@@ -26,12 +59,13 @@ const typeColors = {
   permission: "#7186a5",
   s3_bucket: "#67d7ae",
   s3_object: "#ffd166",
+  secret: "#ff6b8a",
 };
 
 const layerDefinitions = [
   { id: "layer-workloads", label: "WORKLOADS", types: ["workload"] },
   { id: "layer-identities", label: "IDENTITIES & TRUST", types: ["service_account", "iam_role", "principal"] },
-  { id: "layer-storage", label: "STORAGE", types: ["s3_bucket", "s3_object"] },
+  { id: "layer-storage", label: "DATA", types: ["s3_bucket", "s3_object", "secret"] },
 ];
 
 function permissionDetails(data) {
@@ -40,7 +74,7 @@ function permissionDetails(data) {
 
 function permissionEdges(data) {
   const permissions = data.nodes.filter((node) => node.type === "permission");
-  const integrated = [];
+  const integrated = new Map();
   const seen = new Set();
   permissions.forEach((permission) => {
     const source = data.edges.find(
@@ -58,18 +92,71 @@ function permissionEdges(data) {
     const key = `${source}|${target}|${permission.action}|${permission.resource}`;
     if (seen.has(key)) return;
     seen.add(key);
-    integrated.push({
-      id: `integrated-permission-${integrated.length}`,
-      source,
-      target,
-      relation: permission.action === "sts:AssumeRole" ? "can_assume_role" : "can_access",
+    const edgeKey = `${source}|${target}`;
+    if (!integrated.has(edgeKey)) {
+      integrated.set(edgeKey, {
+        id: `integrated-permission-${integrated.size}`,
+        source,
+        target,
+        relation: "can_access",
+        permissions: [],
+      });
+    }
+    integrated.get(edgeKey).permissions.push({
       action: permission.action,
       resource: permission.resource,
       policy: permission.policy,
-      permissionId: permission.id,
     });
   });
-  return integrated;
+  return [...integrated.values()];
+}
+
+function graphViewData(data) {
+  const workloadNames = new Set();
+  const roleArns = new Set(
+    data.nodes
+      .filter((node) => node.type === "iam_role")
+      .map((node) => node.arn)
+  );
+  const nodes = data.nodes.filter((node) => {
+    if (!graphNodeTypes.has(node.type)) return false;
+    if (node.type === "principal" && roleArns.has(node.name)) return false;
+    if (node.type !== "workload") return true;
+    if (workloadNames.has(node.name)) return false;
+    workloadNames.add(node.name);
+    return true;
+  });
+  const nodeIds = new Set(nodes.map((node) => node.id));
+  const edges = data.edges.filter(
+    (edge) =>
+      nodeIds.has(edge.source) &&
+      nodeIds.has(edge.target) &&
+      edge.relation !== "has_permission" &&
+      edge.relation !== "can_access" &&
+      edge.relation !== "has_kubernetes_permission"
+  );
+  const viewEdges = [
+    ...edges,
+    ...permissionEdges(data).filter(
+      (edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target)
+    ),
+    ...(data.blockedEdges || [])
+      .filter((edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target))
+      .map((edge, index) => ({
+        ...edge,
+        id: `policy-blocked-${index}`,
+        policyBlocked: true,
+      })),
+  ];
+  const connectedNodeIds = new Set();
+  viewEdges.forEach((edge) => {
+    connectedNodeIds.add(edge.source);
+    connectedNodeIds.add(edge.target);
+  });
+  return {
+    nodes: nodes.filter((node) => connectedNodeIds.has(node.id)),
+    edges: viewEdges,
+  };
 }
 
 function permissionRecordsForNode(nodeId) {
@@ -131,7 +218,7 @@ function showDetails(data, nodeId) {
   const details = document.getElementById("details");
   details.replaceChildren();
   Object.entries(data).forEach(([key, value]) => {
-    if (key === "parent") return;
+    if (key === "parent" || key === "permissions") return;
     const row = document.createElement("div");
     const label = document.createElement("dt");
     const content = document.createElement("dd");
@@ -140,6 +227,21 @@ function showDetails(data, nodeId) {
     row.append(label, content);
     details.append(row);
   });
+  if (Array.isArray(data.permissions) && data.permissions.length) {
+    const row = document.createElement("div");
+    const label = document.createElement("dt");
+    const list = document.createElement("dd");
+    label.textContent = "Permissions";
+    const items = document.createElement("ul");
+    data.permissions.forEach((permission) => {
+      const item = document.createElement("li");
+      item.textContent = permissionDetails(permission);
+      items.append(item);
+    });
+    list.append(items);
+    row.append(label, list);
+    details.append(row);
+  }
   if (nodeId) appendPermissionDetails(details, nodeId);
 }
 
@@ -148,7 +250,7 @@ function layerFor(type) {
 }
 
 function displayName(id) {
-  return id.split(":").slice(-1)[0];
+  return id.split(":").slice(-1)[0].split("/").pop();
 }
 
 function wrapText(value, maxLength = 20) {
@@ -173,6 +275,12 @@ function wrapText(value, maxLength = 20) {
 
 function nodeLabel(element) {
   const data = element.data();
+  if (data.type === "principal" && data.name.startsWith("arn:")) {
+    const label = data.name.includes(":oidc-provider/")
+      ? "OIDC provider"
+      : data.name.split("/").pop();
+    return wrapText(label, 18);
+  }
   if (data.type === "permission") {
     const resource = (data.resource || "").replace("arn:aws:s3:::", "");
     return [data.action || "permission", resource]
@@ -180,22 +288,33 @@ function nodeLabel(element) {
       .map((value) => wrapText(value, 18))
       .join("\n");
   }
+  if (data.type === "secret") {
+    return `${wrapText(data.name || "", 18)}\n${wrapText(data.namespace || "", 18)}`;
+  }
   return wrapText(data.name || "", data.type === "iam_role" ? 18 : 20);
+}
+
+function secretAccessLabel(edge) {
+  const verbs = edge.verbs?.length ? edge.verbs.join("/") : edge.verb || "read";
+  const grant =
+    edge.verbs?.includes("*") && edge.resources?.includes("*")
+      ? "wildcard Secret access"
+      : `${verbs} ${edge.resources?.includes("*") ? "all resources" : "Secret"}`;
+  return `${grant}${edge.crossNamespace ? " · cross-namespace" : ""}`;
 }
 
 function edgeLabel(element) {
   const data = element.data();
-  if (data.action && data.resource) return `${data.action} on ${data.resource.replace("arn:aws:s3:::", "")}`;
+  if (data.policyBlocked) return "blocked by OPA";
+  if (data.relation === "can_read_secret") return secretAccessLabel(data);
   const labels = {
     uses_service_account: "runs as",
-    maps_to_role: "maps to IAM role",
+    maps_to_role: "maps to",
     trusts: "trusts",
-    has_permission: data.action ? `allows ${data.action}` : "allows",
-    can_assume_role: "can assume role",
-    can_access: data.action ? `${data.action} on` : "can access",
+    can_assume_role: "assumes",
     contains: "contains",
   };
-  return labels[data.relation] || data.relation || "";
+  return labels[data.relation] || "";
 }
 
 function riskForNode(node) {
@@ -214,31 +333,43 @@ function elementsForGraph(data) {
     data: { id: layer.id, label: layer.label, type: "layer" },
     classes: "layer",
   }));
-  const nodes = data.nodes.filter((node) => node.type !== "permission").map((node) => ({
+  const nodes = data.nodes.map((node) => ({
     data: { ...node, parent: layerFor(node.type), risk: riskForNode(node) },
   }));
-  const visibleEdges = data.edges.filter((edge) => edge.relation !== "has_permission" && edge.relation !== "can_access");
-  const edges = [...visibleEdges, ...permissionEdges(data)].map((edge, index) => ({
+  const edges = data.edges.map((edge, index) => ({
     data: { ...edge, id: `edge-${index}`, risk: edge.relation === "can_assume_role" || edge.relation === "trusts" ? "takeover" : edge.relation === "maps_to_role" ? "identity" : "backend" },
+    classes: edge.policyBlocked ? "policy-blocked" : "",
   }));
   return [...layers, ...nodes, ...edges];
 }
 
-function graphPositions(data) {
+function graphPositions(nodes) {
+  const graph = document.getElementById("cy");
+  const width = Math.max(graph.clientWidth, 700);
+  const height = Math.max(graph.clientHeight, 400);
   const positions = {};
   const layerX = {
-    "layer-workloads": 160,
-    "layer-identities": 520,
-    "layer-storage": 880,
+    "layer-workloads": width * 0.18,
+    "layer-identities": width * 0.5,
+    "layer-storage": width * 0.82,
   };
   const counts = {};
-  data.nodes.forEach((node) => {
+  nodes.forEach((node) => {
     const layer = layerFor(node.type);
-    const index = counts[layer] || 0;
-    counts[layer] = index + 1;
+    counts[layer] = (counts[layer] || 0) + 1;
+  });
+  const maxCount = Math.max(1, ...Object.values(counts));
+  const rowGap = maxCount > 1
+    ? Math.min(125, Math.max(82, (height - 160) / (maxCount - 1)))
+    : 0;
+  const indexes = {};
+  nodes.forEach((node) => {
+    const layer = layerFor(node.type);
+    const index = indexes[layer] || 0;
+    indexes[layer] = index + 1;
     positions[node.id] = {
       x: layerX[layer],
-      y: 150 + index * 145,
+      y: height / 2 + (index - (counts[layer] - 1) / 2) * rowGap,
     };
   });
   return positions;
@@ -294,6 +425,7 @@ function graphStyles() {
     { selector: 'node[type="permission"]', style: { shape: "rectangle", width: 138, height: 60, "border-style": "dotted", "font-size": 12, "text-max-width": 126, "text-valign": "center", "text-margin-y": 0 } },
     { selector: 'node[type="s3_bucket"]', style: { shape: "barrel", width: 44, height: 42 } },
     { selector: 'node[type="s3_object"]', style: { shape: "roundrectangle", width: 38, height: 30 } },
+    { selector: 'node[type="secret"]', style: { shape: "roundrectangle", width: 42, height: 34 } },
     { selector: 'node[risk="normal"]', style: { "border-color": "#67d7ae" } },
     { selector: 'node[risk="backend"]', style: { "border-color": "#67b7ff" } },
     { selector: 'node[risk="identity"]', style: { "border-color": "#d7a7ff" } },
@@ -313,6 +445,15 @@ function graphStyles() {
         "text-outline-width": 0,
       },
     },
+    {
+      selector: ".policy-blocked",
+      style: {
+        "line-color": "#ff6b8a",
+        "target-arrow-color": "#ff6b8a",
+        "line-style": "dashed",
+        width: 2.5,
+      },
+    },
     { selector: 'edge[risk="takeover"]', style: { "line-color": "#ff6b8a", "target-arrow-color": "#ff6b8a", width: 2.5 } },
     { selector: 'edge[risk="identity"]', style: { "line-color": "#d7a7ff", "target-arrow-color": "#d7a7ff", width: 2 } },
     { selector: ".highlighted", style: { "border-width": 4, "border-color": "#ffffff", "line-color": "#73d0ff", "target-arrow-color": "#73d0ff", width: 4, opacity: 1 } },
@@ -320,14 +461,84 @@ function graphStyles() {
   ];
 }
 
+function graphEdgeKey(edge) {
+  return `${edge.source}|${edge.relation}|${edge.target}`;
+}
+
+function updateHighlightButton() {
+  const button = document.getElementById("highlightButton");
+  const active = Boolean(graphHighlight);
+  button.setAttribute("aria-pressed", String(active));
+  button.textContent = active ? "Clear highlight" : "Show reachable";
+}
+
+function clearGraphHighlight() {
+  graphHighlight = undefined;
+  if (cy) cy.elements().removeClass("highlighted faded");
+  updateHighlightButton();
+  updateStatus();
+}
+
 function highlightPath(path) {
+  graphHighlight = { mode: "path", nodes: [...path.nodes] };
+  applyGraphHighlight();
+}
+
+function applyGraphHighlight() {
+  if (!cy || !graphData || !graphHighlight) return;
+  const sourceData = graphData.reachability?.[selectedSourceId];
+  if (!sourceData) {
+    clearGraphHighlight();
+    updateStatus(`No reachability data for ${displayName(selectedSourceId)}.`);
+    return;
+  }
+
+  let selectedPath;
+  if (graphHighlight.mode === "path") {
+    selectedPath = sourceData.paths.find(
+      (path) =>
+        path.nodes.length === graphHighlight.nodes.length &&
+        path.nodes.every((nodeId, index) => nodeId === graphHighlight.nodes[index])
+    );
+    if (!selectedPath) graphHighlight = { mode: "reachability" };
+  }
+
+  const activePaths = selectedPath ? [selectedPath] : sourceData.paths;
+  const highlightedNodes = selectedPath
+    ? new Set(selectedPath.nodes)
+    : new Set([selectedSourceId, ...sourceData.reachableNodes]);
+  const pathEdges = new Set(
+    activePaths.flatMap((path) => path.edges.map(graphEdgeKey))
+  );
   cy.elements().removeClass("highlighted faded");
-  const nodeIds = new Set(path.nodes);
   cy.elements().forEach((element) => {
-    if (element.isNode() && nodeIds.has(element.id())) element.addClass("highlighted");
-    else if (element.isEdge() && nodeIds.has(element.data("source")) && nodeIds.has(element.data("target"))) element.addClass("highlighted");
-    else element.addClass("faded");
+    if (element.isNode() && highlightedNodes.has(element.id())) {
+      element.addClass("highlighted");
+    } else if (
+      element.isEdge() &&
+      pathEdges.has(
+        graphEdgeKey({
+          source: element.data("source"),
+          relation: element.data("relation"),
+          target: element.data("target"),
+        })
+      )
+    ) {
+      element.addClass("highlighted");
+    } else {
+      element.addClass("faded");
+    }
   });
+  updateHighlightButton();
+  const blockedCount = graphData.blockedEdges?.length || 0;
+  const policyState = policyData ? "after OPA" : "baseline";
+  updateStatus(
+    selectedPath
+      ? `Selected path · ${selectedPath.edges.length} hops from ${displayName(selectedSourceId)} · ${policyState} · ${blockedCount} blocked.`
+      : sourceData.paths.length
+        ? `${sourceData.reachableNodes.length} reachable entities from ${displayName(selectedSourceId)} · ${policyState} · ${blockedCount} blocked.`
+        : `No modeled paths from ${displayName(selectedSourceId)} · ${policyState} · ${blockedCount} blocked.`
+  );
 }
 
 function renderPaths() {
@@ -335,9 +546,16 @@ function renderPaths() {
   list.replaceChildren();
   const sourceData = graphData.reachability?.[selectedSourceId];
   const paths = sourceData ? sourceData.paths : graphData.predictedPaths;
+  if (!paths?.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No modeled paths from this identity.";
+    list.append(empty);
+    return;
+  }
   paths.forEach((path) => {
     const item = document.createElement("li");
     item.textContent = path.nodes.map(displayName).join(" → ");
+    item.title = path.nodes.join(" → ");
     item.addEventListener("click", () => highlightPath(path));
     list.append(item);
   });
@@ -346,7 +564,20 @@ function renderPaths() {
 function renderSourcePicker() {
   const select = document.getElementById("sourceSelect");
   select.replaceChildren();
-  const sourceNodes = graphData.nodes.filter((node) => sourceTypes.has(node.type));
+  const visibleNodeIds = new Set(graphViewData(graphData).nodes.map((node) => node.id));
+  const sourceNodes = [];
+  const sourceLabels = new Set();
+  graphData.nodes.forEach((node) => {
+    if (
+      !sourceTypes.has(node.type) ||
+      !visibleNodeIds.has(node.id) ||
+      !graphData.reachability?.[node.id]
+    ) return;
+    const label = `${typeLabels[node.type] || node.type}: ${node.name || node.id}`;
+    if (sourceLabels.has(label)) return;
+    sourceLabels.add(label);
+    sourceNodes.push(node);
+  });
   sourceNodes.forEach((node) => {
     const option = document.createElement("option");
     option.value = node.id;
@@ -354,38 +585,39 @@ function renderSourcePicker() {
     option.selected = node.id === selectedSourceId;
     select.append(option);
   });
-  const selectedNode = graphData.nodes.find((node) => node.id === selectedSourceId);
-  if (!selectedNode || !sourceTypes.has(selectedNode.type) || !graphData.reachability?.[selectedSourceId]) {
-    selectedSourceId = sourceNodes.find((node) => node.id === "workload:web-pod")?.id || sourceNodes[0]?.id;
+  if (!sourceNodes.some((node) => node.id === selectedSourceId)) {
+    const previousName = displayName(selectedSourceId);
+    selectedSourceId =
+      sourceNodes.find((node) => displayName(node.id) === previousName)?.id ||
+      sourceNodes.find((node) => node.id === "workload:web-pod")?.id ||
+      sourceNodes.find((node) => node.id === "workload:cloud-twin:web-pod")?.id ||
+      sourceNodes[0]?.id;
     select.value = selectedSourceId;
   }
 }
 
+function updatePolicyContext(message, noEffect) {
+  const note = document.getElementById("policyContextNote");
+  const tryButton = document.getElementById("tryRecommendedScenarioButton");
+  const profile = selectedPolicyProfile();
+  const environmentId = profile?.recommendedScenario;
+  note.textContent = message;
+  note.className = `policy-context${noEffect ? " no-effect" : ""}`;
+  tryButton.hidden =
+    !noEffect ||
+    !environmentId ||
+    environmentId === document.getElementById("policyScenarioSelect").value ||
+    !policyScenarios?.some((scenario) => scenario.scenarioId === environmentId);
+  tryButton.textContent = profile?.recommendedAction || "Load recommended case";
+  tryButton.dataset.environment = environmentId || "";
+}
+
 function highlightReachability(sourceId) {
-  const sourceData = graphData.reachability?.[sourceId];
-  if (!sourceData) return;
-  const reachable = new Set([sourceId, ...sourceData.reachableNodes]);
-  const pathEdges = new Set(
-    sourceData.paths.flatMap((path) =>
-      path.edges.map((edge) => `${edge.source}|${edge.relation}|${edge.target}`)
-    )
-  );
-  cy.elements().removeClass("highlighted faded");
-  cy.elements().forEach((element) => {
-    if (element.isNode() && reachable.has(element.id())) {
-      element.addClass("highlighted");
-    } else if (
-      element.isEdge() &&
-      (pathEdges.has(`${element.data("source")}|${element.data("relation")}|${element.data("target")}`) ||
-        (reachable.has(element.data("source")) && reachable.has(element.data("target"))))
-    ) {
-      element.addClass("highlighted");
-    } else {
-      element.addClass("faded");
-    }
-  });
+  if (!cy || !graphData) return;
+  selectedSourceId = sourceId;
+  graphHighlight = { mode: "reachability" };
   renderPaths();
-  updateStatus(`${sourceData.reachableNodes.length} reachable entities from ${displayName(sourceId)}.`);
+  applyGraphHighlight();
 }
 
 function updateStatus(message) {
@@ -393,8 +625,13 @@ function updateStatus(message) {
     document.getElementById("status").textContent = message || "Loading graph…";
     return;
   }
-  const metadata = graphData._metadata?.updatedAt ? ` · updated ${new Date(Number(graphData._metadata.updatedAt) / 1000000).toLocaleTimeString()}` : "";
-  document.getElementById("status").textContent = message || `${graphData.nodes.length} nodes · ${graphData.edges.length} edges · ${graphData.predictedPaths.length} predicted paths${metadata}`;
+  const view = graphViewData(graphData);
+  const sourceData = graphData.reachability?.[selectedSourceId];
+  const paths = sourceData?.paths || graphData.predictedPaths || [];
+  const blockedCount = view.edges.filter((edge) => edge.policyBlocked).length;
+  document.getElementById("status").textContent =
+    message ||
+    `Graph ready · ${view.nodes.length} items · ${view.edges.length - blockedCount} links · ${blockedCount} blocked · ${paths.length} paths`;
 }
 
 function createElement(tag, className, text) {
@@ -443,38 +680,18 @@ function scenarioNodeType(id) {
 }
 
 function renderScenarioList() {
-  const list = document.getElementById("scenarioList");
-  list.replaceChildren();
+  const select = document.getElementById("validationScenarioSelect");
+  select.replaceChildren();
   validationData.scenarios.forEach((scenario) => {
-    const button = createElement("button", "scenario-item");
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(scenario.scenarioId === selectedScenarioId));
-    const title = createElement("span", "scenario-item-title", scenario.title);
-    const subtitle = createElement(
-      "span",
-      "scenario-item-subtitle",
-      scenario.environment.replaceAll("-", " ")
+    const option = createElement(
+      "option",
+      "",
+      `${scenario.title}${scenario.problematic ? " · flagged" : ""}`
     );
-    const badges = createElement("span", "scenario-item-badges");
-    badges.append(
-      createElement(
-        "span",
-        `classification-badge ${scenario.classification}`,
-        classificationLabel(scenario.classification)
-      )
-    );
-    appendStatus(badges, `Model ${scenario.modelStatus}`, scenario.modelStatus);
-    appendStatus(badges, scenario.observedStatus.replaceAll("_", " "), scenario.observedStatus);
-    if (scenario.problematic) {
-      badges.append(createElement("span", "status-pill flagged", "Flagged"));
-    }
-    button.append(title, subtitle, badges);
-    button.addEventListener("click", () => {
-      selectedScenarioId = scenario.scenarioId;
-      renderValidation();
-    });
-    list.append(button);
+    option.value = scenario.scenarioId;
+    select.append(option);
   });
+  select.value = selectedScenarioId;
 }
 
 function appendOutcome(parent, label, value, status) {
@@ -530,6 +747,21 @@ function renderScenarioPath(parent, scenario) {
   if (scenario.predictedPathCount > 1) {
     parent.append(createElement("p", "path-note", "One representative route is shown; the count includes alternate graph paths."));
   }
+}
+
+function policyProjectedReachability(scenario) {
+  const environmentId = document.getElementById("policyScenarioSelect").value;
+  if (!policyData || policyData.scenarioId !== environmentId) return null;
+  const paths = policyData.graph.after.reachability?.[scenario.startNode]?.paths || [];
+  const nodeById = new Map(
+    policyData.graph.after.nodes.map((node) => [node.id, node])
+  );
+  const targetIds = scenario.target.nodeIds || [];
+  const targetTypes = scenario.target.types || [];
+  return paths.some((path) => {
+    const targetId = path.nodes[path.nodes.length - 1];
+    return targetIds.includes(targetId) || targetTypes.includes(nodeById.get(targetId)?.type);
+  });
 }
 
 function renderChecks(parent, checks) {
@@ -622,6 +854,15 @@ function renderScenarioDetail(scenario) {
         ? "reachable"
         : "blocked"
   );
+  const policyReachable = policyProjectedReachability(scenario);
+  if (policyReachable !== null) {
+    appendOutcome(
+      outcomeGrid,
+      "After OPA",
+      reachabilityLabel(policyReachable),
+      policyReachable ? "reachable" : "blocked"
+    );
+  }
   outcomes.append(outcomeGrid);
   detail.append(outcomes);
 
@@ -703,13 +944,19 @@ function renderValidation() {
     `${collected} · ${snapshot.region || "region unknown"} · ${snapshot.endpoint || "endpoint unknown"}`;
 
   if (!validationData.scenarios.length) {
-    document.getElementById("scenarioList").replaceChildren();
+    document.getElementById("validationScenarioSelect").replaceChildren();
     document.getElementById("scenarioDetail").replaceChildren(
       createElement("p", "empty-state", "No scenarios are present in the validation catalog.")
     );
   } else {
     if (!validationData.scenarios.some((scenario) => scenario.scenarioId === selectedScenarioId)) {
-      selectedScenarioId = validationData.scenarios[0].scenarioId;
+      selectedScenarioId =
+        validationScenarioByEnvironment.snapshot &&
+        validationData.scenarios.some(
+          (scenario) => scenario.scenarioId === validationScenarioByEnvironment.snapshot
+        )
+          ? validationScenarioByEnvironment.snapshot
+          : validationData.scenarios[0].scenarioId;
     }
     renderScenarioList();
     renderScenarioDetail(
@@ -740,25 +987,508 @@ async function loadValidation() {
   }
 }
 
-function switchView(view) {
-  const showValidation = view === "validation";
-  document.getElementById("graphView").hidden = showValidation;
-  document.getElementById("validationView").hidden = !showValidation;
-  document.getElementById("graphTab").classList.toggle("active", !showValidation);
-  document.getElementById("validationTab").classList.toggle("active", showValidation);
-  document.getElementById("graphTab").setAttribute("aria-selected", String(!showValidation));
-  document.getElementById("validationTab").setAttribute("aria-selected", String(showValidation));
-  if (showValidation && !validationData) loadValidation();
-  if (!showValidation && cy) requestAnimationFrame(() => cy.resize());
+function selectedPolicyScenario() {
+  return policyScenarios?.find(
+    (scenario) => scenario.scenarioId === document.getElementById("policyScenarioSelect").value
+  );
+}
+
+function selectedPolicyProfile() {
+  const profileId = document.getElementById("policyProfileSelect").value;
+  return policyProfiles?.find((profile) => profile.profileId === profileId);
+}
+
+function renderPolicyProfile() {
+  const profile = selectedPolicyProfile();
+  if (!profile) return;
+  document.getElementById("policyProfileTitle").textContent = profile.title;
+  document.getElementById("policyProfileDescription").textContent = profile.description;
+  document.getElementById("policyToggleLabel").textContent = profile.toggleLabel;
+  document.getElementById("approvedReaderControls").hidden = !profile.usesApprovedReaders;
+  document.getElementById("policyHelp").textContent = profile.usesApprovedReaders
+    ? "Changing this rule or the allow-list re-evaluates the graph."
+    : "This rule filters only matching graph edges; non-matching routes stay visible.";
+}
+
+function renderApprovedReaders() {
+  const container = document.getElementById("approvedReaders");
+  container.replaceChildren();
+  const scenario = selectedPolicyScenario();
+  selectedApprovedAccounts = selectedApprovedAccounts.filter((account) =>
+    scenario?.serviceAccounts.includes(account)
+  );
+  const accounts = scenario?.serviceAccounts || [];
+  updatePolicyContext(
+    accounts.length
+      ? `${accounts.length} ServiceAccount(s) available for this rule.`
+      : "No modeled Secret-reader identities are present in this environment.",
+    !accounts.length
+  );
+  accounts.forEach((account) => {
+    const label = createElement("label", "reader-option");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = account;
+    checkbox.checked = selectedApprovedAccounts.includes(account);
+    label.append(
+      checkbox,
+      createElement("span", "", account.replace("service-account:", "").replaceAll(":", " / "))
+    );
+    container.append(label);
+  });
+  if (!container.childElementCount) {
+    container.append(
+      createElement("p", "empty-state", "No modeled Secret-reader identities in this environment.")
+    );
+  }
+}
+
+function policyRequestBody() {
+  const enabled = document.getElementById("policyEnabled").checked;
+  return {
+    scenarioId: document.getElementById("policyScenarioSelect").value,
+    profileId: document.getElementById("policyProfileSelect").value,
+    enabled,
+    enforceApprovedSecretReaders: enabled,
+    approvedServiceAccounts: Array.from(
+      document.querySelectorAll("#approvedReaders input:checked"),
+      (checkbox) => checkbox.value
+    ),
+  };
+}
+
+function showPolicyError(message) {
+  const error = document.getElementById("policyError");
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+async function updateOpaStatus() {
+  const badge = document.getElementById("opaStatus");
+  const runButton = document.getElementById("evaluatePolicyButton");
+  const startButton = document.getElementById("startOpaButton");
+  try {
+    const response = await fetch("/api/policy/status", { cache: "no-store" });
+    const status = await response.json();
+    if (!response.ok) throw new Error(status.error || `OPA status failed: ${response.status}`);
+    const ready = status.connected && status.policyLoaded;
+    badge.className = `opa-status ${ready ? "ready" : "offline"}`;
+    badge.textContent = ready
+      ? "OPA ready"
+      : status.connected
+        ? "Policy module missing"
+        : "OPA offline";
+    startButton.hidden = ready;
+    runButton.disabled = !ready;
+    if (!policyData) {
+      document.getElementById("policyRunInfo").textContent = ready
+        ? "OPA is ready. Changes are evaluated against the selected graph fixture."
+        : "Start the local OPA service to evaluate policy changes.";
+    }
+    return ready;
+  } catch (error) {
+    badge.className = "opa-status offline";
+    badge.textContent = "OPA status unavailable";
+    startButton.hidden = false;
+    runButton.disabled = true;
+    showPolicyError(error.message);
+    return false;
+  }
+}
+
+async function loadPolicyLab() {
+  showPolicyError("");
+  try {
+    if (!policyScenariosLoaded) {
+      const [scenarioResponse, profileResponse] = await Promise.all([
+        fetch("/api/policy/scenarios", { cache: "no-store" }),
+        fetch("/api/policy/profiles", { cache: "no-store" }),
+      ]);
+      const [scenarioPayload, profilePayload] = await Promise.all([
+        scenarioResponse.json(),
+        profileResponse.json(),
+      ]);
+      if (!scenarioResponse.ok) {
+        throw new Error(scenarioPayload.error || `Scenario request failed: ${scenarioResponse.status}`);
+      }
+      if (!profileResponse.ok) {
+        throw new Error(profilePayload.error || `Policy profile request failed: ${profileResponse.status}`);
+      }
+      policyScenarios = scenarioPayload.scenarios;
+      policyProfiles = profilePayload.profiles;
+      const select = document.getElementById("policyScenarioSelect");
+      select.replaceChildren();
+      policyScenarios.forEach((scenario) => {
+        const option = createElement("option", "", scenario.label);
+        option.value = scenario.scenarioId;
+        select.append(option);
+      });
+      select.value = policyScenarios.some((scenario) => scenario.scenarioId === "snapshot")
+        ? "snapshot"
+        : policyScenarios[0]?.scenarioId;
+      const profileSelect = document.getElementById("policyProfileSelect");
+      profileSelect.replaceChildren();
+      policyProfiles.forEach((profile) => {
+        const option = createElement("option", "", profile.label);
+        option.value = profile.profileId;
+        profileSelect.append(option);
+      });
+      profileSelect.value = "approved-readers";
+      renderPolicyProfile();
+      policyScenariosLoaded = true;
+      renderApprovedReaders();
+    }
+
+    if (await updateOpaStatus() && !policyData) await evaluatePolicy();
+  } catch (error) {
+    showPolicyError(error.message);
+  }
+}
+
+function syncValidationScenario(environmentId) {
+  const matchingScenarioId = validationScenarioByEnvironment[environmentId];
+  if (
+    matchingScenarioId &&
+    validationData?.scenarios.some((scenario) => scenario.scenarioId === matchingScenarioId)
+  ) {
+    selectedScenarioId = matchingScenarioId;
+    renderValidation();
+  }
+}
+
+async function loadEnvironmentGraph(environmentId) {
+  if (environmentId === "snapshot") {
+    await loadGraph();
+    return;
+  }
+  const response = await fetch(
+    `/api/policy/graph?scenarioId=${encodeURIComponent(environmentId)}`,
+    { cache: "no-store" }
+  );
+  const payload = await response.json();
+  if (!response.ok) {
+    throw new Error(payload.error || `Scenario graph request failed: ${response.status}`);
+  }
+  graphData = payload.graph;
+  graphData.blockedEdges = [];
+  renderGraph();
+}
+
+async function changeEnvironment() {
+  const environmentId = document.getElementById("policyScenarioSelect").value;
+  const selector = document.getElementById("policyScenarioSelect");
+  const validationSelector = document.getElementById("validationScenarioSelect");
+  const previousEnvironmentId = activeEnvironmentId;
+  selector.disabled = true;
+  validationSelector.disabled = true;
+  policyData = undefined;
+  document.getElementById("policyImpactNote").hidden = true;
+  ["policySecretPaths", "policySensitiveTargets", "policyReachableEntities", "policyBlockedEdges"]
+    .forEach((id) => {
+      document.getElementById(id).textContent = "—";
+    });
+  document.getElementById("policyRunInfo").textContent = "Loading the selected environment…";
+  updateStatus("Loading the selected environment…");
+  showPolicyError("");
+  syncValidationScenario(environmentId);
+  const defaultAccount = "service-account:cloud-twin:api-sa";
+  selectedApprovedAccounts = selectedPolicyScenario()?.serviceAccounts.includes(defaultAccount)
+    ? [defaultAccount]
+    : [];
+  renderApprovedReaders();
+  try {
+    await loadEnvironmentGraph(environmentId);
+    activeEnvironmentId = environmentId;
+    if (await updateOpaStatus()) await evaluatePolicy();
+    else {
+      document.getElementById("policyRunInfo").textContent =
+        "Showing the unfiltered graph. Start OPA to apply the selected rule.";
+    }
+  } catch (error) {
+    showPolicyError(error.message);
+    document.getElementById("policyRunInfo").textContent =
+      "The selected environment could not be loaded.";
+    selector.value = previousEnvironmentId;
+    syncValidationScenario(previousEnvironmentId);
+    updateStatus(`Environment load failed: ${error.message}`);
+  } finally {
+    selector.disabled = false;
+    validationSelector.disabled = false;
+  }
+}
+
+function selectValidationScenario(scenarioId) {
+  selectedScenarioId = scenarioId;
+  renderValidation();
+  const environmentId = validationEnvironmentByScenario[scenarioId];
+  const environmentSelect = document.getElementById("policyScenarioSelect");
+  if (environmentId && environmentSelect.value !== environmentId) {
+    environmentSelect.value = environmentId;
+    changeEnvironment();
+  }
+}
+
+function policyNodeLabel(node) {
+  if (!node) return "Unknown node";
+  if (node.type === "s3_object") return `${node.name || node.id} · ${node.bucket}`;
+  const name = node.name || node.id;
+  const namespace = node.namespace ? ` · ${node.namespace}` : "";
+  return `${name}${namespace}`;
+}
+
+function policyEdgeLabel(edge) {
+  if (edge.relation === "can_read_secret") {
+    const provenance = [edge.role, edge.roleBinding].filter(Boolean).join(" · ");
+    return [secretAccessLabel(edge), provenance].filter(Boolean).join(" · ");
+  }
+  const labels = {
+    uses_service_account: "runs as",
+    maps_to_role: "maps to IAM role",
+    can_assume_role: "can assume role",
+    can_access: edge.action || "can access",
+    has_role_binding: "bound by",
+    inherits_role: "inherits role",
+  };
+  return labels[edge.relation] || edge.relation.replaceAll("_", " ");
+}
+
+function renderPolicyPaths(containerId, paths, nodeById, emptyMessage) {
+  const container = document.getElementById(containerId);
+  container.replaceChildren();
+  if (!paths.length) {
+    container.append(createElement("p", "policy-path-empty", emptyMessage));
+    return;
+  }
+
+  paths.forEach((path) => {
+    const flow = createElement("div", "policy-path");
+    path.nodes.forEach((nodeId, index) => {
+      const node = nodeById.get(nodeId);
+      const chip = createElement("span", "policy-path-node", policyNodeLabel(node));
+      chip.dataset.type = node?.type || "unknown";
+      chip.title = nodeId;
+      flow.append(chip);
+      if (index < path.nodes.length - 1) {
+        const step = createElement("span", "policy-path-step");
+        step.append(
+          createElement("span", "", "→"),
+          createElement("small", "", policyEdgeLabel(path.edges[index]))
+        );
+        flow.append(step);
+      }
+    });
+    container.append(flow);
+  });
+}
+
+function renderPolicyResult(result) {
+  const before = result.before;
+  const after = result.after;
+  const profile = result.profile;
+  const profileId = profile.profileId;
+  const focusLabel =
+    profileId === "stop-role-chaining" || profileId === "sensitive-s3-boundary"
+      ? "Sensitive S3 paths"
+      : profileId === "defense-in-depth"
+        ? "Sensitive paths"
+        : "Secret paths";
+  const focusBefore =
+    profileId === "stop-role-chaining" || profileId === "sensitive-s3-boundary"
+      ? before.s3ObjectPathCount
+      : profileId === "defense-in-depth"
+        ? before.secretPathCount + before.s3ObjectPathCount
+        : before.secretPathCount;
+  const focusAfter =
+    profileId === "stop-role-chaining" || profileId === "sensitive-s3-boundary"
+      ? after.s3ObjectPathCount
+      : profileId === "defense-in-depth"
+        ? after.secretPathCount + after.s3ObjectPathCount
+        : after.secretPathCount;
+  document.getElementById("beforeSecretHeading").textContent =
+    `Kubernetes Secret paths · ${before.secretPathCount}`;
+  document.getElementById("afterSecretHeading").textContent =
+    `Kubernetes Secret paths · ${after.secretPathCount}`;
+  document.getElementById("beforeS3Heading").textContent =
+    `Sensitive S3 paths · ${before.s3ObjectPathCount}`;
+  document.getElementById("afterS3Heading").textContent =
+    `Sensitive S3 paths · ${after.s3ObjectPathCount}`;
+  document.getElementById("policyFocusMetricLabel").textContent = focusLabel;
+  document.getElementById("policySecretPaths").textContent = `${focusBefore} → ${focusAfter}`;
+  document.getElementById("policySensitiveTargets").textContent =
+    `${before.sensitiveTargetCount} → ${after.sensitiveTargetCount}`;
+  document.getElementById("policyReachableEntities").textContent =
+    `${before.reachableNodeCount} → ${after.reachableNodeCount}`;
+  document.getElementById("policyBlockedEdges").textContent =
+    result.graph.blockedEdges.length;
+  const blockedEdges = result.graph.blockedEdges;
+  const policyEnabled = result.policy.enabled;
+  updatePolicyContext(
+    !policyEnabled
+      ? "This guardrail is off; the graph shows the unchanged baseline."
+      : blockedEdges.length
+        ? `${blockedEdges.length} modeled edge(s) were denied by ${profile.label}. The graph shows the remaining routes.`
+        : profile.noEffectMessage,
+    policyEnabled && blockedEdges.length === 0
+  );
+
+  const nodeById = new Map(result.graph.nodes.map((node) => [node.id, node]));
+  renderPolicyPaths(
+    "beforeSecretPaths",
+    before.secretPaths,
+    nodeById,
+    "No path to a Kubernetes Secret exists in this baseline."
+  );
+  renderPolicyPaths(
+    "afterSecretPaths",
+    after.secretPaths,
+    nodeById,
+    "No modeled path to a Kubernetes Secret remains after this policy."
+  );
+  renderPolicyPaths(
+    "beforeS3Paths",
+    before.s3Paths,
+    nodeById,
+    "No path to a sensitive S3 object exists in this baseline."
+  );
+  renderPolicyPaths(
+    "afterS3Paths",
+    after.s3Paths,
+    nodeById,
+    "No modeled path to a sensitive S3 object remains."
+  );
+
+  const impact = document.getElementById("policyImpactNote");
+  impact.replaceChildren();
+  impact.className = "policy-impact";
+  const blockedByRelation = {};
+  blockedEdges.forEach((edge) => {
+    const relationLabels = {
+      can_read_secret: "Secret read",
+      can_assume_role: "role assumption",
+      can_access: "S3 access",
+    };
+    const label = relationLabels[edge.relation] || edge.relation.replaceAll("_", " ");
+    blockedByRelation[label] = (blockedByRelation[label] || 0) + 1;
+  });
+  const blockedSummary = Object.entries(blockedByRelation)
+    .map(([label, count]) => `${count} ${label} link(s)`)
+    .join(", ");
+  const removedSecretPaths = before.secretPathCount - after.secretPathCount;
+  const removedSensitiveS3Paths = before.s3ObjectPathCount - after.s3ObjectPathCount;
+  const impactDetails = [];
+  if (removedSecretPaths > 0) {
+    impactDetails.push(`${removedSecretPaths} Secret route(s) removed`);
+  }
+  if (removedSensitiveS3Paths > 0) {
+    impactDetails.push(`${removedSensitiveS3Paths} sensitive S3 route(s) removed`);
+  }
+  if (removedSensitiveS3Paths > 0 && after.publicS3ObjectPathCount > 0) {
+    impactDetails.push(`${after.publicS3ObjectPathCount} public S3 route(s) remain`);
+  }
+  if (before.roleAssumptionPathCount > after.roleAssumptionPathCount) {
+    impactDetails.push("the IAM role-chaining route is cut");
+  }
+  if (blockedEdges.length) {
+    impact.append(
+      createElement(
+        "strong",
+        "",
+        `${blockedSummary} blocked. `
+      ),
+      createElement("span", "", impactDetails.length
+        ? `${impactDetails.join("; ")}.`
+        : "A matching edge was removed, but alternate modeled routes still reach the same target.")
+    );
+    if (after.secretPathCount || after.s3ObjectPathCount) impact.classList.add("partial");
+  } else if (!policyEnabled) {
+    impact.append(
+      createElement("strong", "", "Guardrail disabled. "),
+      createElement("span", "", "The baseline graph and its routes are unchanged.")
+    );
+    impact.classList.add("partial");
+  } else {
+    impact.append(
+      createElement("strong", "", "No graph edges matched this guardrail. "),
+      createElement("span", "", profile.noEffectMessage)
+    );
+    impact.classList.add("partial");
+  }
+  impact.hidden = false;
+
+  document.getElementById("policyRunInfo").textContent =
+    `${result.scenarioLabel} · ${profile.label} · graph edges ${result.graph.edgeCountBefore} → ${result.graph.edgeCountAfter}.`;
+  policyData = result;
+  graphData = {
+    ...result.graph.after,
+    blockedEdges: result.graph.blockedEdges,
+  };
+  renderGraph();
+  renderValidation();
+}
+
+function setPolicyControlsDisabled(disabled) {
+  document.getElementById("policyScenarioSelect").disabled = disabled;
+  document.getElementById("policyProfileSelect").disabled = disabled;
+  document.getElementById("validationScenarioSelect").disabled = disabled;
+  document.getElementById("policyEnabled").disabled = disabled;
+  document.querySelectorAll("#approvedReaders input").forEach((input) => {
+    input.disabled = disabled;
+  });
+}
+
+async function evaluatePolicy() {
+  const button = document.getElementById("evaluatePolicyButton");
+  if (button.disabled) return;
+  button.disabled = true;
+  button.textContent = "Evaluating…";
+  setPolicyControlsDisabled(true);
+  document.getElementById("policyRunInfo").textContent = "Evaluating graph with OPA…";
+  showPolicyError("");
+  try {
+    const response = await fetch("/api/policy/evaluate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(policyRequestBody()),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || `Policy evaluation failed: ${response.status}`);
+    renderPolicyResult(payload);
+  } catch (error) {
+    showPolicyError(error.message);
+  } finally {
+    button.textContent = "Apply policy";
+    button.disabled = !(await updateOpaStatus());
+    setPolicyControlsDisabled(false);
+  }
+}
+
+async function startOpa() {
+  const button = document.getElementById("startOpaButton");
+  button.disabled = true;
+  button.textContent = "Starting OPA…";
+  showPolicyError("");
+  try {
+    const response = await fetch("/api/policy/start", { method: "POST" });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || `OPA startup failed: ${response.status}`);
+    await updateOpaStatus();
+    await evaluatePolicy();
+  } catch (error) {
+    showPolicyError(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Start OPA";
+  }
 }
 
 function renderGraph() {
   if (cy) cy.destroy();
+  const view = graphViewData(graphData);
   cy = cytoscape({
     container: document.getElementById("cy"),
-    elements: elementsForGraph(graphData),
+    elements: elementsForGraph(view),
     style: graphStyles(),
-    layout: { name: "preset", positions: graphPositions(graphData), fit: true, padding: 90 },
+    layout: { name: "preset", positions: graphPositions(view.nodes), fit: true, padding: 70 },
     userZoomingEnabled: false,
   });
   cy.on("tap", "node[type]", (event) => showDetails(event.target.data(), event.target.id()));
@@ -768,6 +1498,7 @@ function renderGraph() {
   updateStatus();
   renderSourcePicker();
   renderPaths();
+  applyGraphHighlight();
 }
 
 function showNodeTooltip(node) {
@@ -824,26 +1555,43 @@ async function regenerateGraph() {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "Graph regeneration failed.");
     graphData = payload.graph;
+    graphData.blockedEdges = [];
+    policyData = undefined;
+    const scenarioSelect = document.getElementById("policyScenarioSelect");
+    scenarioSelect.value = "snapshot";
+    activeEnvironmentId = "snapshot";
+    selectedScenarioId = validationScenarioByEnvironment.snapshot;
+    const defaultAccount = "service-account:cloud-twin:api-sa";
+    selectedApprovedAccounts = selectedPolicyScenario()?.serviceAccounts.includes(defaultAccount)
+      ? [defaultAccount]
+      : [];
+    renderApprovedReaders();
     validationData = undefined;
     renderGraph();
-    updateStatus("Graph regenerated from LocalStack state.");
+    await loadValidation();
+    if (await updateOpaStatus()) await evaluatePolicy();
+    else updateStatus("Graph regenerated from LocalStack state.");
   } catch (error) {
     updateStatus(error.message);
   } finally {
     button.disabled = false;
-    button.textContent = "Regenerate from LocalStack";
+    button.textContent = "Rebuild snapshot";
   }
 }
 
 document.getElementById("resetButton").addEventListener("click", () => {
-  cy.elements().removeClass("highlighted faded");
-  cy.layout({ name: "preset", positions: graphPositions(graphData), fit: true, padding: 90, animate: true }).run();
+  if (!cy || !graphData) return;
+  clearGraphHighlight();
+  cy.layout({ name: "preset", positions: graphPositions(graphViewData(graphData).nodes), fit: true, padding: 70, animate: true }).run();
+  updateStatus();
 });
-document.getElementById("reloadButton").addEventListener("click", () => loadGraph());
+document.getElementById("reloadButton").addEventListener("click", changeEnvironment);
 document.getElementById("regenerateButton").addEventListener("click", regenerateGraph);
 document.getElementById("sourceSelect").addEventListener("change", (event) => {
   selectedSourceId = event.target.value;
   renderPaths();
+  if (graphHighlight) applyGraphHighlight();
+  else updateStatus();
 });
 document.getElementById("zoomInButton").addEventListener("click", () => {
   cy.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
@@ -852,10 +1600,34 @@ document.getElementById("zoomOutButton").addEventListener("click", () => {
   cy.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
 });
 document.getElementById("highlightButton").addEventListener("click", () => {
-  highlightReachability(selectedSourceId);
+  if (graphHighlight) clearGraphHighlight();
+  else highlightReachability(selectedSourceId);
 });
-document.getElementById("graphTab").addEventListener("click", () => switchView("graph"));
-document.getElementById("validationTab").addEventListener("click", () => switchView("validation"));
 document.getElementById("refreshValidationButton").addEventListener("click", loadValidation);
+document.getElementById("startOpaButton").addEventListener("click", startOpa);
+document.getElementById("evaluatePolicyButton").addEventListener("click", evaluatePolicy);
+document.getElementById("policyScenarioSelect").addEventListener("change", changeEnvironment);
+document.getElementById("tryRecommendedScenarioButton").addEventListener("click", (event) => {
+  document.getElementById("policyScenarioSelect").value = event.currentTarget.dataset.environment;
+  changeEnvironment();
+});
+document.getElementById("policyProfileSelect").addEventListener("change", () => {
+  renderPolicyProfile();
+  evaluatePolicy();
+});
+document.getElementById("validationScenarioSelect").addEventListener("change", (event) => {
+  selectValidationScenario(event.target.value);
+});
+document.getElementById("policyEnabled").addEventListener("change", evaluatePolicy);
+document.getElementById("approvedReaders").addEventListener("change", evaluatePolicy);
 
-loadGraph().catch((error) => updateStatus(error.message));
+async function initializeDashboard() {
+  try {
+    await loadGraph();
+  } catch (error) {
+    updateStatus(error.message);
+  }
+  await Promise.all([loadValidation(), loadPolicyLab()]);
+}
+
+initializeDashboard();

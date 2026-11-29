@@ -4,7 +4,7 @@
 
 The runnable prototype and structured OSAKA validation reporting are implemented, but the project is not fully empirically validated until controlled actions are executed and compared with predicted graph paths.
 
-The current graph snapshot contains 21 nodes, 26 edges, and 7 unique predicted paths from `web-pod`. The structured validation report checks four scenarios against their declared configuration-based expectations; all four currently pass. **Zero scenarios have recorded action outcomes**, so empirical precision, recall, and accuracy are intentionally unscored.
+The structured validation catalog checks six scenarios against configuration-based expectations. The five Kubernetes fixtures and one cross-cloud path are model checks only; **zero scenarios have recorded action outcomes**, so empirical precision, recall, and accuracy are intentionally unscored.
 
 The current working pipeline is:
 
@@ -60,9 +60,10 @@ The main Abd Alwahed engineering responsibilities are implemented:
 | Kubernetes metadata collection | Done | ServiceAccounts, workloads, Roles, RoleBindings, and Secret metadata |
 | Kubernetes RBAC graph integration | Done | RBAC inheritance and Secret-read transitions are merged with IAM/S3 |
 | Blast-radius metrics | Done | Per-source reachable counts and sensitive targets in `blastRadius` |
-| Controlled Kubernetes scenarios | Done | Vulnerable, restricted, and mixed offline fixtures with validation |
+| Controlled Kubernetes scenarios | Done | Vulnerable, restricted, mixed, wildcard, and cross-namespace offline fixtures |
 | Structured scenario/evidence reporting | Done | Scenario catalog, model-vs-observed statuses, action checks, and path metrics |
 | OSAKA validation dashboard | Done | Validation Lab page exposes scenarios, limitations, metrics, and external resources |
+| OPA policy what-if lab | Done | Local Rego policy filters RBAC Secret edges and recomputes paths for all five fixtures |
 
 The core implementation is documented in:
 
@@ -255,6 +256,21 @@ database receives the Kubernetes collection first, then the Cloud Twin IAM/S3 gr
 findings, predicted paths, and timestamped validation results. The **Validation Lab** page separates
 model checks from observed evidence and flags the mixed-RBAC and cross-cloud trust cases. Caldera
 remains an optional follow-up for live adversary emulation.
+
+#### OPA policy what-if analysis
+
+The legacy Flask dashboard now has an **OPA Policy Lab** backed by the local OPA service and
+[`policies/opa/graph.rego`](./policies/opa/graph.rego). It compares baseline and policy-filtered
+graphs for the vulnerable, restricted, mixed, wildcard, cross-namespace, and LocalStack snapshot
+environments. Users can select approved-reader, wildcard-denial, namespace-boundary,
+role-chaining, sensitive-S3, or layered-defense profiles; each filters a different edge class and
+recalculates the graph, reachable paths, and impact summary. Public S3 routes remain visible when
+sensitive bucket access is blocked.
+
+These are deterministic OPA what-if evaluations over local fixtures, not Gatekeeper admission or
+live cloud enforcement. The lab does not mutate cluster objects, read Secret values, or execute
+access tests; observed outcomes remain pending and must be recorded separately before claiming
+empirical validation.
 
 ### Avner status
 

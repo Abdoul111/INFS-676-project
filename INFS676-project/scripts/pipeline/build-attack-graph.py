@@ -46,25 +46,34 @@ def build_kubernetes_graph(state, nodes, edges):
     roles = kubernetes.get("roles", [])
     role_bindings = kubernetes.get("roleBindings", [])
     secrets = kubernetes.get("secrets", [])
+    service_account_ids = set()
 
-    for service_account in service_accounts:
-        namespace = service_account["namespace"]
-        name = service_account["name"]
+    def ensure_service_account(namespace, name, observed):
         service_account_id = f"service-account:{namespace}:{name}"
-        add_node(
-            nodes,
-            {
+        if service_account_id not in service_account_ids:
+            node = {
                 "id": service_account_id,
                 "type": "service_account",
                 "name": name,
                 "namespace": namespace,
-            },
-        )
+            }
+            if not observed:
+                node["observed"] = False
+            add_node(nodes, node)
+            service_account_ids.add(service_account_id)
+        return service_account_id
+
+    for service_account in service_accounts:
+        namespace = service_account["namespace"]
+        name = service_account["name"]
+        ensure_service_account(namespace, name, observed=True)
 
     for workload in workloads:
         workload_id = f'workload:{workload["namespace"]}:{workload["name"]}'
-        service_account_id = (
-            f'service-account:{workload["namespace"]}:{workload["serviceAccount"]}'
+        service_account_id = ensure_service_account(
+            workload["namespace"],
+            workload["serviceAccount"],
+            observed=False,
         )
         add_node(
             nodes,
@@ -124,8 +133,10 @@ def build_kubernetes_graph(state, nodes, edges):
             if subject.get("kind") != "ServiceAccount":
                 continue
             subject_namespace = subject.get("namespace", binding["namespace"])
-            service_account_id = (
-                f'service-account:{subject_namespace}:{subject["name"]}'
+            service_account_id = ensure_service_account(
+                subject_namespace,
+                subject["name"],
+                observed=False,
             )
             add_edge(edges, service_account_id, "has_role_binding", binding_id)
             add_edge(edges, service_account_id, "inherits_role", role_id)
@@ -186,8 +197,11 @@ def build_kubernetes_graph(state, nodes, edges):
         )
         for binding in role_bindings:
             role_ref = binding["roleRef"]
+            binding_namespace = binding.get("namespace", "")
+            if binding_namespace and binding_namespace != secret["namespace"]:
+                continue
             role_id = role_ids.get(
-                (role_ref["kind"], binding["namespace"], role_ref["name"])
+                (role_ref["kind"], binding_namespace, role_ref["name"])
             ) or role_ids.get((role_ref["kind"], None, role_ref["name"]))
             if not role_id:
                 continue
@@ -195,8 +209,10 @@ def build_kubernetes_graph(state, nodes, edges):
                 if subject.get("kind") != "ServiceAccount":
                     continue
                 subject_namespace = subject.get("namespace", binding["namespace"])
-                service_account_id = (
-                    f'service-account:{subject_namespace}:{subject["name"]}'
+                service_account_id = ensure_service_account(
+                    subject_namespace,
+                    subject["name"],
+                    observed=False,
                 )
                 role = next(
                     (
@@ -213,20 +229,42 @@ def build_kubernetes_graph(state, nodes, edges):
                     ),
                     {},
                 )
-                if any(
-                    verb in ("get", "list", "watch", "*")
-                    and resource in ("secrets", "*")
+                read_permissions = [
+                    (verb, resource)
                     for rule in role.get("rules", [])
+                    if any(
+                        api_group in ("", "*")
+                        for api_group in rule.get("apiGroups", [""])
+                    )
                     for verb in rule.get("verbs", [])
                     for resource in rule.get("resources", [])
-                ):
+                    if verb in ("get", "list", "watch", "*")
+                    and resource in ("secrets", "*")
+                ]
+                if read_permissions:
+                    verbs = sorted(
+                        {verb for verb, _resource in read_permissions},
+                        key=lambda verb: ("get", "list", "watch", "*").index(verb),
+                    )
+                    resources = sorted(
+                        {resource for _verb, resource in read_permissions}
+                    )
                     add_edge(
                         edges,
                         service_account_id,
                         "can_read_secret",
                         secret_id,
-                        verb="get",
-                        resource="secrets",
+                        verb=verbs[0],
+                        verbs=verbs,
+                        resource="secrets" if "secrets" in resources else "*",
+                        resources=resources,
+                        serviceAccount=service_account_id,
+                        role=role.get("name"),
+                        roleBinding=binding.get("name"),
+                        bindingNamespace=binding_namespace,
+                        serviceAccountNamespace=subject_namespace,
+                        secretNamespace=secret["namespace"],
+                        crossNamespace=subject_namespace != secret["namespace"],
                     )
 
 
@@ -313,7 +351,19 @@ def build_graph(state):
     build_kubernetes_graph(state, nodes, edges)
 
     unique_nodes = {node["id"]: node for node in nodes}
-    unique_edges = {(edge["source"], edge["relation"], edge["target"], edge.get("action"), edge.get("resource")): edge for edge in edges}
+    unique_edges = {
+        (
+            edge["source"],
+            edge["relation"],
+            edge["target"],
+            edge.get("action"),
+            edge.get("resource"),
+            edge.get("serviceAccount"),
+            edge.get("role"),
+            edge.get("roleBinding"),
+        ): edge
+        for edge in edges
+    }
     return {"nodes": list(unique_nodes.values()), "edges": list(unique_edges.values())}
 
 

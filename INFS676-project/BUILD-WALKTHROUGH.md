@@ -277,21 +277,31 @@ The graph is a prediction model. LocalStack Community Edition does not automatic
 
 The graph is served by `web/app.py`. The Flask page calls `/api/graph`, loads the current graph, and renders it interactively with Cytoscape.js. Selecting a node or edge shows its collected properties, while the predicted-path list can highlight a modeled path.
 
-The interface now provides three graph lifecycle controls:
+The graph controls stay synchronized with the selected environment, policy, and validation case:
 
-- **Reload graph** reads the latest generated graph without running collection.
-- **Regenerate from LocalStack** runs the existing collector and graph builder through `POST /api/regenerate`.
-- The browser does not poll the graph API continuously. Use **Reload graph** after an external pipeline run, or use **Regenerate from LocalStack** to rebuild and display the latest state.
+- **Show reachable** highlights paths from the selected workload or identity. Changing the source, scenario, or policy recomputes the highlight; **Clear highlight** turns it off.
+- **Reset** clears path highlighting and restores the graph layout without changing the active policy or scenario.
+- **Reload environment** reloads the active snapshot or scenario fixture.
+- **Rebuild snapshot** runs the existing collector and graph builder through `POST /api/regenerate`.
+- The browser does not poll the graph API continuously. Use **Reload environment** after changing the active fixture, or **Rebuild snapshot** to collect and display the latest LocalStack state.
 
 Graph zoom is controlled with the `+` and `−` buttons rather than the mouse wheel. This keeps page scrolling usable while the graph is open.
 
-Permission nodes are intentionally granular: every action/resource combination from an inline IAM policy becomes a separate permission square. The edge now shows the action, for example `allows s3:GetObject`, instead of only the generic `has_permission` relation. Workload identity links are labeled `runs as` and `maps to IAM role` so the path from a pod to its modeled IAM role is explicit.
+Permission and RBAC detail remains in the full API graph. The visualizer projects the connected workload, identity, role, storage, and Secret entities into a smaller view, integrating IAM permissions into direct role-to-resource links. It omits low-level Kubernetes permission and binding nodes so they do not overwhelm the attack-path view.
 
-Long node names and permission targets are wrapped at a fixed character limit so ARNs and resource paths do not stretch across neighboring layers.
+The current dashboard keeps this graph visible beside shared environment, OPA
+policy, and validation controls. Selecting a validation case switches to its
+matching environment. Applying a policy redraws the same graph with blocked
+Secret-access links marked, while the validation panel continues to show model
+predictions separately from observed evidence. The offline scenario fixtures
+include wildcard Secret permissions and a cross-namespace RoleBinding; these
+are configuration-only vulnerabilities, not live access tests.
 
-The path model now exposes reachability for every graph entity. The graph builder applies action/resource wildcard matching, denies matching permissions when an explicit `Deny` is present, and does not treat statements with conditions as reachable until condition evaluation is implemented. The visualizer lets the user choose any workload, service account, role, permission, bucket, object, or trust principal and highlight its directed reachable entities.
+Long node names and resource paths are wrapped so ARNs do not stretch across neighboring layers. A missing ServiceAccount object referenced by a workload or binding is represented as an unobserved placeholder, keeping the graph's edge endpoints valid.
 
-Reachability highlighting keeps unrelated entities visible instead of nearly hiding them. A risk legend classifies normal user-facing resources, backend resources, identity/elevation boundaries, and takeover/backdoor relationships. These are visual classifications for triage; a service account is treated as an identity boundary, not automatically as a compromise.
+The path model exposes reachability for every graph entity. The graph builder applies action/resource wildcard matching, denies matching permissions when an explicit `Deny` is present, and does not treat statements with conditions as reachable until condition evaluation is implemented. The visualizer lets the user choose a connected workload, service account, or IAM role and highlight its directed reachable entities.
+
+Reachability highlighting keeps unrelated entities visible but subdued. Graph colors distinguish entity types; interface labels and status badges use a neutral palette.
 
 Regeneration starts the project Docker Compose LocalStack service when necessary, waits until IAM and S3 are healthy, reapplies the project fixtures, and then runs collection and graph construction. If Docker or LocalStack cannot become ready, the API returns the failure details instead of showing a successful-looking graph.
 
@@ -301,7 +311,7 @@ The application was started with:
 powershell -ExecutionPolicy Bypass -File .\scripts\web\run-visualization.ps1
 ```
 
-The page at `http://127.0.0.1:5000/` returned successfully, and `/api/graph` returned 21 nodes, 26 edges, and 3 predicted paths. The graph is still persisted as JSON, but it can now be refreshed or regenerated from the interface. The graph presentation uses four visual layers and distinct node shapes to reduce overlap and make workloads, identities, permissions, and storage easier to distinguish.
+The page at `http://127.0.0.1:5000/` and `/api/graph` load the persisted JSON graph. The API retains the full graph and reachability data; Graph Explorer renders a compact projection of connected attack-path entities, with dangling references excluded defensively.
 
 During setup, the package installer helper reported a failed Flask installation attempt. A direct import check showed that Flask `3.1.0` was already available in the selected Python environment, so no additional installation was needed. The browser initially reported Cytoscape label warnings for permission nodes without a `name` field. The node label style was changed to use an empty label when `name` is absent, and the page was reloaded successfully.
 

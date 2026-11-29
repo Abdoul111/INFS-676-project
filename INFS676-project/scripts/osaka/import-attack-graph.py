@@ -37,6 +37,8 @@ def matches_finding(finding, node=None, edge=None):
             return False
         if matcher.get("edgeRelation") and edge.get("relation") != matcher["edgeRelation"]:
             return False
+        if "crossNamespace" in matcher and edge.get("crossNamespace") != matcher["crossNamespace"]:
+            return False
         target = edge.get("_target", {})
         if matcher.get("targetType") and target.get("type") != matcher["targetType"]:
             return False

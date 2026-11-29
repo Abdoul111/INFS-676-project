@@ -70,10 +70,10 @@ The pipeline runs in multiple phases:
 - **Completed:** Search the graph from a compromised `web-pod`
 - **Completed:** Identify direct public-object, API-role, and sensitive-object paths
 - **Completed:** Generate reachability data for every graph entity, not only `web-pod`
-- **Completed:** Evaluate the four documented scenarios against configuration-based reachability expectations
+- **Completed:** Evaluate six documented scenarios against configuration-based reachability expectations
 - **Completed:** Import structured validation results and comparison resources into OSAKA's Validation Lab
 - **Completed:** Serve the generated graph through the Flask/Cytoscape.js visualization
-- **Completed:** Verify the visualization page and `/api/graph` endpoint return the current 21-node, 26-edge graph with entity-specific reachability
+- **Completed:** Verify `/api/graph` and the visual projection handle the collected IAM, S3, and Kubernetes graph
 - **Pending:** Execute controlled actions and compare them with graph predictions
 - **Pending:** Compare predicted paths against executed attacks
 - **Pending:** Record pass/fail outcomes and whether the path is valid
@@ -96,6 +96,11 @@ The generated graph includes `blastRadius` entries for every source. Each entry 
 node count, reachable sensitive-node count, sensitive targets, and path count. Sensitive targets
 currently include S3 objects and Kubernetes Secrets.
 
+The graph builder preserves ServiceAccount references found in workloads and RBAC bindings even
+when the corresponding ServiceAccount was not present in the collected snapshot. Such nodes are
+marked `observed: false`. Graph Explorer presents a compact identity-to-resource view; the API
+retains the full RBAC graph, while low-level permission nodes stay out of the visualization.
+
 The project also includes reproducible offline scenarios:
 
 ```powershell
@@ -103,10 +108,11 @@ python .\scripts\pipeline\generate-kubernetes-scenarios.py
 python .\scripts\pipeline\validate-kubernetes-scenarios.py .\data\raw\localstack-state.json
 ```
 
-The validator compares vulnerable, restricted, and mixed RBAC configurations. It is intentionally
-separate from live attack execution so graph behavior can be tested without exposing real Secret
-values or requiring a cloud provider. The structured validation workflow evaluates those fixtures
-plus the current cross-cloud graph prediction and writes `data/validation/latest.json`:
+The validator compares vulnerable, restricted, mixed, wildcard-permission, and
+cross-namespace RBAC configurations. These are local model-only fixtures, not
+live access tests; they contain Secret metadata but no Secret values. The
+structured validation workflow evaluates those five fixtures plus the current
+cross-cloud graph prediction and writes `data/validation/latest.json`:
 
 ```powershell
 python .\scripts\pipeline\validate-osaka-scenarios.py
@@ -116,8 +122,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\osaka\sync-osaka.ps1
 OSAKA's **Validation Lab** page shows model checks separately from observed actions. The checked-in
 observation file is intentionally empty, so observed accuracy remains **NOT SCORED** until
 authorized actions are run in the isolated environment and recorded in
-`data/validation/observations.json`. The mixed RBAC scenario and the unverified cross-cloud role
-assumption are explicitly flagged as problematic. See
+`data/validation/observations.json`. The partial, wildcard, cross-namespace, and
+unverified cross-cloud cases are explicitly flagged as problematic. See
 [`VALIDATION-METHODOLOGY.md`](./VALIDATION-METHODOLOGY.md) for scenario definitions, evidence
 levels, the observation schema, metrics, and external dataset limitations.
 
@@ -181,12 +187,38 @@ The scripts are grouped by the part of the system they operate:
 
 The attack graph is now available through a small Flask and Cytoscape.js web application. The visualization can reload the current graph or regenerate the graph from the current LocalStack state.
 
-The Python visualization also includes a **Validation Lab** tab. Opening the tab
-generates a fresh report from the scenario catalog and displays compact scenario
-cards, predicted paths, action checks, known limitations, and comparison
-resources. Observed metrics remain **NOT SCORED** until controlled outcomes are
-added to `data/validation/observations.json`; viewing the tab does not execute
-cloud or Kubernetes actions and does not require OSAKA.
+The dashboard combines the graph, scenario validation, and OPA policy controls
+on one screen. A shared environment selector switches the graph and matching
+validation case together; selecting a validation case also selects its matching
+environment. The current LocalStack snapshot and the vulnerable, restricted,
+mixed, wildcard-RBAC, and cross-namespace Kubernetes fixtures are available.
+
+The policy module lets users start local OPA and select a distinct guardrail:
+approved Secret readers, wildcard-RBAC denial, namespace boundaries, IAM role
+chaining prevention, sensitive-S3 protection, or all controls layered together.
+Each rule only filters matching graph edges, then recalculates and redraws
+reachable paths. The comparison shows which routes were removed and which
+unrelated routes remain (for example, public S3 access after blocking sensitive
+S3). Reachability highlights stay synchronized with source, environment, and
+policy changes. The Validation panel still distinguishes model predictions
+from observed outcomes; accuracy remains **NOT SCORED** until controlled
+observations are added to `data/validation/observations.json`.
+
+For a classroom-ready walkthrough with expected results, policy comparisons,
+and per-scenario demo steps, see
+[`POLICY-LAB-README.md`](./POLICY-LAB-README.md).
+
+These are classroom-ready, deterministic what-if policies over the local graph
+fixtures, not policies applied to a live cluster or cloud account. The policy
+lab does not install Gatekeeper, mutate resources, read Secret contents, or
+perform access tests. Its result is an OPA-backed graph projection, not
+observed validation. The OPA API is bound to
+`127.0.0.1:8181`. To start or stop it manually:
+
+```powershell
+docker compose -f .\docker\docker-compose.opa.yml up -d
+docker compose -f .\docker\docker-compose.opa.yml down
+```
 
 Install the web dependency once:
 
@@ -200,9 +232,28 @@ Start the visualization:
 powershell -ExecutionPolicy Bypass -File .\scripts\web\run-visualization.ps1
 ```
 
-Open `http://127.0.0.1:5000` in a browser. The page displays the graph, predicted paths, and details for selected nodes or edges. Each permission square represents one action/resource grant, such as `s3:GetObject` on a bucket or object. Graph zoom is controlled with the `+` and `−` buttons so the mouse wheel remains available for normal page scrolling. It is a visualization of the JSON-backed graph, not a replacement for the collector or graph-building pipeline.
+Open `http://127.0.0.1:5000` in a browser. The graph stays visible beside the
+shared environment, policy, and validation modules. It shows connected
+workloads, identities, roles, and data; IAM permissions are integrated into
+links. The API retains the full RBAC graph, including low-level permissions.
+Graph colors identify entities, while the rest of the interface uses neutral
+status labels.
 
-Use **Reload graph** after an external pipeline run. The browser does not poll the API continuously or append timestamp query parameters; it makes one graph request when the page opens and another only when a user clicks **Reload graph** or completes **Regenerate from LocalStack**. If an older visualization tab remains open, close it before opening the current page because that already-loaded tab can continue executing an earlier script. Regeneration starts the project LocalStack container if needed, provisions the project fixtures, collects the IAM/S3 state, and rebuilds the graph directly from the browser. Docker Desktop must be available. Use **Explore from an identity** to choose a workload, service account, or IAM role as the starting point; permissions are integrated into role-to-resource links, while buckets and objects remain graph destinations rather than selectable sources. Hover over a connected entity to see its permissions, and click it to show each permission on a separate line in the details panel. Transitions do not display hover tooltips. Select **Show reachable** to highlight that identity's directed reachability and list its paths. Unrelated entities stay visible at a readable opacity. The risk legend distinguishes normal user-facing access, backend resources, identity/elevation boundaries, and takeover/backdoor paths. The graph is organized into workload, identity/trust, and storage layers, with different shapes for each component type.
+Use **Reload environment** to reload the selected graph fixture, or **Rebuild
+snapshot** to collect and rebuild from LocalStack. The browser does not poll
+continuously, so close an older dashboard tab after updating the app. Choose an identity and select
+**Show reachable** to highlight its paths. Click a listed path to focus it, or
+hover over a link for permission details. Graph zoom uses the `+` and `−`
+buttons.
+
+Each policy profile filters only its matching graph edges. Kubernetes reader,
+wildcard, and namespace profiles affect Secret access; role-chaining and
+sensitive-S3 profiles affect cloud paths. The current snapshot has no modeled
+Kubernetes Secret-reader paths, so use **Environment A · Vulnerable** or the
+profile's recommended case for those demonstrations. See
+[`POLICY-LAB-README.md`](./POLICY-LAB-README.md) for the class walkthrough and
+expected outcomes. **Show reachable** highlights paths in the currently
+displayed post-policy graph.
 
 The main commands are:
 

@@ -13,8 +13,8 @@ class WebValidationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         report = response.get_json()
-        self.assertEqual(report["summary"]["scenarioCount"], 4)
-        self.assertEqual(report["summary"]["modelPassCount"], 4)
+        self.assertEqual(report["summary"]["scenarioCount"], 6)
+        self.assertEqual(report["summary"]["modelPassCount"], 6)
         self.assertEqual(report["evidenceLevel"], "MODEL_ONLY")
         self.assertEqual(report["summary"]["fullyObservedScenarioCount"], 0)
         self.assertIsNone(report["metrics"]["accuracy"])

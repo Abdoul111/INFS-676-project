@@ -4,42 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cloud Security Digital Twin</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='15') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='25') }}">
   <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div>
       <p class="eyebrow">Cloud Security Digital Twin</p>
-      <h1>Attack-path visualization</h1>
-      <p class="subtitle">Explore the graph generated from the LocalStack IAM and S3 state.</p>
+      <h1>Security workspace</h1>
+      <p class="subtitle">Explore the graph, test a configuration, and compare the evidence.</p>
     </div>
-    <nav class="view-tabs" role="tablist" aria-label="Dashboard views">
-      <button id="graphTab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="graphView">Graph explorer</button>
-      <button id="validationTab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="validationView">Validation lab</button>
-    </nav>
+    <label class="environment-picker">
+      <span>Active environment</span>
+      <select id="policyScenarioSelect" aria-label="Select the active graph environment"></select>
+    </label>
   </header>
 
-  <main id="graphView" class="layout view-panel" role="tabpanel" aria-labelledby="graphTab">
-    <section class="graph-card">
-      <div class="legend">
-        <span><i class="swatch workload"></i>Workload</span>
-        <span><i class="swatch service-account"></i>Service account</span>
-        <span><i class="swatch iam-role"></i>IAM role</span>
-        <span><i class="swatch s3-bucket"></i>S3 bucket</span>
-        <span><i class="swatch s3-object"></i>S3 object</span>
+  <main class="dashboard-layout">
+    <section class="graph-card" aria-labelledby="graphHeading">
+      <div class="graph-heading">
+        <div>
+          <p class="eyebrow">Live scenario view</p>
+          <h2 id="graphHeading">Attack path graph</h2>
+        </div>
+        <p id="status" class="status" role="status">Loading graph…</p>
       </div>
-      <div class="risk-legend" aria-label="Reachability risk legend">
-        <span><i class="risk-dot normal"></i>Normal user access</span>
-        <span><i class="risk-dot backend"></i>Backend resource</span>
-        <span><i class="risk-dot identity"></i>Identity / elevation boundary</span>
-        <span><i class="risk-dot takeover"></i>Takeover / backdoor path</span>
-      </div>
-      <div class="graph-help">
-        <strong>How to read the graph:</strong>
-        permissions are integrated into the links from roles to resources.
-        Hover over a role or link to see the allowed action and resource.
-        The <code>runs as</code> and <code>maps to IAM role</code> links show how a workload identity reaches an IAM role.
+      <div class="graph-tools">
+        <div class="legend" aria-label="Graph entity types">
+          <span><i class="swatch workload"></i>Workload</span>
+          <span><i class="swatch service-account"></i>Identity</span>
+          <span><i class="swatch iam-role"></i>Cloud role</span>
+          <span><i class="swatch s3-bucket"></i>Data</span>
+        </div>
+        <details class="graph-help">
+          <summary>How to read</summary>
+          <p>Click a node or path for details. Dashed red links are blocked by the active OPA rule.</p>
+        </details>
       </div>
       <div class="graph-viewport">
         <div class="zoom-controls" aria-label="Graph zoom controls">
@@ -49,99 +49,166 @@
         <div id="graphTooltip" class="graph-tooltip" role="status" aria-live="polite"></div>
         <div id="cy" aria-label="Interactive attack graph"></div>
       </div>
-    </section>
-
-    <aside class="details-card">
-      <div class="actions">
-        <div class="action-buttons">
-          <button id="resetButton" type="button">Reset</button>
-          <button id="reloadButton" type="button">Reload</button>
-          <button id="regenerateButton" class="primary" type="button">Regenerate</button>
-        </div>
-        <div class="explore-controls">
-          <label class="source-picker">
-            <span>Explore from an identity</span>
-            <select id="sourceSelect" aria-label="Choose a workload, service account, or IAM role"></select>
-          </label>
-          <button id="highlightButton" type="button">Show reachable</button>
-        </div>
+      <div class="graph-controls">
+        <label class="source-picker">
+          <span>Explore from</span>
+          <select id="sourceSelect" aria-label="Choose a workload, service account, or IAM role"></select>
+        </label>
+        <button id="highlightButton" type="button" aria-pressed="false">Show reachable</button>
+        <button id="resetButton" type="button">Reset</button>
+        <button id="reloadButton" type="button">Reload environment</button>
+        <button id="regenerateButton" type="button">Rebuild snapshot</button>
       </div>
-      <h2>Selection details</h2>
-      <p id="status" class="status">Loading graph…</p>
-      <dl id="details">
-        <div><dt>Node</dt><dd>Select a node or edge.</dd></div>
-      </dl>
-      <h2>Predicted paths</h2>
-      <ol id="paths" class="paths"></ol>
-    </aside>
-  </main>
-
-  <main id="validationView" class="validation-view view-panel" role="tabpanel" aria-labelledby="validationTab" hidden>
-    <section class="validation-heading">
-      <div>
-        <p class="eyebrow">Scenario validation</p>
-        <h2>Validation Lab</h2>
-        <p class="validation-intro">Compare graph predictions with documented scenarios and recorded actions. Model checks are not observed attack results.</p>
-      </div>
-      <div class="validation-run">
-        <span id="validationEvidence" class="evidence-badge">Loading evidence…</span>
-        <span id="validationRun" class="run-id"></span>
-        <button id="refreshValidationButton" type="button">Refresh scenarios</button>
-      </div>
-    </section>
-
-    <p id="validationError" class="validation-error" role="alert" hidden></p>
-
-    <section class="validation-metrics" aria-label="Validation summary">
-      <article class="metric-card metric-model">
-        <span>Model checks</span>
-        <strong id="metricModel">—</strong>
-        <small>Predicted vs scenario expectation</small>
-      </article>
-      <article class="metric-card metric-observed">
-        <span>Observed scenarios</span>
-        <strong id="metricObserved">—</strong>
-        <small>Complete action evidence recorded</small>
-      </article>
-      <article class="metric-card metric-accuracy">
-        <span>Observed accuracy</span>
-        <strong id="metricAccuracy">—</strong>
-        <small>Scored only from completed paths</small>
-      </article>
-      <article class="metric-card metric-problems">
-        <span>Flagged scenarios</span>
-        <strong id="metricProblems">—</strong>
-        <small>Unsafe configuration or model gap</small>
-      </article>
-    </section>
-
-    <section class="validation-workspace">
-      <aside class="validation-card scenario-index">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Scenario catalog</p>
-            <h3>Choose a scenario</h3>
-          </div>
-          <span id="scenarioCount" class="count-badge">—</span>
-        </div>
-        <div id="scenarioList" class="scenario-list" aria-label="Validation scenarios"></div>
-      </aside>
-      <article id="scenarioDetail" class="validation-card scenario-detail" aria-live="polite">
-        <p class="empty-state">Loading scenario details…</p>
-      </article>
-    </section>
-
-    <section class="validation-footer">
-      <div class="snapshot-provenance">
-        <span class="footer-label">Base snapshot</span>
-        <span id="snapshotProvenance">Not loaded</span>
-      </div>
-      <details class="source-details">
-        <summary>External comparison resources <span id="sourceCount" class="count-badge">—</span></summary>
-        <div id="sourceList" class="source-grid"></div>
+      <details class="graph-inspector">
+        <summary>Selected item and reachable paths</summary>
+        <dl id="details">
+          <div><dt>Node</dt><dd>Select a node or edge.</dd></div>
+        </dl>
+        <ol id="paths" class="paths"></ol>
       </details>
     </section>
+
+    <aside class="workspace-rail" aria-label="Scenario controls and validation">
+      <section id="policyView" class="module-card policy-view" aria-labelledby="policyHeading">
+        <div class="module-heading">
+          <div>
+            <p class="eyebrow">Change access rules</p>
+            <h2 id="policyHeading">Policy</h2>
+          </div>
+          <div class="policy-service">
+            <span id="opaStatus" class="opa-status" role="status">Checking OPA…</span>
+            <button id="startOpaButton" type="button">Start OPA</button>
+          </div>
+        </div>
+        <p id="policyError" class="validation-error" role="alert" hidden></p>
+
+        <section class="policy-rule">
+          <p class="policy-rule-tag">OPA RULE</p>
+          <label class="policy-field policy-profile-picker" for="policyProfileSelect">
+            <span>Choose a guardrail</span>
+            <select id="policyProfileSelect"></select>
+          </label>
+          <h3 id="policyProfileTitle">Least-privilege identity gate</h3>
+          <p id="policyProfileDescription" class="policy-profile-description"></p>
+          <label class="policy-toggle">
+            <input id="policyEnabled" type="checkbox" checked>
+            <span id="policyToggleLabel">Enforce the approved-reader allow-list</span>
+          </label>
+          <p id="policyContextNote" class="policy-context" role="status"></p>
+          <button id="tryRecommendedScenarioButton" class="policy-context-action" type="button" hidden>Load recommended case</button>
+          <p id="policyHelp" class="policy-help">Changing this rule re-evaluates the graph.</p>
+          <div id="approvedReaderControls">
+            <div id="approvedReaders" class="reader-options" role="group" aria-label="Approved Secret-reading ServiceAccounts"></div>
+          </div>
+        </section>
+        <button id="evaluatePolicyButton" class="primary policy-run" type="button" disabled>Apply policy</button>
+        <p id="policyRunInfo" class="policy-run-info">Checking the active environment…</p>
+
+        <div class="policy-metrics" aria-label="Policy impact summary">
+          <article class="policy-metric">
+            <span id="policyFocusMetricLabel">Secret paths</span>
+            <strong id="policySecretPaths">—</strong>
+          </article>
+          <article class="policy-metric">
+            <span>Sensitive targets</span>
+            <strong id="policySensitiveTargets">—</strong>
+          </article>
+          <article class="policy-metric">
+            <span>Reachable entities</span>
+            <strong id="policyReachableEntities">—</strong>
+          </article>
+          <article class="policy-metric">
+            <span>Blocked links</span>
+            <strong id="policyBlockedEdges">—</strong>
+          </article>
+        </div>
+        <aside id="policyImpactNote" class="policy-impact" hidden></aside>
+
+        <details class="policy-comparison">
+          <summary>Before / after paths</summary>
+          <div class="policy-compare">
+            <article class="policy-result-card">
+              <h3>Before policy</h3>
+              <section class="policy-path-section">
+                <h4 id="beforeSecretHeading">Kubernetes Secret paths</h4>
+                <div id="beforeSecretPaths" class="policy-path-list"></div>
+              </section>
+              <section class="policy-path-section">
+                <h4 id="beforeS3Heading">Sensitive S3 paths</h4>
+                <div id="beforeS3Paths" class="policy-path-list"></div>
+              </section>
+            </article>
+            <article class="policy-result-card">
+              <h3>After policy</h3>
+              <section class="policy-path-section">
+                <h4 id="afterSecretHeading">Kubernetes Secret paths</h4>
+                <div id="afterSecretPaths" class="policy-path-list"></div>
+              </section>
+              <section class="policy-path-section">
+                <h4 id="afterS3Heading">Sensitive S3 paths</h4>
+                <div id="afterS3Paths" class="policy-path-list"></div>
+              </section>
+            </article>
+          </div>
+        </details>
+        <details class="policy-disclaimer">
+          <summary>Scope and limitations</summary>
+          <p>OPA evaluates a local graph projection. A blocked modeled path is not a live Kubernetes admission decision or an observed access test.</p>
+        </details>
+      </section>
+
+      <section id="validationView" class="module-card validation-view" aria-labelledby="validationHeading">
+        <div class="module-heading">
+          <div>
+            <p class="eyebrow">Compare model with evidence</p>
+            <h2 id="validationHeading">Validation</h2>
+          </div>
+          <button id="refreshValidationButton" type="button">Refresh</button>
+        </div>
+        <p id="validationError" class="validation-error" role="alert" hidden></p>
+        <div class="validation-summary">
+          <span id="validationEvidence" class="evidence-badge">Loading evidence…</span>
+          <span id="validationRun" class="run-id"></span>
+        </div>
+        <div class="validation-metrics" aria-label="Validation summary">
+          <article class="metric-card metric-model">
+            <span>Model checks</span>
+            <strong id="metricModel">—</strong>
+          </article>
+          <article class="metric-card metric-observed">
+            <span>Observed</span>
+            <strong id="metricObserved">—</strong>
+          </article>
+          <article class="metric-card metric-accuracy">
+            <span>Accuracy</span>
+            <strong id="metricAccuracy">—</strong>
+          </article>
+          <article class="metric-card metric-problems">
+            <span>Flagged</span>
+            <strong id="metricProblems">—</strong>
+          </article>
+        </div>
+        <label class="validation-scenario-picker" for="validationScenarioSelect">
+          <span>Validation case</span>
+          <select id="validationScenarioSelect" aria-label="Select a validation case"></select>
+        </label>
+        <p class="scenario-count"><span id="scenarioCount">—</span> cases · selecting one also switches the active graph environment</p>
+        <article id="scenarioDetail" class="scenario-detail" aria-live="polite">
+          <p class="empty-state">Loading scenario details…</p>
+        </article>
+        <div class="validation-footer">
+          <div class="snapshot-provenance">
+            <span class="footer-label">Base snapshot</span>
+            <span id="snapshotProvenance">Not loaded</span>
+          </div>
+          <details class="source-details">
+            <summary>Comparison resources <span id="sourceCount" class="count-badge">—</span></summary>
+            <div id="sourceList" class="source-grid"></div>
+          </details>
+        </div>
+      </section>
+    </aside>
   </main>
-  <script src="{{ url_for('static', filename='app.js', v='15') }}"></script>
+  <script src="{{ url_for('static', filename='app.js', v='25') }}"></script>
 </body>
 </html>

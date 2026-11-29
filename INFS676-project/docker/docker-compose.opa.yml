@@ -1,0 +1,13 @@
+services:
+  opa:
+    image: openpolicyagent/opa:1.23.0
+    container_name: cloud-twin-opa
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      - /policies/graph.rego
+    ports:
+      - "127.0.0.1:8181:8181"
+    volumes:
+      - ../policies/opa:/policies:ro

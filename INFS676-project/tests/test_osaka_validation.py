@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,9 +11,34 @@ SCRIPT_PATH = ROOT / "scripts" / "pipeline" / "validate-osaka-scenarios.py"
 SPEC = importlib.util.spec_from_file_location("osaka_validation", SCRIPT_PATH)
 validation = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validation)
+OSAKA_SCRIPT_DIR = ROOT / "scripts" / "osaka"
+sys.path.insert(0, str(OSAKA_SCRIPT_DIR))
+OSAKA_SPEC = importlib.util.spec_from_file_location(
+    "osaka_graph_importer", OSAKA_SCRIPT_DIR / "import-attack-graph.py"
+)
+osaka_importer = importlib.util.module_from_spec(OSAKA_SPEC)
+OSAKA_SPEC.loader.exec_module(osaka_importer)
+sys.path.remove(str(OSAKA_SCRIPT_DIR))
 
 
 class OsakaValidationTests(unittest.TestCase):
+    def test_cross_namespace_finding_matches_only_cross_namespace_secret_edges(self):
+        catalog = validation.read_json(
+            ROOT / "data" / "catalog" / "vulnerability-catalog.json"
+        )
+        finding = next(
+            item for item in catalog["findings"] if item["id"] == "K8S-002"
+        )
+        edge = {
+            "relation": "can_read_secret",
+            "crossNamespace": True,
+            "_target": {"type": "secret"},
+        }
+
+        self.assertTrue(osaka_importer.matches_finding(finding, edge=edge))
+        edge["crossNamespace"] = False
+        self.assertFalse(osaka_importer.matches_finding(finding, edge=edge))
+
     def test_repository_scenarios_are_model_only_and_flag_known_problems(self):
         builder = validation.load_builder(
             ROOT / "scripts" / "pipeline" / "build-attack-graph.py"
@@ -30,6 +56,9 @@ class OsakaValidationTests(unittest.TestCase):
         scenarios = {item["scenarioId"]: item for item in report["scenarios"]}
 
         self.assertEqual(report["evidenceLevel"], "MODEL_ONLY")
+        self.assertEqual(report["summary"]["scenarioCount"], 6)
+        self.assertEqual(report["summary"]["modelPassCount"], 6)
+        self.assertEqual(report["summary"]["problematicScenarioCount"], 4)
         self.assertIsNone(report["metrics"]["precision"])
         self.assertEqual(
             scenarios["k8s-vulnerable-rbac"]["predictedReachable"], True
@@ -40,7 +69,18 @@ class OsakaValidationTests(unittest.TestCase):
         self.assertEqual(
             scenarios["k8s-mixed-rbac"]["predictedReachable"], True
         )
+        self.assertEqual(
+            scenarios["k8s-wildcard-secret-rbac"]["predictedPathCount"], 3
+        )
+        self.assertEqual(
+            scenarios["k8s-cross-namespace-secret-binding"]["predictedPathCount"],
+            2,
+        )
         self.assertTrue(scenarios["k8s-mixed-rbac"]["problematic"])
+        self.assertTrue(scenarios["k8s-wildcard-secret-rbac"]["problematic"])
+        self.assertTrue(
+            scenarios["k8s-cross-namespace-secret-binding"]["problematic"]
+        )
         self.assertTrue(scenarios["cloud-twin-cross-cloud-path"]["problematic"])
 
     def test_observed_outcomes_score_reachability_and_each_check(self):
