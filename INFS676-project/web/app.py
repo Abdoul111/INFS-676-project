@@ -27,68 +27,6 @@ POLICY_SCENARIOS = {
     "wildcard": "Environment D · Wildcard Secret access",
     "cross-namespace": "Environment E · Cross-namespace access",
 }
-POLICY_PROFILES = {
-    "approved-readers": {
-        "label": "Approved Secret readers",
-        "title": "Least-privilege identity gate",
-        "description": "Allow Secret reads only for ServiceAccounts on the approved list. This is an identity-based control.",
-        "toggleLabel": "Enforce the approved-reader allow-list",
-        "usesApprovedReaders": True,
-        "recommendedScenario": "vulnerable",
-        "recommendedAction": "Load vulnerable case",
-        "noEffectMessage": "No Secret-read edge matches this rule in the selected environment.",
-    },
-    "deny-wildcard-rbac": {
-        "label": "Block wildcard RBAC",
-        "title": "Reject overbroad Kubernetes grants",
-        "description": "Block Secret-read edges whose Role grants wildcard verbs or resources. Narrow get access remains visible.",
-        "toggleLabel": "Block wildcard Secret grants",
-        "usesApprovedReaders": False,
-        "recommendedScenario": "wildcard",
-        "recommendedAction": "Load wildcard case",
-        "noEffectMessage": "No wildcard Secret grant is present here; this rule leaves narrower permissions unchanged.",
-    },
-    "namespace-boundary": {
-        "label": "Enforce namespace boundary",
-        "title": "Keep Secret access in its namespace",
-        "description": "Block only Secret-read edges where the ServiceAccount namespace differs from the Secret namespace.",
-        "toggleLabel": "Block cross-namespace Secret access",
-        "usesApprovedReaders": False,
-        "recommendedScenario": "cross-namespace",
-        "recommendedAction": "Load cross-namespace case",
-        "noEffectMessage": "No cross-namespace Secret edge exists here; same-namespace access is unchanged.",
-    },
-    "stop-role-chaining": {
-        "label": "Stop IAM role chaining",
-        "title": "Break the privilege-escalation hop",
-        "description": "Block sts:AssumeRole transitions while leaving direct workload permissions and public S3 paths intact.",
-        "toggleLabel": "Block IAM role-assumption edges",
-        "usesApprovedReaders": False,
-        "recommendedScenario": "snapshot",
-        "recommendedAction": "Load snapshot case",
-        "noEffectMessage": "No modeled IAM role-assumption edge is present in this graph.",
-    },
-    "sensitive-s3-boundary": {
-        "label": "Protect sensitive S3",
-        "title": "Deny access to sensitive buckets",
-        "description": "Block modeled IAM access edges into buckets named sensitive; unrelated public-bucket routes remain.",
-        "toggleLabel": "Block sensitive S3 access",
-        "usesApprovedReaders": False,
-        "recommendedScenario": "snapshot",
-        "recommendedAction": "Load snapshot case",
-        "noEffectMessage": "No modeled access edge targets a sensitive S3 bucket in this graph.",
-    },
-    "defense-in-depth": {
-        "label": "Layer all guardrails",
-        "title": "Combine identity, namespace, and cloud controls",
-        "description": "Apply the approved-reader, wildcard, namespace, role-chaining, and sensitive-S3 rules together.",
-        "toggleLabel": "Enforce all guardrails",
-        "usesApprovedReaders": True,
-        "recommendedScenario": "wildcard",
-        "recommendedAction": "Load wildcard case",
-        "noEffectMessage": "No edge in this graph matches the layered guardrails.",
-    },
-}
 
 app = Flask(__name__)
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
@@ -303,13 +241,6 @@ def summarize_policy_graph(builder, graph, source_id):
         and node_by_id[path["nodes"][-1]].get("type") == "s3_object"
         and node_by_id[path["nodes"][-1]].get("bucket") == "cloud-twin-sensitive"
     ]
-    public_s3_paths = [
-        path
-        for path in paths
-        if path["nodes"][-1] in node_by_id
-        and node_by_id[path["nodes"][-1]].get("type") == "s3_object"
-        and node_by_id[path["nodes"][-1]].get("bucket") == "cloud-twin-public"
-    ]
     return {
         "pathCount": len(paths),
         "reachableNodeCount": len(reachable_ids),
@@ -317,11 +248,6 @@ def summarize_policy_graph(builder, graph, source_id):
         "sensitiveTargets": sensitive_ids,
         "secretPathCount": len(secret_paths),
         "s3ObjectPathCount": len(s3_paths),
-        "publicS3ObjectPathCount": len(public_s3_paths),
-        "roleAssumptionPathCount": sum(
-            any(edge.get("relation") == "can_assume_role" for edge in path["edges"])
-            for path in paths
-        ),
         "maximumPathDepth": max(
             (len(path["edges"]) for path in paths),
             default=0,
@@ -420,25 +346,13 @@ def policy_scenarios():
     return jsonify({"scenarios": scenarios})
 
 
-@app.get("/api/policy/profiles")
-def policy_profiles():
-    return jsonify(
-        {
-            "profiles": [
-                {"profileId": profile_id, **profile}
-                for profile_id, profile in POLICY_PROFILES.items()
-            ]
-        }
-    )
-
-
 @app.get("/api/policy/graph")
 def policy_graph():
     scenario_id = request.args.get("scenarioId", "snapshot")
     if scenario_id not in POLICY_SCENARIOS:
         return jsonify({"error": "Choose a supported policy scenario."}), 400
     try:
-        builder, graph, _ = load_policy_graph(scenario_id)
+        builder, graph, _source_id = load_policy_graph(scenario_id)
         return jsonify(
             {
                 "scenarioId": scenario_id,
@@ -476,16 +390,10 @@ def policy_evaluate():
     if not isinstance(scenario_id, str) or scenario_id not in POLICY_SCENARIOS:
         return jsonify({"error": "Choose a supported policy scenario."}), 400
 
-    profile_id = payload.get("profileId", "approved-readers")
-    if not isinstance(profile_id, str) or profile_id not in POLICY_PROFILES:
-        return jsonify({"error": "Choose a supported policy profile."}), 400
-
-    enforce_policy = payload.get(
-        "enabled", payload.get("enforceApprovedSecretReaders", True)
-    )
+    enforce_policy = payload.get("enforceApprovedSecretReaders", True)
     approved_accounts = payload.get("approvedServiceAccounts", [])
     if not isinstance(enforce_policy, bool):
-        return jsonify({"error": "enabled must be a boolean."}), 400
+        return jsonify({"error": "enforceApprovedSecretReaders must be a boolean."}), 400
     if not isinstance(approved_accounts, list) or any(
         not isinstance(account, str) for account in approved_accounts
     ):
@@ -514,8 +422,6 @@ def policy_evaluate():
         ), 400
 
     policy = {
-        "profileId": profile_id,
-        "enabled": enforce_policy,
         "enforceApprovedSecretReaders": enforce_policy,
         "approvedServiceAccounts": sorted(set(approved_accounts)),
     }
@@ -535,25 +441,23 @@ def policy_evaluate():
         return jsonify({"error": "OPA returned an incomplete graph decision."}), 502
 
     filtered_graph = {**graph, "edges": allowed_edges}
-    baseline_display_graph = graph_for_display(builder, graph)
-    filtered_display_graph = graph_for_display(builder, filtered_graph)
     return jsonify(
         {
             "scenarioId": scenario_id,
             "scenarioLabel": POLICY_SCENARIOS[scenario_id],
             "source": source_id,
-            "profile": {"profileId": profile_id, **POLICY_PROFILES[profile_id]},
             "policy": policy,
             "opa": {"connected": True, "policyLoaded": True},
             "before": summarize_policy_graph(builder, graph, source_id),
             "after": summarize_policy_graph(builder, filtered_graph, source_id),
             "graph": {
-                "nodes": baseline_display_graph["nodes"],
                 "nodeCount": len(graph["nodes"]),
                 "edgeCountBefore": len(graph["edges"]),
                 "edgeCountAfter": len(allowed_edges),
                 "blockedEdges": blocked_edges,
-                "after": filtered_display_graph,
+                "after": graph_for_display(
+                    builder, {**graph, "edges": allowed_edges}
+                ),
             },
         }
     )

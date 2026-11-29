@@ -261,16 +261,13 @@ remains an optional follow-up for live adversary emulation.
 
 The legacy Flask dashboard now has an **OPA Policy Lab** backed by the local OPA service and
 [`policies/opa/graph.rego`](./policies/opa/graph.rego). It compares baseline and policy-filtered
-graphs for the vulnerable, restricted, mixed, wildcard, cross-namespace, and LocalStack snapshot
-environments. Users can select approved-reader, wildcard-denial, namespace-boundary,
-role-chaining, sensitive-S3, or layered-defense profiles; each filters a different edge class and
-recalculates the graph, reachable paths, and impact summary. Public S3 routes remain visible when
-sensitive bucket access is blocked.
+graphs for the vulnerable, restricted, and mixed fixtures, then recalculates Secret reachability
+and blast-radius counts. The current rule limits Secret reads to an editable ServiceAccount
+allow-list; independent IAM/S3 paths remain visible and are not changed by this Kubernetes rule.
 
-These are deterministic OPA what-if evaluations over local fixtures, not Gatekeeper admission or
-live cloud enforcement. The lab does not mutate cluster objects, read Secret values, or execute
-access tests; observed outcomes remain pending and must be recorded separately before claiming
-empirical validation.
+This is a graph projection, not Gatekeeper admission enforcement: it does not mutate cluster
+objects or execute `kubectl auth can-i` or Secret-read checks. Those live actions and observed
+outcomes remain pending and must be recorded separately before claiming empirical validation.
 
 ### Avner status
 

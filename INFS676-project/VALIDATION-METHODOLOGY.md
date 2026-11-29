@@ -37,23 +37,6 @@ external-source registry. Fixture data stays in `data/scenarios/`. The
 `problematic` flag means a scenario contains a known unsafe configuration or
 modeling limitation; it is not synonymous with a failed test.
 
-## Policy-profile demonstrations
-
-The legacy dashboard's OPA policy lab can replay the same graph with six
-different guardrails: an approved-ServiceAccount allow-list, wildcard-RBAC
-denial, cross-namespace denial, IAM role-chaining prevention, sensitive-S3
-protection, and a layered combination. These rules target different graph
-edges, so a class demonstration can show a precise control boundary—for
-example, wildcard denial blocks the wildcard fixture but leaves a narrow
-`get` permission alone, while the namespace rule blocks cross-namespace
-Secret edges but preserves same-namespace access.
-
-The dashboard recalculates modeled paths after each OPA decision. This validates
-the rule against the local fixture graph, not against a live Kubernetes API,
-AWS authorization decision, or observed attack outcome. Record controlled
-observations separately before treating a policy profile as empirically
-validated.
-
 ## Run the validation report
 
 From the project directory:

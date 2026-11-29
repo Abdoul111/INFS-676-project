@@ -6,7 +6,6 @@ let activeEnvironmentId = "snapshot";
 let validationData;
 let selectedScenarioId;
 let policyScenarios;
-let policyProfiles;
 let policyData;
 let policyScenariosLoaded = false;
 let selectedApprovedAccounts = ["service-account:cloud-twin:api-sa"];
@@ -598,18 +597,11 @@ function renderSourcePicker() {
 
 function updatePolicyContext(message, noEffect) {
   const note = document.getElementById("policyContextNote");
-  const tryButton = document.getElementById("tryRecommendedScenarioButton");
-  const profile = selectedPolicyProfile();
-  const environmentId = profile?.recommendedScenario;
+  const tryButton = document.getElementById("tryVulnerableScenarioButton");
   note.textContent = message;
   note.className = `policy-context${noEffect ? " no-effect" : ""}`;
   tryButton.hidden =
-    !noEffect ||
-    !environmentId ||
-    environmentId === document.getElementById("policyScenarioSelect").value ||
-    !policyScenarios?.some((scenario) => scenario.scenarioId === environmentId);
-  tryButton.textContent = profile?.recommendedAction || "Load recommended case";
-  tryButton.dataset.environment = environmentId || "";
+    !noEffect || !policyScenarios?.some((scenario) => scenario.scenarioId === "vulnerable");
 }
 
 function highlightReachability(sourceId) {
@@ -993,23 +985,6 @@ function selectedPolicyScenario() {
   );
 }
 
-function selectedPolicyProfile() {
-  const profileId = document.getElementById("policyProfileSelect").value;
-  return policyProfiles?.find((profile) => profile.profileId === profileId);
-}
-
-function renderPolicyProfile() {
-  const profile = selectedPolicyProfile();
-  if (!profile) return;
-  document.getElementById("policyProfileTitle").textContent = profile.title;
-  document.getElementById("policyProfileDescription").textContent = profile.description;
-  document.getElementById("policyToggleLabel").textContent = profile.toggleLabel;
-  document.getElementById("approvedReaderControls").hidden = !profile.usesApprovedReaders;
-  document.getElementById("policyHelp").textContent = profile.usesApprovedReaders
-    ? "Changing this rule or the allow-list re-evaluates the graph."
-    : "This rule filters only matching graph edges; non-matching routes stay visible.";
-}
-
 function renderApprovedReaders() {
   const container = document.getElementById("approvedReaders");
   container.replaceChildren();
@@ -1044,12 +1019,9 @@ function renderApprovedReaders() {
 }
 
 function policyRequestBody() {
-  const enabled = document.getElementById("policyEnabled").checked;
   return {
     scenarioId: document.getElementById("policyScenarioSelect").value,
-    profileId: document.getElementById("policyProfileSelect").value,
-    enabled,
-    enforceApprovedSecretReaders: enabled,
+    enforceApprovedSecretReaders: document.getElementById("enforceSecretReaders").checked,
     approvedServiceAccounts: Array.from(
       document.querySelectorAll("#approvedReaders input:checked"),
       (checkbox) => checkbox.value
@@ -1100,22 +1072,10 @@ async function loadPolicyLab() {
   showPolicyError("");
   try {
     if (!policyScenariosLoaded) {
-      const [scenarioResponse, profileResponse] = await Promise.all([
-        fetch("/api/policy/scenarios", { cache: "no-store" }),
-        fetch("/api/policy/profiles", { cache: "no-store" }),
-      ]);
-      const [scenarioPayload, profilePayload] = await Promise.all([
-        scenarioResponse.json(),
-        profileResponse.json(),
-      ]);
-      if (!scenarioResponse.ok) {
-        throw new Error(scenarioPayload.error || `Scenario request failed: ${scenarioResponse.status}`);
-      }
-      if (!profileResponse.ok) {
-        throw new Error(profilePayload.error || `Policy profile request failed: ${profileResponse.status}`);
-      }
-      policyScenarios = scenarioPayload.scenarios;
-      policyProfiles = profilePayload.profiles;
+      const response = await fetch("/api/policy/scenarios", { cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || `Scenario request failed: ${response.status}`);
+      policyScenarios = payload.scenarios;
       const select = document.getElementById("policyScenarioSelect");
       select.replaceChildren();
       policyScenarios.forEach((scenario) => {
@@ -1126,15 +1086,6 @@ async function loadPolicyLab() {
       select.value = policyScenarios.some((scenario) => scenario.scenarioId === "snapshot")
         ? "snapshot"
         : policyScenarios[0]?.scenarioId;
-      const profileSelect = document.getElementById("policyProfileSelect");
-      profileSelect.replaceChildren();
-      policyProfiles.forEach((profile) => {
-        const option = createElement("option", "", profile.label);
-        option.value = profile.profileId;
-        profileSelect.append(option);
-      });
-      profileSelect.value = "approved-readers";
-      renderPolicyProfile();
       policyScenariosLoaded = true;
       renderApprovedReaders();
     }
@@ -1284,54 +1235,30 @@ function renderPolicyPaths(containerId, paths, nodeById, emptyMessage) {
 function renderPolicyResult(result) {
   const before = result.before;
   const after = result.after;
-  const profile = result.profile;
-  const profileId = profile.profileId;
-  const focusLabel =
-    profileId === "stop-role-chaining" || profileId === "sensitive-s3-boundary"
-      ? "Sensitive S3 paths"
-      : profileId === "defense-in-depth"
-        ? "Sensitive paths"
-        : "Secret paths";
-  const focusBefore =
-    profileId === "stop-role-chaining" || profileId === "sensitive-s3-boundary"
-      ? before.s3ObjectPathCount
-      : profileId === "defense-in-depth"
-        ? before.secretPathCount + before.s3ObjectPathCount
-        : before.secretPathCount;
-  const focusAfter =
-    profileId === "stop-role-chaining" || profileId === "sensitive-s3-boundary"
-      ? after.s3ObjectPathCount
-      : profileId === "defense-in-depth"
-        ? after.secretPathCount + after.s3ObjectPathCount
-        : after.secretPathCount;
   document.getElementById("beforeSecretHeading").textContent =
     `Kubernetes Secret paths · ${before.secretPathCount}`;
   document.getElementById("afterSecretHeading").textContent =
     `Kubernetes Secret paths · ${after.secretPathCount}`;
   document.getElementById("beforeS3Heading").textContent =
-    `Sensitive S3 paths · ${before.s3ObjectPathCount}`;
+    `Independent IAM / sensitive S3 paths · ${before.s3ObjectPathCount}`;
   document.getElementById("afterS3Heading").textContent =
-    `Sensitive S3 paths · ${after.s3ObjectPathCount}`;
-  document.getElementById("policyFocusMetricLabel").textContent = focusLabel;
-  document.getElementById("policySecretPaths").textContent = `${focusBefore} → ${focusAfter}`;
+    `Independent IAM / sensitive S3 paths · ${after.s3ObjectPathCount}`;
+  document.getElementById("policySecretPaths").textContent =
+    `${before.secretPathCount} → ${after.secretPathCount}`;
   document.getElementById("policySensitiveTargets").textContent =
     `${before.sensitiveTargetCount} → ${after.sensitiveTargetCount}`;
   document.getElementById("policyReachableEntities").textContent =
     `${before.reachableNodeCount} → ${after.reachableNodeCount}`;
   document.getElementById("policyBlockedEdges").textContent =
     result.graph.blockedEdges.length;
-  const blockedEdges = result.graph.blockedEdges;
-  const policyEnabled = result.policy.enabled;
   updatePolicyContext(
-    !policyEnabled
-      ? "This guardrail is off; the graph shows the unchanged baseline."
-      : blockedEdges.length
-        ? `${blockedEdges.length} modeled edge(s) were denied by ${profile.label}. The graph shows the remaining routes.`
-        : profile.noEffectMessage,
-    policyEnabled && blockedEdges.length === 0
+    before.secretPathCount
+      ? `${before.secretPathCount} Kubernetes Secret path(s) exist in this baseline; policy changes can alter reachability.`
+      : "No modeled Kubernetes Secret path exists here, so this rule won't change reachable paths.",
+    before.secretPathCount === 0
   );
 
-  const nodeById = new Map(result.graph.nodes.map((node) => [node.id, node]));
+  const nodeById = new Map(result.graph.after.nodes.map((node) => [node.id, node]));
   renderPolicyPaths(
     "beforeSecretPaths",
     before.secretPaths,
@@ -1360,63 +1287,58 @@ function renderPolicyResult(result) {
   const impact = document.getElementById("policyImpactNote");
   impact.replaceChildren();
   impact.className = "policy-impact";
-  const blockedByRelation = {};
-  blockedEdges.forEach((edge) => {
-    const relationLabels = {
-      can_read_secret: "Secret read",
-      can_assume_role: "role assumption",
-      can_access: "S3 access",
-    };
-    const label = relationLabels[edge.relation] || edge.relation.replaceAll("_", " ");
-    blockedByRelation[label] = (blockedByRelation[label] || 0) + 1;
-  });
-  const blockedSummary = Object.entries(blockedByRelation)
-    .map(([label, count]) => `${count} ${label} link(s)`)
-    .join(", ");
-  const removedSecretPaths = before.secretPathCount - after.secretPathCount;
-  const removedSensitiveS3Paths = before.s3ObjectPathCount - after.s3ObjectPathCount;
-  const impactDetails = [];
-  if (removedSecretPaths > 0) {
-    impactDetails.push(`${removedSecretPaths} Secret route(s) removed`);
-  }
-  if (removedSensitiveS3Paths > 0) {
-    impactDetails.push(`${removedSensitiveS3Paths} sensitive S3 route(s) removed`);
-  }
-  if (removedSensitiveS3Paths > 0 && after.publicS3ObjectPathCount > 0) {
-    impactDetails.push(`${after.publicS3ObjectPathCount} public S3 route(s) remain`);
-  }
-  if (before.roleAssumptionPathCount > after.roleAssumptionPathCount) {
-    impactDetails.push("the IAM role-chaining route is cut");
-  }
-  if (blockedEdges.length) {
+  const blockedSummary = result.graph.blockedEdges
+    .map((edge) => {
+      const via = [edge.role, edge.roleBinding].filter(Boolean).join(" / ");
+      const scope = edge.crossNamespace
+        ? ` · ${edge.serviceAccountNamespace} → ${edge.secretNamespace}`
+        : "";
+      return `${displayName(edge.serviceAccount || edge.source)} → ${displayName(edge.target)}${via ? ` (via ${via})` : ""}${scope}`;
+    })
+    .join("; ");
+  if (before.secretPathCount > after.secretPathCount) {
     impact.append(
       createElement(
         "strong",
         "",
-        `${blockedSummary} blocked. `
+        `${before.secretPathCount - after.secretPathCount} Kubernetes Secret path(s) blocked. `
       ),
-      createElement("span", "", impactDetails.length
-        ? `${impactDetails.join("; ")}.`
-        : "A matching edge was removed, but alternate modeled routes still reach the same target.")
+      createElement(
+        "span",
+        "",
+        after.s3ObjectPathCount
+          ? `Removed ${blockedSummary}. ${after.s3ObjectPathCount} independent sensitive IAM/S3 path(s) remain; this RBAC rule does not evaluate AWS IAM.`
+          : `Removed ${blockedSummary}. No sensitive S3 path remains in this scenario.`
+      )
     );
-    if (after.secretPathCount || after.s3ObjectPathCount) impact.classList.add("partial");
-  } else if (!policyEnabled) {
+    if (after.s3ObjectPathCount) impact.classList.add("partial");
+  } else if (before.secretPathCount === 0) {
     impact.append(
-      createElement("strong", "", "Guardrail disabled. "),
-      createElement("span", "", "The baseline graph and its routes are unchanged.")
+      createElement("strong", "", "No Kubernetes Secret path existed in the baseline. "),
+      createElement(
+        "span",
+        "",
+        after.s3ObjectPathCount
+          ? "The policy has no Secret edge to remove; IAM/S3 reachability is evaluated separately."
+          : "This policy makes no additional change to the selected graph."
+      )
     );
     impact.classList.add("partial");
   } else {
     impact.append(
-      createElement("strong", "", "No graph edges matched this guardrail. "),
-      createElement("span", "", profile.noEffectMessage)
+      createElement("strong", "", "The Kubernetes Secret path is still reachable. "),
+      createElement(
+        "span",
+        "",
+        "The current allow-list permits the ServiceAccount on this route, or the rule is disabled."
+      )
     );
     impact.classList.add("partial");
   }
   impact.hidden = false;
 
   document.getElementById("policyRunInfo").textContent =
-    `${result.scenarioLabel} · ${profile.label} · graph edges ${result.graph.edgeCountBefore} → ${result.graph.edgeCountAfter}.`;
+    `${result.scenarioLabel} · OPA decision · graph edges ${result.graph.edgeCountBefore} → ${result.graph.edgeCountAfter}.`;
   policyData = result;
   graphData = {
     ...result.graph.after,
@@ -1428,9 +1350,8 @@ function renderPolicyResult(result) {
 
 function setPolicyControlsDisabled(disabled) {
   document.getElementById("policyScenarioSelect").disabled = disabled;
-  document.getElementById("policyProfileSelect").disabled = disabled;
   document.getElementById("validationScenarioSelect").disabled = disabled;
-  document.getElementById("policyEnabled").disabled = disabled;
+  document.getElementById("enforceSecretReaders").disabled = disabled;
   document.querySelectorAll("#approvedReaders input").forEach((input) => {
     input.disabled = disabled;
   });
@@ -1607,18 +1528,14 @@ document.getElementById("refreshValidationButton").addEventListener("click", loa
 document.getElementById("startOpaButton").addEventListener("click", startOpa);
 document.getElementById("evaluatePolicyButton").addEventListener("click", evaluatePolicy);
 document.getElementById("policyScenarioSelect").addEventListener("change", changeEnvironment);
-document.getElementById("tryRecommendedScenarioButton").addEventListener("click", (event) => {
-  document.getElementById("policyScenarioSelect").value = event.currentTarget.dataset.environment;
+document.getElementById("tryVulnerableScenarioButton").addEventListener("click", () => {
+  document.getElementById("policyScenarioSelect").value = "vulnerable";
   changeEnvironment();
-});
-document.getElementById("policyProfileSelect").addEventListener("change", () => {
-  renderPolicyProfile();
-  evaluatePolicy();
 });
 document.getElementById("validationScenarioSelect").addEventListener("change", (event) => {
   selectValidationScenario(event.target.value);
 });
-document.getElementById("policyEnabled").addEventListener("change", evaluatePolicy);
+document.getElementById("enforceSecretReaders").addEventListener("change", evaluatePolicy);
 document.getElementById("approvedReaders").addEventListener("change", evaluatePolicy);
 
 async function initializeDashboard() {

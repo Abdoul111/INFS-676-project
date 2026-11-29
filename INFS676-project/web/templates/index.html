@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cloud Security Digital Twin</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='25') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='24') }}">
   <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
 </head>
 <body>
@@ -84,29 +84,22 @@
 
         <section class="policy-rule">
           <p class="policy-rule-tag">OPA RULE</p>
-          <label class="policy-field policy-profile-picker" for="policyProfileSelect">
-            <span>Choose a guardrail</span>
-            <select id="policyProfileSelect"></select>
-          </label>
-          <h3 id="policyProfileTitle">Least-privilege identity gate</h3>
-          <p id="policyProfileDescription" class="policy-profile-description"></p>
+          <h3>Limit Secret readers</h3>
           <label class="policy-toggle">
-            <input id="policyEnabled" type="checkbox" checked>
-            <span id="policyToggleLabel">Enforce the approved-reader allow-list</span>
+            <input id="enforceSecretReaders" type="checkbox" checked>
+            <span>Only approved ServiceAccounts may read Secrets</span>
           </label>
           <p id="policyContextNote" class="policy-context" role="status"></p>
-          <button id="tryRecommendedScenarioButton" class="policy-context-action" type="button" hidden>Load recommended case</button>
-          <p id="policyHelp" class="policy-help">Changing this rule re-evaluates the graph.</p>
-          <div id="approvedReaderControls">
-            <div id="approvedReaders" class="reader-options" role="group" aria-label="Approved Secret-reading ServiceAccounts"></div>
-          </div>
+          <button id="tryVulnerableScenarioButton" class="policy-context-action" type="button" hidden>Try vulnerable scenario</button>
+          <p class="policy-help">Changing this rule or its allow-list re-evaluates the graph.</p>
+          <div id="approvedReaders" class="reader-options" role="group" aria-label="Approved Secret-reading ServiceAccounts"></div>
         </section>
         <button id="evaluatePolicyButton" class="primary policy-run" type="button" disabled>Apply policy</button>
         <p id="policyRunInfo" class="policy-run-info">Checking the active environment…</p>
 
         <div class="policy-metrics" aria-label="Policy impact summary">
           <article class="policy-metric">
-            <span id="policyFocusMetricLabel">Secret paths</span>
+            <span>Secret paths</span>
             <strong id="policySecretPaths">—</strong>
           </article>
           <article class="policy-metric">
@@ -209,6 +202,6 @@
       </section>
     </aside>
   </main>
-  <script src="{{ url_for('static', filename='app.js', v='25') }}"></script>
+  <script src="{{ url_for('static', filename='app.js', v='24') }}"></script>
 </body>
 </html>

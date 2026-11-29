@@ -193,26 +193,21 @@ validation case together; selecting a validation case also selects its matching
 environment. The current LocalStack snapshot and the vulnerable, restricted,
 mixed, wildcard-RBAC, and cross-namespace Kubernetes fixtures are available.
 
-The policy module lets users start local OPA and select a distinct guardrail:
-approved Secret readers, wildcard-RBAC denial, namespace boundaries, IAM role
-chaining prevention, sensitive-S3 protection, or all controls layered together.
-Each rule only filters matching graph edges, then recalculates and redraws
-reachable paths. The comparison shows which routes were removed and which
-unrelated routes remain (for example, public S3 access after blocking sensitive
-S3). Reachability highlights stay synchronized with source, environment, and
-policy changes. The Validation panel still distinguishes model predictions
-from observed outcomes; accuracy remains **NOT SCORED** until controlled
-observations are added to `data/validation/observations.json`.
+The policy module lets users start local OPA, choose approved
+Secret-reading ServiceAccounts, and apply the Rego rule in
+`policies/opa/graph.rego`. Each policy change re-evaluates and redraws the
+persistent graph, marking blocked Secret-access links. Reachability highlights
+stay synchronized when the source, scenario, or policy changes; Reset clears
+the active highlight. Validation displays
+predicted paths, action checks, known limitations, and comparison resources.
+Observed metrics remain **NOT SCORED** until controlled outcomes are added to
+`data/validation/observations.json`; validation does not execute cloud or
+Kubernetes actions. Independent IAM/S3 paths remain visible when a Kubernetes
+rule blocks a Secret path.
 
-For a classroom-ready walkthrough with expected results, policy comparisons,
-and per-scenario demo steps, see
-[`POLICY-LAB-README.md`](./POLICY-LAB-README.md).
-
-These are classroom-ready, deterministic what-if policies over the local graph
-fixtures, not policies applied to a live cluster or cloud account. The policy
-lab does not install Gatekeeper, mutate resources, read Secret contents, or
-perform access tests. Its result is an OPA-backed graph projection, not
-observed validation. The OPA API is bound to
+The policy lab does not install Gatekeeper, mutate Kubernetes resources, read
+Secret contents, or perform access tests. Its result is an OPA-backed graph
+projection, not observed validation. The OPA API is bound to
 `127.0.0.1:8181`. To start or stop it manually:
 
 ```powershell
@@ -246,14 +241,11 @@ continuously, so close an older dashboard tab after updating the app. Choose an 
 hover over a link for permission details. Graph zoom uses the `+` and `−`
 buttons.
 
-Each policy profile filters only its matching graph edges. Kubernetes reader,
-wildcard, and namespace profiles affect Secret access; role-chaining and
-sensitive-S3 profiles affect cloud paths. The current snapshot has no modeled
-Kubernetes Secret-reader paths, so use **Environment A · Vulnerable** or the
-profile's recommended case for those demonstrations. See
-[`POLICY-LAB-README.md`](./POLICY-LAB-README.md) for the class walkthrough and
-expected outcomes. **Show reachable** highlights paths in the currently
-displayed post-policy graph.
+The Secret-reader rule only changes `can_read_secret` relationships; it does not
+change IAM or S3 permissions. The current snapshot has no modeled Secret-reader
+paths, so use **Environment A · Vulnerable** to see this rule block or restore a
+Secret path. **Show reachable** then highlights paths in the currently displayed
+post-policy graph.
 
 The main commands are:
 
