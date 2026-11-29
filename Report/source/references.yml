@@ -1,0 +1,146 @@
+ou2006mulval:
+  type: article
+  title: A Scalable Approach to Attack Graph Generation
+  author: ["Ou, Xinming", "Boyer, Wayne F.", "McQueen, Miles A."]
+  date: 2006
+  parent:
+    type: proceedings
+    title: Proceedings of the 13th ACM Conference on Computer and Communications Security (CCS)
+  page-range: 336-345
+sheyner2002:
+  type: article
+  title: Automated Generation and Analysis of Attack Graphs
+  author: ["Sheyner, Oleg", "Haines, Joshua", "Jha, Somesh", "Lippmann, Richard", "Wing, Jeannette M."]
+  date: 2002
+  parent:
+    type: proceedings
+    title: Proceedings of the IEEE Symposium on Security and Privacy
+kazdagli2024cloudlens:
+  type: article
+  title: "CloudLens: Modeling and Detecting Cloud Security Vulnerabilities"
+  author: ["Kazdagli, Mikhail", "Tiwari, Mohit", "Kumar, Akshat"]
+  date: 2024
+  serial-number:
+    arxiv: "2402.10985"
+hu2023maxsat:
+  type: article
+  title: Fixing Privilege Escalations in Cloud Access Control with MaxSAT and Graph Neural Networks
+  author: ["Hu, Yang", "Wang, Wenxi", "Khurshid, Sarfraz", "McMillan, Kenneth L.", "Tiwari, Mohit"]
+  date: 2023
+  parent:
+    type: proceedings
+    title: Proceedings of the 38th IEEE/ACM International Conference on Automated Software Engineering (ASE)
+alcaraz2022dt:
+  type: article
+  title: "Digital Twin: A Comprehensive Survey of Security Threats"
+  author: ["Alcaraz, Cristina", "Lopez, Javier"]
+  date: 2022
+  parent:
+    type: periodical
+    title: IEEE Communications Surveys & Tutorials
+    volume: 24
+    issue: 3
+  page-range: 1475-1503
+bloodhound:
+  type: web
+  title: "BloodHound: Six Degrees of Domain Admin"
+  author: SpecterOps
+  url: https://github.com/SpecterOps/BloodHound
+robbins2018:
+  type: web
+  title: Introducing the Adversary Resilience Methodology, Part Two
+  author: ["Robbins, Andy"]
+  date: 2018
+  publisher: SpecterOps Blog
+pmapper:
+  type: web
+  title: "Principal Mapper (PMapper): Identify Local and Cross-Account IAM Risks in AWS"
+  author: NCC Group
+  url: https://github.com/nccgroup/PMapper
+cartography:
+  type: web
+  title: "Cartography: Consolidate Infrastructure Assets and Relationships in a Graph"
+  author: Lyft / Cartography project
+  url: https://github.com/cartography-cncf/cartography
+kubehound:
+  type: web
+  title: "KubeHound: Kubernetes Attack Graph"
+  author: Datadog
+  url: https://github.com/DataDog/KubeHound
+osaka:
+  type: web
+  title: OSAKA (Outil de Sécurité des Architectures Kubernetes Avancées)
+  author: ANSSI
+  url: https://github.com/ANSSI-FR
+kubescape:
+  type: web
+  title: "Kubescape: Kubernetes Security Platform"
+  author: Kubescape project (CNCF)
+  url: https://github.com/kubescape/kubescape
+prowler:
+  type: web
+  title: "Prowler: Open Source Cloud Security"
+  author: Prowler
+  url: https://github.com/prowler-cloud/prowler
+cis-k8s:
+  type: report
+  title: CIS Kubernetes Benchmark
+  author: Center for Internet Security
+  url: https://www.cisecurity.org/benchmark/kubernetes
+attack:
+  type: report
+  title: "MITRE ATT&CK: Design and Philosophy"
+  author: ["Strom, Blake E.", "Applebaum, Andy", "Miller, Doug P.", "Nickels, Kathryn C.", "Pennington, Adam G.", "Thomas, Cody B."]
+  date: 2018
+  publisher: The MITRE Corporation
+stix21:
+  type: report
+  title: STIX Version 2.1 (OASIS Standard)
+  author: OASIS Cyber Threat Intelligence Technical Committee
+  date: 2021
+  url: https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html
+attackflow:
+  type: web
+  title: Attack Flow v2
+  author: MITRE Center for Threat-Informed Defense
+  url: https://center-for-threat-informed-defense.github.io/attack-flow/
+k8s-rbac:
+  type: web
+  title: Using RBAC Authorization
+  author: The Kubernetes Authors
+  url: https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+k8s-netpol:
+  type: web
+  title: Network Policies
+  author: The Kubernetes Authors
+  url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+aws-eval:
+  type: web
+  title: Policy Evaluation Logic (AWS Identity and Access Management User Guide)
+  author: Amazon Web Services
+  url: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+opa:
+  type: web
+  title: Open Policy Agent
+  author: Open Policy Agent project (CNCF)
+  url: https://www.openpolicyagent.org/
+caldera:
+  type: web
+  title: "Caldera: Automated Adversary Emulation Platform"
+  author: The MITRE Corporation
+  url: https://github.com/mitre/caldera
+kind:
+  type: web
+  title: "kind: Kubernetes IN Docker"
+  author: Kubernetes SIG Testing
+  url: https://kind.sigs.k8s.io/
+moto:
+  type: web
+  title: "Moto: Mock AWS Services"
+  author: Moto project
+  url: https://github.com/getmoto/moto
+localstack:
+  type: web
+  title: "LocalStack: A Fully Functional Local Cloud Stack"
+  author: LocalStack
+  url: https://github.com/localstack/localstack
