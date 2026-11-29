@@ -182,6 +182,13 @@ def _write_scenario(out_dir, scenario, reps):
                     for key in first["timings"]},
         "metrics": first["metrics"],
     }
+    from .posture import scenario_posture
+    try:
+        result["posture"] = scenario_posture(
+            first["state"], first["metrics"]["v2"]["blastRadius"]["observedSensitive"])
+    except Exception as error:  # OPA unavailable or failed: report, never fake
+        result["posture"] = None
+        result["postureError"] = str(error)
     (directory / "result.json").write_text(json.dumps(result, indent=2))
     return result
 
@@ -215,7 +222,8 @@ def _summarize(meta, scenario_results):
                     key = f"{kind[5:-1].lower()}|{item['cause']}|{cap}"
                     counter[key] = counter.get(key, 0) + 1
         causes[m] = dict(sorted(counter.items()))
-    return {"meta": meta, "overall": overall, "byScenarioFamily": by_family, "byLayer": by_layer,
+    from .posture import summarize as posture_summary
+    return {"meta": meta, "posture": posture_summary(scenario_results, models), "overall": overall, "byScenarioFamily": by_family, "byLayer": by_layer,
             "errorCauses": causes, "scenarios": scenario_results}
 
 

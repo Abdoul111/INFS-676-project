@@ -42,6 +42,18 @@ def write_report(out_dir, summary):
     for m, counter in summary["errorCauses"].items():
         lines.append(f"**{m}**: " + (", ".join(f"{k} ×{v}" for k, v in counter.items()) or "none"))
         lines.append("")
+    posture = summary.get("posture")
+    if posture:
+        lines += ["## Isolated-misconfiguration scanner (OPA posture rules) vs attack-path prediction", "",
+                  f"Engine: {posture['engine']}. Scenario-level: does the method flag scenarios where the oracle "
+                  "observed a path from the start workload to sensitive data?", "",
+                  "| Method | TP | FP | FN | TN | Precision | Recall |", "|---|---|---|---|---|---|---|"]
+        for name, row in posture["scenarioLevel"].items():
+            lines.append(f"| {name} | {row['tp']} | {row['fp']} | {row['fn']} | {row['tn']} | "
+                         f"{_fmt(row['precision'])} | {_fmt(row['recall'])} |")
+        lines += ["", f"Scanner findings: {posture['totalFindings']} total, "
+                  f"{posture['findingsOnScenariosWithoutAttack']} on scenarios with no observed attack path. "
+                  f"By rule: " + ", ".join(f"{k} ×{v}" for k, v in posture["ruleCounts"].items()), ""]
     lines += ["## Missed and false sensitive targets (blast radius from the start workload)", ""]
     for s in summary["scenarios"]:
         for m in models:

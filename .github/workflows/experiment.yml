@@ -15,6 +15,7 @@ on:
       - "INFS676-project/twin/**"
       - "INFS676-project/scenarios/**"
       - "INFS676-project/scripts/pipeline/build-attack-graph.py"
+      - "INFS676-project/policies/opa/**"
       - ".github/workflows/experiment.yml"
 
 permissions:
@@ -41,9 +42,13 @@ jobs:
           pip install -r requirements.txt
           curl -sSfLo /usr/local/bin/kind https://github.com/kubernetes-sigs/kind/releases/download/v0.29.0/kind-linux-amd64
           chmod +x /usr/local/bin/kind
-          kind version && kubectl version --client
+          curl -sSfLo /usr/local/bin/opa https://github.com/open-policy-agent/opa/releases/download/v1.4.2/opa_linux_amd64_static
+          chmod +x /usr/local/bin/kind /usr/local/bin/opa
+          kind version && kubectl version --client && opa version
       - name: Unit tests
-        run: python -m pytest -q tests/test_twin.py
+        run: |
+          python -m pytest -q tests/test_twin.py
+          opa test policies/opa/
       - name: Run experiment (kind backend)
         run: python -m twin run --backend kind --repetitions ${{ github.event.inputs.repetitions || '3' }} --output ci-kind
       - uses: actions/upload-artifact@v4
