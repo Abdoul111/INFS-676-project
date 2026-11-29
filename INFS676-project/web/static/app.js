@@ -4,7 +4,7 @@ const MODELS = ["v1", "v2", "v3"];
 const MODEL_NAMES = { v1: "v1 original builder", v2: "v2 RBAC + IAM semantics", v3: "v3 + network layer" };
 const FAMILY_NAMES = {
   "k8s-rbac": "Kubernetes RBAC", "k8s-lateral": "Kubernetes lateral movement", network: "Network",
-  "cloud-iam": "Cloud IAM", "cross-layer": "Cross-layer",
+  "cloud-iam": "Cloud IAM", "cross-layer": "Cross-layer", generated: "Generated configurations",
 };
 const CAPABILITY_LABELS = {
   token: "holds token of", read_secret: "reads Secret", exec: "exec into", create_pod_as: "creates pod as",
@@ -38,19 +38,31 @@ function capabilityLabel(capability) {
 }
 
 // ------------------------------------------------------------------ runs
+// Runs are grouped into the hand-written corpus and the randomly generated configurations.
+const runSet = (run) => (run.runId.includes("generated") ? "generated" : "corpus");
+
 async function loadRuns(selectId) {
   const { runs } = await api("/api/runs");
-  ui.runs = runs.slice().reverse();
+  ui.allRuns = runs.slice().reverse();
+  if (selectId) ui.set = runSet({ runId: selectId });
+  renderRunSelect(selectId);
+}
+
+function renderRunSelect(selectId) {
+  ui.set = ui.set || "corpus";
+  document.querySelectorAll("#set-switch button").forEach((b) => b.classList.toggle("active", b.dataset.set === ui.set));
+  ui.runs = ui.allRuns.filter((r) => runSet(r) === ui.set);
   const select = $("run-select");
   select.innerHTML = ui.runs.map((r) =>
     `<option value="${esc(r.runId)}">${esc(r.runId)} · ${r.dataplane ? "full lab" : "control plane"} · ${r.scenarios} scenarios</option>`).join("");
   if (!ui.runs.length) {
-    $("tiles").innerHTML = `<p>No experiment results yet. Run <code>python -m twin run</code> or use “New run…”.</p>`;
+    $("tiles").innerHTML = `<p>No results for this set yet. Run <code>python -m twin run</code> or use “New run…”.</p>`;
     return;
   }
   const preferred = selectId || (ui.runs.find((r) => r.dataplane) || ui.runs[0]).runId;
   select.value = preferred;
-  await loadRun(preferred);
+  ui.scenarioId = null;
+  loadRun(preferred);
 }
 
 async function loadRun(runId) {
@@ -268,23 +280,41 @@ function renderScenarioModel() {
   drawGraph(nodes, edges, structural);
 }
 
+// Breadth-first reach from the start node over the given graph elements.
+function reachFrom(start, edgeList) {
+  const next = {};
+  edgeList.forEach((e) => (next[e.source] = next[e.source] || []).push(e.target));
+  const seen = new Set([start]), queue = [start];
+  while (queue.length) for (const t of next[queue.shift()] || []) if (!seen.has(t)) { seen.add(t); queue.push(t); }
+  return seen;
+}
+
 function drawGraph(nodes, edges, structural) {
   const shapes = { workload: "round-rectangle", sa: "ellipse", secret: "diamond", iam: "hexagon", s3: "barrel" };
-  const elements = nodes.map((n) => ({ data: { id: n.id, label: `${n.label}\n${n.type}`, shape: shapes[n.kind] || "ellipse" },
-    classes: [n.sensitive ? "sensitive" : "", n.start ? "start" : ""].join(" ") }));
+  const start = ui.detail.result.startNode;
+  $("whatif-result").innerHTML = "";
+  let links = [];
   edges.forEach((e, i) => {
     const status = edgeStatus(e, ui.model);
     if (!status || (status === "un" && !$("show-unmeasured").checked)) return;
-    elements.push({ data: { id: `e${i}`, source: e.source, target: e.target, label: capabilityLabel(e.capability) }, classes: status });
+    links.push({ id: `e${i}`, source: e.source, target: e.target, key: `${e.source}|${e.capability}|${e.target}`,
+      label: capabilityLabel(e.capability), status });
   });
-  structural.forEach(([s, , t], i) => elements.push({ data: { id: `s${i}`, source: s, target: t, label: "IRSA" }, classes: "st" }));
-  const used = new Set(elements.filter((el) => el.data.source).flatMap((el) => [el.data.source, el.data.target]));
-  const visible = elements.filter((el) => el.data.source || used.has(el.data.id) || el.classes.includes("start"));
+  structural.forEach(([s, c, t], i) => links.push({ id: `s${i}`, source: s, target: t, key: `${s}|${c}|${t}`, label: "IRSA", status: "st" }));
+  if ($("focus-blast").checked) {  // keep only what is reachable from the compromised workload
+    const reach = reachFrom(start, links);
+    links = links.filter((l) => reach.has(l.source));
+  }
+  const used = new Set(links.flatMap((l) => [l.source, l.target]).concat([start]));
+  const elements = nodes.filter((n) => used.has(n.id)).map((n) => ({
+    data: { id: n.id, label: `${n.label}\n${n.type}`, shape: shapes[n.kind] || "ellipse" },
+    classes: [n.sensitive ? "sensitive" : "", n.start ? "start" : ""].join(" ") }))
+    .concat(links.map((l) => ({ data: { id: l.id, source: l.source, target: l.target, label: l.label, key: l.key }, classes: l.status })));
 
   if (ui.cy) ui.cy.destroy();
   ui.cy = cytoscape({
     container: $("graph"),
-    elements: visible,
+    elements,
     wheelSensitivity: 0.2,
     style: [
       { selector: "node", style: { shape: "data(shape)", label: "data(label)", "text-wrap": "wrap", "font-size": 10,
@@ -300,9 +330,11 @@ function drawGraph(nodes, edges, structural) {
       { selector: "edge.fn", style: { "line-color": css("--critical"), "target-arrow-color": css("--critical"), "line-style": "dotted", width: 3 } },
       { selector: "edge.st", style: { "line-color": css("--neutral"), "target-arrow-color": css("--neutral") } },
       { selector: "edge.un", style: { "line-color": css("--neutral"), "target-arrow-color": css("--neutral"), "line-style": "dashed", opacity: 0.7 } },
+      { selector: "edge.blocked", style: { "line-color": css("--neutral"), "target-arrow-color": css("--neutral"),
+        "line-style": "dashed", opacity: 0.6, label: (e) => `✕ blocked: ${e.data("label")}` } },
+      { selector: ".cut", style: { opacity: 0.18 } },
     ],
-    layout: { name: "breadthfirst", directed: true, roots: visible.filter((el) => el.classes.includes("start")).map((el) => el.data.id),
-      spacingFactor: 1.15, padding: 20 },
+    layout: { name: "breadthfirst", directed: true, roots: [start], spacingFactor: 1.15, padding: 20 },
   });
 }
 
@@ -315,9 +347,19 @@ function renderWhatifControls() {
     `<label><input type="checkbox" class="wf-cap" value="${c}"> block ${esc(c === "connect" ? "pod-to-pod connections" : capabilityLabel(c))}</label>`);
   const readerBoxes = readers.length ? [`<label><input type="checkbox" id="wf-readers"> only these may read Secrets:</label>`,
     ...readers.map((r) => `<label><input type="checkbox" class="wf-reader" value="${esc(r)}"> ${esc(shortNode(r))}</label>`)] : [];
-  $("whatif").innerHTML = [...capabilityBoxes, ...readerBoxes, `<button id="wf-run" class="secondary">Evaluate with OPA</button>`].join("");
+  $("whatif").innerHTML = [...capabilityBoxes, ...readerBoxes, `<button id="wf-run">Apply</button>`,
+    `<button id="wf-reset" class="secondary">Reset</button>`].join("");
   $("whatif-result").innerHTML = "";
   $("wf-run").addEventListener("click", runWhatif);
+  $("wf-reset").addEventListener("click", () => {
+    document.querySelectorAll(".wf-cap, .wf-reader, #wf-readers").forEach((b) => (b.checked = false));
+    clearWhatif();
+  });
+}
+
+function clearWhatif() {
+  if (ui.cy) ui.cy.elements().removeClass("blocked cut");
+  $("whatif-result").innerHTML = "";
 }
 
 async function runWhatif() {
@@ -326,17 +368,27 @@ async function runWhatif() {
     enforceApprovedSecretReaders: !!($("wf-readers") && $("wf-readers").checked),
     approvedServiceAccounts: [...document.querySelectorAll(".wf-reader:checked")].map((b) => b.value),
   };
-  $("whatif-result").innerHTML = "<p class='muted'>Evaluating…</p>";
+  $("whatif-result").innerHTML = "<span class='muted'>Evaluating with OPA…</span>";
   try {
     const r = await api("/api/whatif", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ run: ui.runId, scenario: ui.scenarioId, model: ui.model, policy }) });
+    // Paint OPA's decision onto the graph: blocked edges, then fade whatever the attacker can no longer reach.
+    clearWhatif();
+    const blocked = new Set(r.blockedEdges.map((e) => `${e.source}|${e.capability}|${e.target}`));
+    ui.cy.edges().forEach((edge) => { if (blocked.has(edge.data("key"))) edge.addClass("blocked"); });
+    const predicted = ui.cy.edges().filter((e) => !e.hasClass("blocked") && !e.hasClass("fn"))
+      .map((e) => ({ source: e.data("source"), target: e.data("target") }));
+    const reach = reachFrom(ui.detail.result.startNode, predicted);
+    ui.cy.nodes().forEach((n) => { if (!reach.has(n.id())) n.addClass("cut"); });
+    ui.cy.edges().forEach((e) => { if (!reach.has(e.data("source"))) e.addClass("cut"); });
     const removed = r.before.filter((n) => !r.after.includes(n));
-    $("whatif-result").innerHTML = `<p>${r.blockedEdges.length} predicted edge(s) blocked. Sensitive targets reachable:
-      <b>${r.before.length} → ${r.after.length}</b>.</p>
-      ${removed.length ? `<p>No longer reachable: ${removed.map(shortNode).map(esc).join(", ")}</p>` : ""}
-      ${r.after.length ? `<p>Still reachable: ${r.after.map(shortNode).map(esc).join(", ")}</p>` : ""}`;
+    $("whatif-result").innerHTML = `${r.blockedEdges.length} predicted edge(s) blocked by OPA ·
+      sensitive targets reachable (${ui.model}): <b>${r.before.length} → ${r.after.length}</b>
+      ${removed.length ? ` · now protected: ${removed.map(shortNode).map(esc).join(", ")}` : ""}
+      ${r.after.length ? ` · still reachable: ${r.after.map(shortNode).map(esc).join(", ")}` : ""}
+      <span class="muted">(prediction only; see "Remediations validated in the lab" for what really happened)</span>`;
   } catch (error) {
-    $("whatif-result").innerHTML = `<p class="status fp">${esc(error.message)}</p>`;
+    $("whatif-result").innerHTML = `<span class="status fp">${esc(error.message)}</span>`;
   }
 }
 
@@ -360,7 +412,11 @@ async function startRunner() {
 }
 
 $("run-select").addEventListener("change", (e) => loadRun(e.target.value));
+document.querySelectorAll("#set-switch button").forEach((b) => b.addEventListener("click", () => {
+  if (ui.set !== b.dataset.set) { ui.set = b.dataset.set; renderRunSelect(); }
+}));
 $("show-unmeasured").addEventListener("change", () => ui.detail && renderScenarioModel());
+$("focus-blast").addEventListener("change", () => ui.detail && renderScenarioModel());
 $("errors-only").addEventListener("change", () => ui.detail && renderScenarioModel());
 $("toggle-runner").addEventListener("click", () => ($("runner").hidden = !$("runner").hidden));
 $("runner-start").addEventListener("click", startRunner);

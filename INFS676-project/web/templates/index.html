@@ -14,6 +14,10 @@
     <p class="muted">Predicted attack paths vs. attacks executed in the lab</p>
   </div>
   <div class="controls">
+    <div class="segmented" id="set-switch" role="group" aria-label="Scenario set">
+      <button data-set="corpus" class="active">Hand-written scenarios</button>
+      <button data-set="generated">Generated configurations</button>
+    </div>
     <label>Run <select id="run-select"></select></label>
     <button id="toggle-runner" class="secondary">New run…</button>
   </div>
@@ -66,13 +70,22 @@
       <p id="sc-hypothesis" class="muted"></p>
       <div id="sc-metrics" class="tiles small"></div>
       <div class="graph-wrap">
+        <div class="graph-toolbar">
+          <label class="inline"><input type="checkbox" id="focus-blast" checked> show only what the attacker can reach from the start workload</label>
+          <label class="inline"><input type="checkbox" id="show-unmeasured"> show predicted edges this lab could not measure</label>
+        </div>
+        <div class="graph-toolbar whatif-bar">
+          <b>What-if (OPA):</b>
+          <span id="whatif" class="whatif"></span>
+        </div>
+        <div id="whatif-result" class="graph-note"></div>
         <div id="graph" aria-label="Attack graph"></div>
         <div class="legend">
           <span><i class="sw tp"></i>✓ predicted &amp; observed</span>
           <span><i class="sw fp"></i>✗ false path (predicted, denied)</span>
           <span><i class="sw fn"></i>! missed path (observed, not predicted)</span>
           <span><i class="sw st"></i>structural (IRSA mapping)</span>
-          <label class="inline"><input type="checkbox" id="show-unmeasured"> show predicted edges this lab could not measure</label>
+          <span><i class="sw bl"></i>blocked by the OPA control (faded nodes: no longer reachable)</span>
           <span><b class="node-start">◎</b> compromised start · <b>bold border</b> sensitive</span>
         </div>
       </div>
@@ -80,10 +93,6 @@
         <div>
           <h3>Blast radius from the start workload</h3>
           <div id="sc-blast" class="table-wrap"></div>
-          <h3>What-if controls (OPA)</h3>
-          <p class="muted">Prediction only: which sensitive targets would the selected model still reach if these controls were enforced?</p>
-          <div id="whatif" class="whatif"></div>
-          <div id="whatif-result"></div>
         </div>
         <div>
           <h3>Scanner findings (OPA posture rules)</h3>

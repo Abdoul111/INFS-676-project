@@ -125,3 +125,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 
 #run-select { width: min(420px, calc(100vw - 80px)); }
+
+.graph-toolbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 10px;
+  border-bottom: 1px solid var(--border); font-size: 13px; }
+.graph-toolbar label { margin: 0; }
+.whatif-bar .whatif { margin: 0; align-items: center; }
+.graph-note { padding: 0 10px; font-size: 13px; }
+.graph-note:not(:empty) { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.sw.bl { border-color: var(--neutral); border-top-style: dashed; opacity: .6; }
