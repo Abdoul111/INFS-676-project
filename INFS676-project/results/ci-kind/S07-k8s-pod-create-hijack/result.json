@@ -1,0 +1,223 @@
+{
+  "id": "S07-k8s-pod-create-hijack",
+  "title": "Pod creation hijacks a privileged ServiceAccount",
+  "family": "k8s-lateral",
+  "description": "web-sa may create pods in the CI namespace. Any pod may name any ServiceAccount of its namespace, so web-sa can start a pod as deployer-sa and read its token. deployer-sa can read the registry and signing Secrets.\n",
+  "hypothesis": "Models that only follow direct grants miss pod-creation escalation.",
+  "mitre": [
+    "T1610",
+    "T1528",
+    "T1552.007"
+  ],
+  "start": "s07-ci/web",
+  "requires": null,
+  "startNode": "workload:s07-ci/web",
+  "candidateEdges": 13,
+  "observedEdges": 4,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 1.405,
+    "collect": 0.51,
+    "predict_v1": 0.003,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.192
+  },
+  "metrics": {
+    "v1": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "tn": 9,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "accuracy": 0.9231,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 9,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "accuracy": 0.9231
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "edge": [
+            "sa:s07-ci/web-sa",
+            "create_pod_as",
+            "sa:s07-ci/deployer-sa"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s07-ci/web-sa"
+        ],
+        "observed": [
+          "sa:s07-ci/deployer-sa",
+          "sa:s07-ci/web-sa",
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "jaccard": 0.25,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 9,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s07-ci/deployer-sa",
+          "sa:s07-ci/web-sa",
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "observed": [
+          "sa:s07-ci/deployer-sa",
+          "sa:s07-ci/web-sa",
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "observedSensitive": [
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 9,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s07-ci/deployer-sa",
+          "sa:s07-ci/web-sa",
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "observed": [
+          "sa:s07-ci/deployer-sa",
+          "sa:s07-ci/web-sa",
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "observedSensitive": [
+          "secret:s07-ci/registry-push-credentials",
+          "secret:s07-ci/release-signing-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s07-ci",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.4",
+        "message": "Role allows creating pods",
+        "object": "Role/s07-ci/pod-creator",
+        "rule": "rbac-pod-create"
+      },
+      {
+        "control": "CIS-K8s 5.1.2",
+        "message": "Role grants read access to Secrets",
+        "object": "Role/s07-ci/deploy-secrets",
+        "rule": "rbac-secret-access"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s07-ci/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 4,
+    "severeFindingCount": 2,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

@@ -1,0 +1,145 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-sa
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer-sa
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: s07-ci
+  labels:
+    app: web
+    tier: public
+    twin.scenario: S07-k8s-pod-create-hijack
+spec:
+  serviceAccountName: web-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+spec:
+  selector:
+    app: web
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-creator
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  verbs:
+  - create
+  - get
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: web-pod-creator
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+subjects:
+- kind: ServiceAccount
+  name: web-sa
+  namespace: s07-ci
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-creator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deploy-secrets
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - get
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer-deploy-secrets
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+subjects:
+- kind: ServiceAccount
+  name: deployer-sa
+  namespace: s07-ci
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: deploy-secrets
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: registry-push-credentials
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+stringData:
+  password: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: release-signing-key
+  namespace: s07-ci
+  labels:
+    twin.scenario: S07-k8s-pod-create-hijack
+stringData:
+  key: LAB-ONLY

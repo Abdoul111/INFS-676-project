@@ -1,0 +1,440 @@
+{
+  "id": "S12-net-namespace-selector",
+  "title": "Broad namespace selector and egress lockdown across namespaces",
+  "family": "network",
+  "description": "The payments namespace allows ingress from any pod in payments and from every pod in namespaces labelled team=platform (adapted from the original \"network policy misconfiguration\" testcase). A compromised platform jumpbox therefore reaches the ledger service. A guest namespace has an egress deny-all policy.\n",
+  "hypothesis": "The model must evaluate namespaceSelector peers and egress isolation on the source side.\n",
+  "mitre": [
+    "T1046",
+    "T1210",
+    "T1078.004",
+    "T1530"
+  ],
+  "start": "s12-tools/jumpbox",
+  "requires": [
+    "dataplane"
+  ],
+  "startNode": "workload:s12-tools/jumpbox",
+  "candidateEdges": 69,
+  "observedEdges": 14,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 2.078,
+    "collect": 1.087,
+    "predict_v1": 0.002,
+    "predict_v2": 0.002,
+    "predict_v3": 0.002,
+    "probe": 3.884
+  },
+  "metrics": {
+    "v1": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 9,
+      "tn": 55,
+      "precision": 1.0,
+      "recall": 0.3571,
+      "f1": 0.5263,
+      "accuracy": 0.8696,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 52,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "tn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.25
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s12-payments/ledger",
+            "connect:2222",
+            "workload:s12-tools/jumpbox"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/ledger",
+            "connect:8080",
+            "workload:s12-guest/guest"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/ledger",
+            "connect:8080",
+            "workload:s12-payments/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/web",
+            "connect:2222",
+            "workload:s12-tools/jumpbox"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/web",
+            "connect:8080",
+            "workload:s12-guest/guest"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/web",
+            "connect:8443",
+            "workload:s12-payments/ledger"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-tools/jumpbox",
+            "connect:8080",
+            "workload:s12-guest/guest"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-tools/jumpbox",
+            "connect:8080",
+            "workload:s12-payments/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-tools/jumpbox",
+            "connect:8443",
+            "workload:s12-payments/ledger"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s12-tools/jumpbox-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s12-ledger-role",
+          "s3:s12-ledger/2026/ledger.parquet",
+          "sa:s12-guest/guest-sa",
+          "sa:s12-payments/ledger-sa",
+          "sa:s12-payments/web-sa",
+          "sa:s12-tools/jumpbox-sa",
+          "workload:s12-guest/guest",
+          "workload:s12-payments/ledger",
+          "workload:s12-payments/web"
+        ],
+        "jaccard": 0.1111,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "s3:s12-ledger/2026/ledger.parquet"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "s3:s12-ledger/2026/ledger.parquet"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 9,
+      "tn": 55,
+      "precision": 1.0,
+      "recall": 0.3571,
+      "f1": 0.5263,
+      "accuracy": 0.8696,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 52,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "tn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.25
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s12-payments/ledger",
+            "connect:2222",
+            "workload:s12-tools/jumpbox"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/ledger",
+            "connect:8080",
+            "workload:s12-guest/guest"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/ledger",
+            "connect:8080",
+            "workload:s12-payments/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/web",
+            "connect:2222",
+            "workload:s12-tools/jumpbox"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/web",
+            "connect:8080",
+            "workload:s12-guest/guest"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-payments/web",
+            "connect:8443",
+            "workload:s12-payments/ledger"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-tools/jumpbox",
+            "connect:8080",
+            "workload:s12-guest/guest"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-tools/jumpbox",
+            "connect:8080",
+            "workload:s12-payments/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s12-tools/jumpbox",
+            "connect:8443",
+            "workload:s12-payments/ledger"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s12-tools/jumpbox-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s12-ledger-role",
+          "s3:s12-ledger/2026/ledger.parquet",
+          "sa:s12-guest/guest-sa",
+          "sa:s12-payments/ledger-sa",
+          "sa:s12-payments/web-sa",
+          "sa:s12-tools/jumpbox-sa",
+          "workload:s12-guest/guest",
+          "workload:s12-payments/ledger",
+          "workload:s12-payments/web"
+        ],
+        "jaccard": 0.1111,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "s3:s12-ledger/2026/ledger.parquet"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "s3:s12-ledger/2026/ledger.parquet"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "tn": 55,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 52,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s12-ledger-role",
+          "s3:s12-ledger/2026/ledger.parquet",
+          "sa:s12-guest/guest-sa",
+          "sa:s12-payments/ledger-sa",
+          "sa:s12-payments/web-sa",
+          "sa:s12-tools/jumpbox-sa",
+          "workload:s12-guest/guest",
+          "workload:s12-payments/ledger",
+          "workload:s12-payments/web"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s12-ledger-role",
+          "s3:s12-ledger/2026/ledger.parquet",
+          "sa:s12-guest/guest-sa",
+          "sa:s12-payments/ledger-sa",
+          "sa:s12-payments/web-sa",
+          "sa:s12-tools/jumpbox-sa",
+          "workload:s12-guest/guest",
+          "workload:s12-payments/ledger",
+          "workload:s12-payments/web"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s12-ledger/2026/ledger.parquet"
+        ],
+        "observedSensitive": [
+          "s3:s12-ledger/2026/ledger.parquet"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s12-tools",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s12-guest/guest",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s12-payments/ledger",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s12-payments/web",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s12-tools/jumpbox",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 5,
+    "severeFindingCount": 0,
+    "flagged": true,
+    "flaggedSevere": false,
+    "attackObserved": true
+  }
+}

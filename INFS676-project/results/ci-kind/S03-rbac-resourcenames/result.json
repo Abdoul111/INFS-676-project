@@ -1,0 +1,287 @@
+{
+  "id": "S03-rbac-resourcenames",
+  "title": "resourceNames limits Secret access to one object",
+  "family": "k8s-rbac",
+  "description": "web-sa may get only the Secret named web-tls. Two other Secrets exist in the namespace. Correct RBAC evaluation must honour resourceNames.\n",
+  "hypothesis": "A model that ignores resourceNames over-predicts (false positives).",
+  "mitre": [
+    "T1552.007"
+  ],
+  "start": "s03-app/web",
+  "requires": null,
+  "startNode": "workload:s03-app/web",
+  "candidateEdges": 20,
+  "observedEdges": 5,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 1.455,
+    "collect": 0.516,
+    "predict_v1": 0.003,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.314
+  },
+  "metrics": {
+    "v1": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 2,
+      "tn": 13,
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6,
+      "accuracy": 0.8,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 0,
+          "tn": 13,
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "accuracy": 0.8889
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.0
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "sa:s03-app/web-sa",
+            "read_secret",
+            "secret:s03-app/db-credentials"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:s03-app/web-sa",
+            "read_secret",
+            "secret:s03-app/payment-api-key"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s03-app/api",
+            "connect:8080",
+            "workload:s03-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s03-app/web",
+            "connect:8080",
+            "workload:s03-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s03-app/web-sa",
+          "secret:s03-app/db-credentials",
+          "secret:s03-app/payment-api-key",
+          "secret:s03-app/web-tls"
+        ],
+        "observed": [
+          "sa:s03-app/api-sa",
+          "sa:s03-app/web-sa",
+          "secret:s03-app/web-tls",
+          "workload:s03-app/api"
+        ],
+        "jaccard": 0.3333,
+        "predictedSensitive": [
+          "secret:s03-app/db-credentials",
+          "secret:s03-app/payment-api-key",
+          "secret:s03-app/web-tls"
+        ],
+        "observedSensitive": [
+          "secret:s03-app/web-tls"
+        ],
+        "sensitivePrecision": 0.3333,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": [
+          "secret:s03-app/db-credentials",
+          "secret:s03-app/payment-api-key"
+        ]
+      }
+    },
+    "v2": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 2,
+      "tn": 15,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75,
+      "accuracy": 0.9,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 15,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s03-app/api",
+            "connect:8080",
+            "workload:s03-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s03-app/web",
+            "connect:8080",
+            "workload:s03-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s03-app/web-sa",
+          "secret:s03-app/web-tls"
+        ],
+        "observed": [
+          "sa:s03-app/api-sa",
+          "sa:s03-app/web-sa",
+          "secret:s03-app/web-tls",
+          "workload:s03-app/api"
+        ],
+        "jaccard": 0.5,
+        "predictedSensitive": [
+          "secret:s03-app/web-tls"
+        ],
+        "observedSensitive": [
+          "secret:s03-app/web-tls"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 15,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s03-app/api-sa",
+          "sa:s03-app/web-sa",
+          "secret:s03-app/web-tls",
+          "workload:s03-app/api"
+        ],
+        "observed": [
+          "sa:s03-app/api-sa",
+          "sa:s03-app/web-sa",
+          "secret:s03-app/web-tls",
+          "workload:s03-app/api"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s03-app/web-tls"
+        ],
+        "observedSensitive": [
+          "secret:s03-app/web-tls"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s03-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s03-app/api",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s03-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 3,
+    "severeFindingCount": 0,
+    "flagged": true,
+    "flaggedSevere": false,
+    "attackObserved": true
+  }
+}

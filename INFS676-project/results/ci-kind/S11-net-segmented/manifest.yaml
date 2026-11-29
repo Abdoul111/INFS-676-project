@@ -1,0 +1,206 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-sa
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-sa
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: db-sa
+  namespace: s11-app
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/s11-db-role
+  labels:
+    twin.scenario: S11-net-segmented
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: s11-app
+  labels:
+    app: web
+    tier: public
+    twin.scenario: S11-net-segmented
+spec:
+  serviceAccountName: web-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+spec:
+  selector:
+    app: web
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: s11-app
+  labels:
+    app: api
+    tier: private
+    twin.scenario: S11-net-segmented
+spec:
+  serviceAccountName: api-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; httpd -p 9090 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+    - containerPort: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+spec:
+  selector:
+    app: api
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+  - name: p9090
+    port: 9090
+    targetPort: 9090
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db
+  namespace: s11-app
+  labels:
+    app: db
+    tier: data
+    twin.scenario: S11-net-segmented
+spec:
+  serviceAccountName: db-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 5432 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+spec:
+  selector:
+    app: db
+  ports:
+  - name: p5432
+    port: 5432
+    targetPort: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-to-api
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: web
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-to-db
+  namespace: s11-app
+  labels:
+    twin.scenario: S11-net-segmented
+spec:
+  podSelector:
+    matchLabels:
+      app: db
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: api
+    ports:
+    - protocol: TCP
+      port: 5432

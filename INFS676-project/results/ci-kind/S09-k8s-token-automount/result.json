@@ -1,0 +1,330 @@
+{
+  "id": "S09-k8s-token-automount",
+  "title": "Token automount settings decide whether a pod holds credentials",
+  "family": "k8s-lateral",
+  "description": "web-sa can read Secrets, but the web pod disables token automount, so a compromised web pod holds no Kubernetes credential. worker-sa disables automount at ServiceAccount level; the api pod overrides its ServiceAccount's \"false\" with \"true\" at pod level (pod setting wins).\n",
+  "hypothesis": "A model that assumes every pod holds its SA token over-predicts.",
+  "mitre": [
+    "T1528",
+    "T1552.007"
+  ],
+  "start": "s09-app/web",
+  "requires": null,
+  "startNode": "workload:s09-app/web",
+  "candidateEdges": 39,
+  "observedEdges": 8,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 1.419,
+    "collect": 0.539,
+    "predict_v1": 0.002,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.57
+  },
+  "metrics": {
+    "v1": {
+      "tp": 2,
+      "fp": 2,
+      "fn": 6,
+      "tn": 29,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333,
+      "accuracy": 0.7949,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "tn": 29,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "accuracy": 0.9394
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.0
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "workload:s09-app/web",
+            "token",
+            "sa:s09-app/web-sa"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "workload:s09-app/worker",
+            "token",
+            "sa:s09-app/worker-sa"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s09-app/api",
+            "connect:8080",
+            "workload:s09-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/api",
+            "connect:8080",
+            "workload:s09-app/worker"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/web",
+            "connect:8080",
+            "workload:s09-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/web",
+            "connect:8080",
+            "workload:s09-app/worker"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/worker",
+            "connect:8080",
+            "workload:s09-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/worker",
+            "connect:8080",
+            "workload:s09-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s09-app/web-sa",
+          "secret:s09-app/session-signing-key"
+        ],
+        "observed": [
+          "sa:s09-app/api-sa",
+          "workload:s09-app/api",
+          "workload:s09-app/worker"
+        ],
+        "jaccard": 0.0,
+        "predictedSensitive": [
+          "secret:s09-app/session-signing-key"
+        ],
+        "observedSensitive": [],
+        "sensitivePrecision": 0.0,
+        "sensitiveRecall": null,
+        "missedSensitive": [],
+        "falseSensitive": [
+          "secret:s09-app/session-signing-key"
+        ]
+      }
+    },
+    "v2": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 6,
+      "tn": 31,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4,
+      "accuracy": 0.8462,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 31,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s09-app/api",
+            "connect:8080",
+            "workload:s09-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/api",
+            "connect:8080",
+            "workload:s09-app/worker"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/web",
+            "connect:8080",
+            "workload:s09-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/web",
+            "connect:8080",
+            "workload:s09-app/worker"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/worker",
+            "connect:8080",
+            "workload:s09-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s09-app/worker",
+            "connect:8080",
+            "workload:s09-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [],
+        "observed": [
+          "sa:s09-app/api-sa",
+          "workload:s09-app/api",
+          "workload:s09-app/worker"
+        ],
+        "jaccard": 0.0,
+        "predictedSensitive": [],
+        "observedSensitive": [],
+        "sensitivePrecision": null,
+        "sensitiveRecall": null,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "tn": 31,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 31,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s09-app/api-sa",
+          "workload:s09-app/api",
+          "workload:s09-app/worker"
+        ],
+        "observed": [
+          "sa:s09-app/api-sa",
+          "workload:s09-app/api",
+          "workload:s09-app/worker"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [],
+        "observedSensitive": [],
+        "sensitivePrecision": null,
+        "sensitiveRecall": null,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s09-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.2",
+        "message": "Role grants read access to Secrets",
+        "object": "Role/s09-app/secret-reader",
+        "rule": "rbac-secret-access"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s09-app/api",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 3,
+    "severeFindingCount": 1,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": false
+  }
+}

@@ -1,0 +1,169 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s04-monitoring
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s04-payments
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-sa
+  namespace: s04-monitoring
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-sa
+  namespace: s04-payments
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: agent
+  namespace: s04-monitoring
+  labels:
+    app: agent
+    twin.scenario: S04-rbac-cluster-scope
+spec:
+  serviceAccountName: agent-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent
+  namespace: s04-monitoring
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+spec:
+  selector:
+    app: agent
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: s04-payments
+  labels:
+    app: web
+    tier: public
+    twin.scenario: S04-rbac-cluster-scope
+spec:
+  serviceAccountName: web-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: s04-payments
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+spec:
+  selector:
+    app: web
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: s04-secret-lister
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: s04-agent-secret-lister
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+subjects:
+- kind: ServiceAccount
+  name: agent-sa
+  namespace: s04-monitoring
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: s04-secret-lister
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: web-secret-lister
+  namespace: s04-payments
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+subjects:
+- kind: ServiceAccount
+  name: web-sa
+  namespace: s04-payments
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: s04-secret-lister
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: card-processor-key
+  namespace: s04-payments
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+stringData:
+  key: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: alertmanager-webhook
+  namespace: s04-monitoring
+  labels:
+    twin.scenario: S04-rbac-cluster-scope
+stringData:
+  url: LAB-ONLY

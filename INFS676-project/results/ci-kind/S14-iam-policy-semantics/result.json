@@ -1,0 +1,339 @@
+{
+  "id": "S14-iam-policy-semantics",
+  "title": "Trust policy, explicit Deny, wildcard Resource and NotAction",
+  "family": "cloud-iam",
+  "description": "web-role's identity policy allows AssumeRole on admin-role, but admin-role only trusts ci-role. web-role reads the data bucket except finance/*, which an explicit Deny removes. web-role may assume reports-role, whose policy uses Resource \"*\". auditor-role is granted everything except deletes via NotAction.\n",
+  "hypothesis": "Naive matching (identity policy only, prefix-literal resources, Action-only) produces both false positives and false negatives here.\n",
+  "mitre": [
+    "T1078.004",
+    "T1550.001",
+    "T1530"
+  ],
+  "start": "s14-app/web",
+  "requires": null,
+  "startNode": "workload:s14-app/web",
+  "candidateEdges": 37,
+  "observedEdges": 12,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 1.347,
+    "collect": 0.562,
+    "predict_v1": 0.003,
+    "predict_v2": 0.0,
+    "predict_v3": 0.0,
+    "probe": 0.408
+  },
+  "metrics": {
+    "v1": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 8,
+      "tn": 23,
+      "precision": 0.6667,
+      "recall": 0.3333,
+      "f1": 0.4444,
+      "accuracy": 0.7297,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 8,
+          "tn": 22,
+          "precision": 0.6,
+          "recall": 0.2727,
+          "f1": 0.375,
+          "accuracy": 0.7143
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/s14-admin-role"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-web-role",
+            "read_object",
+            "s3:s14-data/finance/payroll.csv"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+            "read_object",
+            "s3:s14-data/finance/payroll.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+            "read_object",
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+            "read_object",
+            "s3:s14-public/index.html"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+            "read_object",
+            "s3:s14-data/finance/payroll.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+            "read_object",
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-auditor-role",
+            "read_object",
+            "s3:s14-public/index.html"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+            "read_object",
+            "s3:s14-data/reports/q3.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+            "read_object",
+            "s3:s14-public/index.html"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s14-admin-role",
+          "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/finance/payroll.csv",
+          "s3:s14-data/reports/q3.csv",
+          "sa:s14-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/reports/q3.csv",
+          "s3:s14-public/index.html",
+          "sa:s14-app/web-sa"
+        ],
+        "jaccard": 0.5714,
+        "predictedSensitive": [
+          "s3:s14-data/finance/payroll.csv",
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "observedSensitive": [
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "sensitivePrecision": 0.5,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": [
+          "s3:s14-data/finance/payroll.csv"
+        ]
+      }
+    },
+    "v2": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 25,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "tn": 24,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/reports/q3.csv",
+          "s3:s14-public/index.html",
+          "sa:s14-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/reports/q3.csv",
+          "s3:s14-public/index.html",
+          "sa:s14-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "observedSensitive": [
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 25,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "tn": 24,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/reports/q3.csv",
+          "s3:s14-public/index.html",
+          "sa:s14-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s14-reports-role",
+          "iam:arn:aws:iam::123456789012:role/s14-web-role",
+          "s3:s14-data/reports/q3.csv",
+          "s3:s14-public/index.html",
+          "sa:s14-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "observedSensitive": [
+          "s3:s14-data/reports/q3.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "AWS IAM best practice",
+        "message": "Allow statement with Resource \"*\" or NotAction",
+        "object": "IAM/arn:aws:iam::123456789012:role/s14-admin-role",
+        "rule": "iam-wildcard"
+      },
+      {
+        "control": "AWS IAM best practice",
+        "message": "Allow statement with Resource \"*\" or NotAction",
+        "object": "IAM/arn:aws:iam::123456789012:role/s14-auditor-role",
+        "rule": "iam-wildcard"
+      },
+      {
+        "control": "AWS IAM best practice",
+        "message": "Allow statement with Resource \"*\" or NotAction",
+        "object": "IAM/arn:aws:iam::123456789012:role/s14-reports-role",
+        "rule": "iam-wildcard"
+      },
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s14-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s14-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 5,
+    "severeFindingCount": 3,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

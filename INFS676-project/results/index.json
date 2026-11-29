@@ -12,6 +12,19 @@
         "v2": 0.9809,
         "v3": 0.9809
       }
+    },
+    {
+      "runId": "ci-kind",
+      "backend": "kind",
+      "dataplane": true,
+      "finishedAt": "2026-11-29T03:05:04.846827+00:00",
+      "scenarios": 15,
+      "repetitions": 3,
+      "f1": {
+        "v1": 0.5745,
+        "v2": 0.7624,
+        "v3": 0.9879
+      }
     }
   ]
 }

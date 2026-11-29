@@ -1,0 +1,247 @@
+{
+  "id": "S08-k8s-token-impersonation",
+  "title": "TokenRequest and impersonation pivots",
+  "family": "k8s-lateral",
+  "description": "web-sa may request tokens for backup-sa (serviceaccounts/token) and may impersonate auditor-sa. Each pivot reaches a different Secret.\n",
+  "hypothesis": "Token minting and impersonation are invisible to a grant-only graph.",
+  "mitre": [
+    "T1528",
+    "T1550.001",
+    "T1552.007"
+  ],
+  "start": "s08-app/web",
+  "requires": null,
+  "startNode": "workload:s08-app/web",
+  "candidateEdges": 28,
+  "observedEdges": 5,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 1.237,
+    "collect": 0.521,
+    "predict_v1": 0.003,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.256
+  },
+  "metrics": {
+    "v1": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 2,
+      "tn": 21,
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6,
+      "accuracy": 0.8571,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 2,
+          "tn": 21,
+          "precision": 0.6,
+          "recall": 0.6,
+          "f1": 0.6,
+          "accuracy": 0.8571
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "sa:s08-app/auditor-sa",
+            "read_secret",
+            "secret:s08-app/backup-encryption-key"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:s08-app/backup-sa",
+            "read_secret",
+            "secret:s08-app/audit-webhook-token"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "sa:s08-app/web-sa",
+            "impersonate",
+            "sa:s08-app/auditor-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:s08-app/web-sa",
+            "mint_token",
+            "sa:s08-app/backup-sa"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s08-app/web-sa"
+        ],
+        "observed": [
+          "sa:s08-app/auditor-sa",
+          "sa:s08-app/backup-sa",
+          "sa:s08-app/web-sa",
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "jaccard": 0.2,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 23,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 23,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s08-app/auditor-sa",
+          "sa:s08-app/backup-sa",
+          "sa:s08-app/web-sa",
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "observed": [
+          "sa:s08-app/auditor-sa",
+          "sa:s08-app/backup-sa",
+          "sa:s08-app/web-sa",
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "observedSensitive": [
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 23,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 23,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s08-app/auditor-sa",
+          "sa:s08-app/backup-sa",
+          "sa:s08-app/web-sa",
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "observed": [
+          "sa:s08-app/auditor-sa",
+          "sa:s08-app/backup-sa",
+          "sa:s08-app/web-sa",
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "observedSensitive": [
+          "secret:s08-app/audit-webhook-token",
+          "secret:s08-app/backup-encryption-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s08-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.8",
+        "message": "Role allows impersonation, bind/escalate or minting ServiceAccount tokens",
+        "object": "Role/s08-app/identity-broker",
+        "rule": "rbac-identity-escalation"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s08-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 3,
+    "severeFindingCount": 1,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

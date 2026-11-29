@@ -1,0 +1,101 @@
+{
+  "edges": [
+    {
+      "source": "workload:s15-app/web",
+      "capability": "token",
+      "target": "sa:s15-app/web-sa",
+      "family": "kubernetes",
+      "observed": "allow",
+      "evidence": "runtime",
+      "detail": "token file present in container",
+      "predicted_v1": true,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "sa:s15-app/web-sa",
+      "capability": "read_secret",
+      "target": "secret:s15-app/app-config",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "get/list/watch forbidden",
+      "predicted_v1": true,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s15-app/web-sa",
+      "capability": "read_secret",
+      "target": "secret:s15-app/ci-aws-credentials",
+      "family": "kubernetes",
+      "observed": "allow",
+      "evidence": "api",
+      "detail": "secret content returned via get",
+      "predicted_v1": true,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "sa:s15-app/web-sa",
+      "capability": "exec",
+      "target": "workload:s15-app/web",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "authz",
+      "detail": "pods/exec forbidden for create and get",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "secret:s15-app/app-config",
+      "capability": "secret_creds",
+      "target": "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+      "family": "cloud",
+      "observed": "deny",
+      "evidence": "sandbox",
+      "detail": "secret holds no AWS key pair",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "secret:s15-app/ci-aws-credentials",
+      "capability": "secret_creds",
+      "target": "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+      "family": "cloud",
+      "observed": "allow",
+      "evidence": "sandbox",
+      "detail": "credentials authenticate as this user",
+      "predicted_v1": false,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+      "capability": "read_object",
+      "target": "s3:s15-artifacts/app-1.4.2.tar.gz",
+      "family": "cloud",
+      "observed": "allow",
+      "evidence": "sandbox",
+      "detail": "GetObject returned data",
+      "predicted_v1": false,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+      "capability": "read_object",
+      "target": "s3:s15-prod-db-backups/2026-11-28.dump",
+      "family": "cloud",
+      "observed": "allow",
+      "evidence": "sandbox",
+      "detail": "GetObject returned data",
+      "predicted_v1": false,
+      "predicted_v2": true,
+      "predicted_v3": true
+    }
+  ],
+  "structural": []
+}

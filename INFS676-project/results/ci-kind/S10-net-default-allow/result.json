@@ -1,0 +1,378 @@
+{
+  "id": "S10-net-default-allow",
+  "title": "No NetworkPolicy \u2014 flat pod network reaches a cloud-privileged pod",
+  "family": "network",
+  "description": "No NetworkPolicy exists, so every pod can connect to every other pod. The api pod's ServiceAccount maps (IRSA) to a role that reads customer data. The web ServiceAccount itself has no permissions.\n",
+  "hypothesis": "Identity-only models predict an empty blast radius for web; with the network layer (assuming a reachable service is exploitable) the customer data becomes reachable.\n",
+  "mitre": [
+    "T1046",
+    "T1210",
+    "T1078.004",
+    "T1530"
+  ],
+  "start": "s10-app/web",
+  "requires": [
+    "dataplane"
+  ],
+  "startNode": "workload:s10-app/web",
+  "candidateEdges": 37,
+  "observedEdges": 10,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 1.613,
+    "collect": 0.564,
+    "predict_v1": 0.011,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.579
+  },
+  "metrics": {
+    "v1": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 6,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714,
+      "accuracy": 0.8378,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 27,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s10-app/api",
+            "connect:5432",
+            "workload:s10-app/db"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/api",
+            "connect:8080",
+            "workload:s10-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/db",
+            "connect:8080",
+            "workload:s10-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/db",
+            "connect:8080",
+            "workload:s10-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/web",
+            "connect:5432",
+            "workload:s10-app/db"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/web",
+            "connect:8080",
+            "workload:s10-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s10-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s10-api-role",
+          "s3:s10-customer-data/customers.csv",
+          "sa:s10-app/api-sa",
+          "sa:s10-app/db-sa",
+          "sa:s10-app/web-sa",
+          "workload:s10-app/api",
+          "workload:s10-app/db"
+        ],
+        "jaccard": 0.1429,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "s3:s10-customer-data/customers.csv"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "s3:s10-customer-data/customers.csv"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 6,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714,
+      "accuracy": 0.8378,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 27,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "edge": [
+            "workload:s10-app/api",
+            "connect:5432",
+            "workload:s10-app/db"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/api",
+            "connect:8080",
+            "workload:s10-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/db",
+            "connect:8080",
+            "workload:s10-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/db",
+            "connect:8080",
+            "workload:s10-app/web"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/web",
+            "connect:5432",
+            "workload:s10-app/db"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:s10-app/web",
+            "connect:8080",
+            "workload:s10-app/api"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s10-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s10-api-role",
+          "s3:s10-customer-data/customers.csv",
+          "sa:s10-app/api-sa",
+          "sa:s10-app/db-sa",
+          "sa:s10-app/web-sa",
+          "workload:s10-app/api",
+          "workload:s10-app/db"
+        ],
+        "jaccard": 0.1429,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "s3:s10-customer-data/customers.csv"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "s3:s10-customer-data/customers.csv"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 27,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s10-api-role",
+          "s3:s10-customer-data/customers.csv",
+          "sa:s10-app/api-sa",
+          "sa:s10-app/db-sa",
+          "sa:s10-app/web-sa",
+          "workload:s10-app/api",
+          "workload:s10-app/db"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s10-api-role",
+          "s3:s10-customer-data/customers.csv",
+          "sa:s10-app/api-sa",
+          "sa:s10-app/db-sa",
+          "sa:s10-app/web-sa",
+          "workload:s10-app/api",
+          "workload:s10-app/db"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s10-customer-data/customers.csv"
+        ],
+        "observedSensitive": [
+          "s3:s10-customer-data/customers.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s10-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s10-app/api",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s10-app/db",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s10-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 4,
+    "severeFindingCount": 0,
+    "flagged": true,
+    "flaggedSevere": false,
+    "attackObserved": true
+  }
+}
