@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T03:01:43.024401+00:00",
+  "collectedAt": "2026-11-29T05:08:46.369875+00:00",
   "scope": {
     "namespaces": [
       "s07-ci"
@@ -54,7 +54,7 @@
         "ports": [
           8080
         ],
-        "ip": "10.244.0.49",
+        "ip": "10.244.0.60",
         "phase": "Running"
       }
     ],
@@ -6352,5 +6352,5 @@
     "users": [],
     "buckets": []
   },
-  "collectionSeconds": 0.516
+  "collectionSeconds": 0.491
 }

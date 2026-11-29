@@ -6,8 +6,8 @@
       "type": "identity",
       "spec_version": "2.1",
       "id": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Cloud Security Digital Twin (INFS676 research project)",
       "identity_class": "organization"
     },
@@ -47,8 +47,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--3673bbde-ec35-56fb-ae2a-c1cabcff97ff",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Valid Accounts: Cloud Accounts",
       "external_references": [
@@ -81,8 +81,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Exploit Public-Facing Application",
       "external_references": [
@@ -103,8 +103,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Steal Application Access Token",
       "external_references": [
@@ -125,8 +125,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Data from Cloud Storage",
       "external_references": [
@@ -147,8 +147,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--7570d480-432c-5077-b528-4b1c1790ac87",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Use Alternate Authentication Material: Application Access Token",
       "external_references": [
@@ -173,8 +173,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--efe2a120-26f7-5143-8965-7ca21c133c08",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s14-app/web",
       "description": "workload s14-app/web",
       "extensions": {
@@ -187,8 +187,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--7bb69421-0ad7-5245-8b9c-fcd2910c5ac1",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Exploit Public-Facing Application",
       "technique_id": "T1190",
       "technique_ref": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
@@ -210,8 +210,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--73cd3a64-ffc0-5c26-b83f-770eb24cd87c",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s14-app/web-sa",
       "description": "sa s14-app/web-sa",
       "extensions": {
@@ -224,8 +224,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--fe20d416-6e09-5367-b648-fe8c22135cc8",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Steal Application Access Token",
       "technique_id": "T1528",
       "technique_ref": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
@@ -256,8 +256,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--37490aae-12d2-53d6-853b-e1ad4f6144fa",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s14-web-role",
       "description": "iam arn:aws:iam::123456789012:role/s14-web-role",
       "extensions": {
@@ -270,8 +270,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--9a42ddab-a01c-552d-a83a-5392daa6c48a",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Valid Accounts: Cloud Accounts",
       "technique_id": "T1078.004",
       "technique_ref": "attack-pattern--3673bbde-ec35-56fb-ae2a-c1cabcff97ff",
@@ -298,8 +298,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--13d4b3bb-b1fb-55c6-838d-c3d3c83b2718",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s14-data/reports/q3.csv",
       "description": "s3 s14-data/reports/q3.csv",
       "extensions": {
@@ -312,8 +312,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--25d08abc-595e-5d1b-a816-eef0b4607c1a",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Data from Cloud Storage",
       "technique_id": "T1530",
       "technique_ref": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
@@ -341,8 +341,8 @@
       "type": "attack-flow",
       "spec_version": "2.1",
       "id": "attack-flow--08469055-6285-5a33-9417-2e7d21045a52",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "S14-iam-policy-semantics: observed attack paths",
       "scope": "incident",
@@ -357,13 +357,68 @@
       }
     },
     {
+      "type": "course-of-action",
+      "spec_version": "2.1",
+      "id": "course-of-action--94820cc8-2d62-58d1-8e1d-e1e8992dc1be",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "S14-R1: Stop web from assuming the reports role",
+      "description": "Remove the AssumeRole grant for reports-role, intending to protect the quarterly report. web-role also reads s14-data/* directly, so a parallel path remains. Lab validation: NOT effective; legitimate access preserved; residual sensitive targets s14-data/reports/q3.csv; twin pre-deployment prediction correct.",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "M1026",
+          "url": "https://attack.mitre.org/mitigations/M1026/"
+        }
+      ],
+      "x_twin_effective": false,
+      "x_twin_operationally_safe": true
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--1956568f-faeb-5442-b9fb-1fea71581e49",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "Abuse Elevation Control Mechanism: Temporary Elevated Cloud Access",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T1548.005",
+          "url": "https://attack.mitre.org/techniques/T1548/005/"
+        }
+      ],
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "privilege-escalation"
+        },
+        {
+          "kill_chain_name": "mitre-attack",
+          "phase_name": "defense-evasion"
+        }
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--2286d8fb-347a-52d8-b5ff-439afe321580",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
+      "relationship_type": "mitigates",
+      "source_ref": "course-of-action--94820cc8-2d62-58d1-8e1d-e1e8992dc1be",
+      "target_ref": "attack-pattern--1956568f-faeb-5442-b9fb-1fea71581e49"
+    },
+    {
       "type": "report",
       "spec_version": "2.1",
       "id": "report--73609e4e-4895-52ba-83b8-b40e14d074e3",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
-      "published": "2026-11-29T03:05:04.846Z",
+      "published": "2026-11-29T05:12:51.346Z",
       "name": "S14-iam-policy-semantics: Trust policy, explicit Deny, wildcard Resource and NotAction",
       "report_types": [
         "attack-pattern"
@@ -383,7 +438,10 @@
         "attack-action--9a42ddab-a01c-552d-a83a-5392daa6c48a",
         "attack-asset--13d4b3bb-b1fb-55c6-838d-c3d3c83b2718",
         "attack-action--25d08abc-595e-5d1b-a816-eef0b4607c1a",
-        "attack-flow--08469055-6285-5a33-9417-2e7d21045a52"
+        "attack-flow--08469055-6285-5a33-9417-2e7d21045a52",
+        "course-of-action--94820cc8-2d62-58d1-8e1d-e1e8992dc1be",
+        "attack-pattern--1956568f-faeb-5442-b9fb-1fea71581e49",
+        "relationship--2286d8fb-347a-52d8-b5ff-439afe321580"
       ],
       "external_references": [
         {

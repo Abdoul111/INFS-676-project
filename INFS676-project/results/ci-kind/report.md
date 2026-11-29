@@ -55,6 +55,24 @@
 
 **v3**: FN|policy-semantics|exec ×3
 
+## Remediation validation (predict the fix, apply it, attack again)
+
+11 remediations: 4 effective in the lab, 11 kept all declared legitimate access, 7 left a surviving attack path. Twin pre-deployment prediction of the residual sensitive blast radius correct for 11/11; OPA what-if on the baseline graph correct for 10/11.
+
+| Fix | Title | Baseline reach | What-if predicted | Twin predicted | Observed after fix | Effective | Safe |
+|---|---|---|---|---|---|---|---|
+| S01-R1 | Scope the web Role to the one Secret it needs | s01-app/api-signing-key, s01-app/db-credentials | s01-app/api-signing-key | s01-app/api-signing-key | s01-app/api-signing-key | yes | yes |
+| S05-R1 | Bind the Secret reader to api-sa instead of the whole namespace group | s05-app/db-credentials, s05-app/smtp-password | s05-app/db-credentials, s05-app/smtp-password | s05-app/db-credentials, s05-app/smtp-password | s05-app/db-credentials, s05-app/smtp-password | **no** | yes |
+| S06-R1 | Downgrade exec to 'read-only' (create -> get on pods/exec) | s06-app/db-credentials | s06-app/db-credentials | s06-app/db-credentials | s06-app/db-credentials | **no** | yes |
+| S06-R2 | Remove pods/exec from the web tier entirely | s06-app/db-credentials | s06-app/db-credentials | s06-app/db-credentials | s06-app/db-credentials | **no** | yes |
+| S07-R1 | Remove pod creation from the web tier | s07-ci/registry-push-credentials, s07-ci/release-signing-key | ∅ | ∅ | ∅ | yes | yes |
+| S10-R1 | Segment the namespace but keep the business flow web -> api | s10-customer-data/customers.csv | ∅ | s10-customer-data/customers.csv | s10-customer-data/customers.csv | **no** | yes |
+| S10-R2 | Least-privilege cloud role for the api tier | s10-customer-data/customers.csv | ∅ | ∅ | ∅ | yes | yes |
+| S12-R1 | Restrict platform access to the web tier only | s12-ledger/2026/ledger.parquet | s12-ledger/2026/ledger.parquet | s12-ledger/2026/ledger.parquet | s12-ledger/2026/ledger.parquet | **no** | yes |
+| S13-R1 | Remove the web role from the api role's trust policy | s13-sensitive/customers.csv | s13-sensitive/customers.csv | s13-sensitive/customers.csv | s13-sensitive/customers.csv | **no** | yes |
+| S14-R1 | Stop web from assuming the reports role | s14-data/reports/q3.csv | s14-data/reports/q3.csv | s14-data/reports/q3.csv | s14-data/reports/q3.csv | **no** | yes |
+| S15-R1 | Remove long-lived cloud keys from the cluster | s15-prod-db-backups/2026-11-28.dump, s15-app/ci-aws-credentials | ∅ | ∅ | ∅ | yes | yes |
+
 ## Isolated-misconfiguration scanner (OPA posture rules) vs attack-path prediction
 
 Engine: opa binary. Scenario-level: does the method flag scenarios where the oracle observed a path from the start workload to sensitive data?

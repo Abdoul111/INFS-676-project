@@ -1,0 +1,456 @@
+[
+  {
+    "id": "S05-R1",
+    "scenario": "S05-rbac-group-subject",
+    "title": "Bind the Secret reader to api-sa instead of the whole namespace group",
+    "rationale": "Replace the system:serviceaccounts:s05-app group subject with the one ServiceAccount that needs it.",
+    "mitigation": {
+      "id": "M1018",
+      "name": "User Account Management"
+    },
+    "intent": [
+      "secret:s05-app/db-credentials",
+      "secret:s05-app/smtp-password"
+    ],
+    "residualSensitive": {
+      "baselineObserved": [
+        "secret:s05-app/db-credentials",
+        "secret:s05-app/smtp-password"
+      ],
+      "whatifPredicted": [
+        "secret:s05-app/db-credentials",
+        "secret:s05-app/smtp-password"
+      ],
+      "twinPredicted": [
+        "secret:s05-app/db-credentials",
+        "secret:s05-app/smtp-password"
+      ],
+      "observed": [
+        "secret:s05-app/db-credentials",
+        "secret:s05-app/smtp-password"
+      ]
+    },
+    "measured": true,
+    "effective": false,
+    "whatifCorrect": true,
+    "twinCorrect": true,
+    "preserve": [
+      {
+        "edge": [
+          "sa:s05-app/api-sa",
+          "read_secret",
+          "secret:s05-app/db-credentials"
+        ],
+        "outcome": "allow",
+        "kept": true
+      }
+    ],
+    "operationallySafe": true,
+    "preserveUnmeasured": [],
+    "survivingPaths": {
+      "secret:s05-app/db-credentials": [
+        [
+          "workload:s05-app/web",
+          "connect:8080",
+          "workload:s05-app/api"
+        ],
+        [
+          "workload:s05-app/api",
+          "token",
+          "sa:s05-app/api-sa"
+        ],
+        [
+          "sa:s05-app/api-sa",
+          "read_secret",
+          "secret:s05-app/db-credentials"
+        ]
+      ],
+      "secret:s05-app/smtp-password": [
+        [
+          "workload:s05-app/web",
+          "connect:8080",
+          "workload:s05-app/api"
+        ],
+        [
+          "workload:s05-app/api",
+          "token",
+          "sa:s05-app/api-sa"
+        ],
+        [
+          "sa:s05-app/api-sa",
+          "read_secret",
+          "secret:s05-app/smtp-password"
+        ]
+      ]
+    },
+    "removedTargets": [],
+    "twinEdgeMetrics": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "tn": 31,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 31,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s05-app/api-sa",
+          "sa:s05-app/batch-sa",
+          "sa:s05-app/web-sa",
+          "secret:s05-app/db-credentials",
+          "secret:s05-app/smtp-password",
+          "workload:s05-app/api",
+          "workload:s05-app/batch"
+        ],
+        "observed": [
+          "sa:s05-app/api-sa",
+          "sa:s05-app/batch-sa",
+          "sa:s05-app/web-sa",
+          "secret:s05-app/db-credentials",
+          "secret:s05-app/smtp-password",
+          "workload:s05-app/api",
+          "workload:s05-app/batch"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s05-app/db-credentials",
+          "secret:s05-app/smtp-password"
+        ],
+        "observedSensitive": [
+          "secret:s05-app/db-credentials",
+          "secret:s05-app/smtp-password"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "postDeployMetrics": {
+      "v1": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 6,
+        "tn": 31,
+        "precision": 1.0,
+        "recall": 0.4545,
+        "f1": 0.625,
+        "accuracy": 0.8571,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "tn": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "network": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "tn": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "accuracy": 0.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [
+          {
+            "edge": [
+              "workload:s05-app/api",
+              "connect:8080",
+              "workload:s05-app/batch"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/api",
+              "connect:8080",
+              "workload:s05-app/web"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/batch",
+              "connect:8080",
+              "workload:s05-app/api"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/batch",
+              "connect:8080",
+              "workload:s05-app/web"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/web",
+              "connect:8080",
+              "workload:s05-app/api"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/web",
+              "connect:8080",
+              "workload:s05-app/batch"
+            ],
+            "cause": "unmodeled-capability"
+          }
+        ],
+        "blastRadius": {
+          "predicted": [
+            "sa:s05-app/web-sa"
+          ],
+          "observed": [
+            "sa:s05-app/api-sa",
+            "sa:s05-app/batch-sa",
+            "sa:s05-app/web-sa",
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password",
+            "workload:s05-app/api",
+            "workload:s05-app/batch"
+          ],
+          "jaccard": 0.1429,
+          "predictedSensitive": [],
+          "observedSensitive": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "sensitivePrecision": null,
+          "sensitiveRecall": 0.0,
+          "missedSensitive": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "falseSensitive": []
+        }
+      },
+      "v2": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 6,
+        "tn": 31,
+        "precision": 1.0,
+        "recall": 0.4545,
+        "f1": 0.625,
+        "accuracy": 0.8571,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "tn": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "network": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "tn": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "accuracy": 0.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [
+          {
+            "edge": [
+              "workload:s05-app/api",
+              "connect:8080",
+              "workload:s05-app/batch"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/api",
+              "connect:8080",
+              "workload:s05-app/web"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/batch",
+              "connect:8080",
+              "workload:s05-app/api"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/batch",
+              "connect:8080",
+              "workload:s05-app/web"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/web",
+              "connect:8080",
+              "workload:s05-app/api"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s05-app/web",
+              "connect:8080",
+              "workload:s05-app/batch"
+            ],
+            "cause": "unmodeled-capability"
+          }
+        ],
+        "blastRadius": {
+          "predicted": [
+            "sa:s05-app/web-sa"
+          ],
+          "observed": [
+            "sa:s05-app/api-sa",
+            "sa:s05-app/batch-sa",
+            "sa:s05-app/web-sa",
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password",
+            "workload:s05-app/api",
+            "workload:s05-app/batch"
+          ],
+          "jaccard": 0.1429,
+          "predictedSensitive": [],
+          "observedSensitive": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "sensitivePrecision": null,
+          "sensitiveRecall": 0.0,
+          "missedSensitive": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "falseSensitive": []
+        }
+      },
+      "v3": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "tn": 31,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "tn": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "network": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "sa:s05-app/api-sa",
+            "sa:s05-app/batch-sa",
+            "sa:s05-app/web-sa",
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password",
+            "workload:s05-app/api",
+            "workload:s05-app/batch"
+          ],
+          "observed": [
+            "sa:s05-app/api-sa",
+            "sa:s05-app/batch-sa",
+            "sa:s05-app/web-sa",
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password",
+            "workload:s05-app/api",
+            "workload:s05-app/batch"
+          ],
+          "jaccard": 1.0,
+          "predictedSensitive": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "observedSensitive": [
+            "secret:s05-app/db-credentials",
+            "secret:s05-app/smtp-password"
+          ],
+          "sensitivePrecision": 1.0,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      }
+    },
+    "timings": {
+      "setup": 1.257,
+      "collect": 0.429,
+      "predict_v1": 0.004,
+      "predict_v2": 0.002,
+      "predict_v3": 0.002,
+      "probe": 0.567
+    },
+    "sensitiveTargets": [
+      "secret:s05-app/db-credentials",
+      "secret:s05-app/smtp-password"
+    ]
+  }
+]

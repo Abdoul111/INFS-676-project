@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T03:04:28.701504+00:00",
+  "collectedAt": "2026-11-29T05:12:06.313681+00:00",
   "scope": {
     "namespaces": [
       "s14-app"
@@ -47,7 +47,7 @@
         "ports": [
           8080
         ],
-        "ip": "10.244.0.100",
+        "ip": "10.244.0.124",
         "phase": "Running"
       }
     ],
@@ -6253,38 +6253,6 @@
   "cloud": {
     "roles": [
       {
-        "name": "s14-auditor-role",
-        "arn": "arn:aws:iam::123456789012:role/s14-auditor-role",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "codebuild.amazonaws.com"
-              },
-              "Action": "sts:AssumeRole"
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "NotAction": [
-                  "s3:DeleteObject",
-                  "iam:*",
-                  "sts:*"
-                ],
-                "Resource": "*"
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "s14-admin-role",
         "arn": "arn:aws:iam::123456789012:role/s14-admin-role",
         "trustPolicy": {
@@ -6341,39 +6309,6 @@
         ]
       },
       {
-        "name": "s14-reports-role",
-        "arn": "arn:aws:iam::123456789012:role/s14-reports-role",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "AWS": "arn:aws:iam::123456789012:role/s14-web-role"
-              },
-              "Action": "sts:AssumeRole"
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "s3:GetObject",
-                "Resource": "*"
-              },
-              {
-                "Effect": "Deny",
-                "Action": "s3:GetObject",
-                "Resource": "arn:aws:s3:::s14-data/finance/*"
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "s14-web-role",
         "arn": "arn:aws:iam::123456789012:role/s14-web-role",
         "trustPolicy": {
@@ -6418,6 +6353,71 @@
             ]
           }
         ]
+      },
+      {
+        "name": "s14-reports-role",
+        "arn": "arn:aws:iam::123456789012:role/s14-reports-role",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::123456789012:role/s14-web-role"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "*"
+              },
+              {
+                "Effect": "Deny",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::s14-data/finance/*"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "s14-auditor-role",
+        "arn": "arn:aws:iam::123456789012:role/s14-auditor-role",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "NotAction": [
+                  "s3:DeleteObject",
+                  "iam:*",
+                  "sts:*"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        ]
       }
     ],
     "users": [],
@@ -6439,5 +6439,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.537
+  "collectionSeconds": 0.471
 }

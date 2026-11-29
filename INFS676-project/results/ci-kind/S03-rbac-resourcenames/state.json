@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T03:00:27.771156+00:00",
+  "collectedAt": "2026-11-29T05:07:16.896426+00:00",
   "scope": {
     "namespaces": [
       "s03-app"
@@ -54,7 +54,7 @@
         "ports": [
           8080
         ],
-        "ip": "10.244.0.20",
+        "ip": "10.244.0.22",
         "phase": "Running"
       },
       {
@@ -71,7 +71,7 @@
         "ports": [
           8080
         ],
-        "ip": "10.244.0.19",
+        "ip": "10.244.0.21",
         "phase": "Running"
       }
     ],
@@ -6342,5 +6342,5 @@
     "users": [],
     "buckets": []
   },
-  "collectionSeconds": 0.479
+  "collectionSeconds": 0.469
 }

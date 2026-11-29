@@ -8,8 +8,8 @@
     400
   ],
   "seeds": 3,
-  "perProbeSeconds": 0.0031550181716522227,
-  "perProbeSource": "controlplane-k3s-generated",
+  "perProbeSeconds": 0.042092675426334915,
+  "perProbeSource": "ci-kind-generated",
   "workloadsPerNamespace": 5,
   "rows": [
     {
@@ -24,17 +24,17 @@
         "cloud": 8,
         "network": 117
       },
-      "stateSeconds": 0.0006481336665729032,
-      "universeSeconds": 0.00011634600014076568,
-      "predict_v1": 0.000683646333300203,
+      "stateSeconds": 0.0004521649999181439,
+      "universeSeconds": 0.00010082199992211827,
+      "predict_v1": 0.00046385633337801363,
       "predictedEdges_v1": 17.333333333333332,
-      "predict_v2": 0.0016755306667164405,
+      "predict_v2": 0.001263398666651483,
       "predictedEdges_v2": 27.333333333333332,
-      "predict_v3": 0.0018076496666405244,
+      "predict_v3": 0.0014863579999655485,
       "predictedEdges_v3": 27.666666666666668,
-      "blastRadiusSeconds": 1.54743333193134e-05,
+      "blastRadiusSeconds": 1.0789666703203693e-05,
       "blastRadiusNodes": 3.3333333333333335,
-      "estimatedProbeSeconds": 2.24321792004473
+      "estimatedProbeSeconds": 29.927892228124126
     },
     {
       "workloads": 25,
@@ -48,17 +48,17 @@
         "cloud": 24,
         "network": 912
       },
-      "stateSeconds": 0.0013055210000250856,
-      "universeSeconds": 0.0006677196666563153,
-      "predict_v1": 0.0019014543333166027,
+      "stateSeconds": 0.0009671083333463079,
+      "universeSeconds": 0.000585466333329047,
+      "predict_v1": 0.00041611066679555125,
       "predictedEdges_v1": 38.333333333333336,
-      "predict_v2": 0.010473146333273084,
+      "predict_v2": 0.007347887999912928,
       "predictedEdges_v2": 57,
-      "predict_v3": 0.01292594400009269,
+      "predict_v3": 0.009151435333251356,
       "predictedEdges_v3": 470.3333333333333,
-      "blastRadiusSeconds": 0.00010861233333040825,
+      "blastRadiusSeconds": 6.208033331252712e-05,
       "blastRadiusNodes": 29.666666666666668,
-      "estimatedProbeSeconds": 14.623509225608052
+      "estimatedProbeSeconds": 195.09955060106233
     },
     {
       "workloads": 50,
@@ -72,17 +72,17 @@
         "cloud": 8,
         "network": 3822
       },
-      "stateSeconds": 0.0024550356667229303,
-      "universeSeconds": 0.00348907066669805,
-      "predict_v1": 0.0007652470000418058,
+      "stateSeconds": 0.0019281046666795494,
+      "universeSeconds": 0.00524101799987875,
+      "predict_v1": 0.0005727239999941958,
       "predictedEdges_v1": 81.66666666666667,
-      "predict_v2": 0.060129509000034886,
+      "predict_v2": 0.039347695666644235,
       "predictedEdges_v2": 129.33333333333334,
-      "predict_v3": 0.07579925100011072,
+      "predict_v3": 0.054117405666678074,
       "predictedEdges_v3": 1792.6666666666667,
-      "blastRadiusSeconds": 0.0005820990000605283,
+      "blastRadiusSeconds": 0.00026534999998754455,
       "blastRadiusNodes": 53.333333333333336,
-      "estimatedProbeSeconds": 58.573964029447396
+      "estimatedProbeSeconds": 781.4645501817164
     },
     {
       "workloads": 100,
@@ -96,17 +96,17 @@
         "cloud": 8,
         "network": 15444
       },
-      "stateSeconds": 0.004833475333271053,
-      "universeSeconds": 0.019123611666752065,
-      "predict_v1": 0.0013822236666480119,
+      "stateSeconds": 0.0036999839999225514,
+      "universeSeconds": 0.014077895333305909,
+      "predict_v1": 0.0011492070000258536,
       "predictedEdges_v1": 138.66666666666666,
-      "predict_v2": 0.3178224446665657,
+      "predict_v2": 0.19245735233327346,
       "predictedEdges_v2": 212.33333333333334,
-      "predict_v3": 0.40130565433332777,
+      "predict_v3": 0.26809215766669087,
       "predictedEdges_v3": 4439.333333333333,
-      "blastRadiusSeconds": 0.001856948999981493,
+      "blastRadiusSeconds": 0.0011724080000021786,
       "blastRadiusNodes": 60.666666666666664,
-      "estimatedProbeSeconds": 235.6703923679061
+      "estimatedProbeSeconds": 3144.196576320939
     },
     {
       "workloads": 200,
@@ -120,17 +120,17 @@
         "cloud": 8,
         "network": 60098
       },
-      "stateSeconds": 0.013288190999977209,
-      "universeSeconds": 0.055372612333409656,
-      "predict_v1": 0.002883047333398281,
+      "stateSeconds": 0.010598058999979306,
+      "universeSeconds": 0.04640159100002469,
+      "predict_v1": 0.0022871329999816226,
       "predictedEdges_v1": 240.66666666666666,
-      "predict_v2": 1.795871272666621,
+      "predict_v2": 1.0474676579999596,
       "predictedEdges_v2": 375,
-      "predict_v3": 2.3579035366666026,
+      "predict_v3": 1.525503578666682,
       "predictedEdges_v3": 23914,
-      "blastRadiusSeconds": 0.011992527999988548,
+      "blastRadiusSeconds": 0.008896237999882336,
       "blastRadiusNodes": 163.66666666666666,
-      "estimatedProbeSeconds": 943.7921358680459
+      "estimatedProbeSeconds": 12591.602927033826
     },
     {
       "workloads": 400,
@@ -144,17 +144,17 @@
         "cloud": 174,
         "network": 237405
       },
-      "stateSeconds": 0.029386284666694944,
-      "universeSeconds": 0.2183537860000039,
-      "predict_v1": 0.007054917999994359,
+      "stateSeconds": 0.02668059366669695,
+      "universeSeconds": 0.20123356933322611,
+      "predict_v1": 0.00561516099999911,
       "predictedEdges_v1": 492.3333333333333,
-      "predict_v2": 13.270480678666672,
+      "predict_v2": 7.2502625593333505,
       "predictedEdges_v2": 703,
-      "predict_v3": 18.259508728666788,
+      "predict_v3": 10.814243357333376,
       "predictedEdges_v3": 96840.33333333333,
-      "blastRadiusSeconds": 0.06907025533337219,
+      "blastRadiusSeconds": 0.04296506600007888,
       "blastRadiusNodes": 350,
-      "estimatedProbeSeconds": 3771.581287811015
+      "estimatedProbeSeconds": 50318.55233617556
     }
   ]
 }

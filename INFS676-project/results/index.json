@@ -1,19 +1,6 @@
 {
   "runs": [
     {
-      "runId": "ci-kind",
-      "backend": "kind",
-      "dataplane": true,
-      "finishedAt": "2026-11-29T03:05:04.846827+00:00",
-      "scenarios": 15,
-      "repetitions": 3,
-      "f1": {
-        "v1": 0.5745,
-        "v2": 0.7624,
-        "v3": 0.9879
-      }
-    },
-    {
       "runId": "controlplane-k3s",
       "backend": "k3s-docker",
       "dataplane": false,
@@ -37,6 +24,32 @@
         "v1": 0.617,
         "v2": 0.8878,
         "v3": 0.8878
+      }
+    },
+    {
+      "runId": "ci-kind",
+      "backend": "kind",
+      "dataplane": true,
+      "finishedAt": "2026-11-29T05:12:51.346061+00:00",
+      "scenarios": 15,
+      "repetitions": 3,
+      "f1": {
+        "v1": 0.5745,
+        "v2": 0.7624,
+        "v3": 0.9879
+      }
+    },
+    {
+      "runId": "ci-kind-generated",
+      "backend": "kind",
+      "dataplane": true,
+      "finishedAt": "2026-11-29T05:27:00.585981+00:00",
+      "scenarios": 20,
+      "repetitions": 1,
+      "f1": {
+        "v1": 0.3193,
+        "v2": 0.4817,
+        "v3": 0.9583
       }
     }
   ]

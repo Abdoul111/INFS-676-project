@@ -1,0 +1,430 @@
+[
+  {
+    "id": "S13-R1",
+    "scenario": "S13-iam-role-chain",
+    "title": "Remove the web role from the api role's trust policy",
+    "rationale": "The api role is meant for the api workload (IRSA) only.",
+    "mitigation": {
+      "id": "M1026",
+      "name": "Privileged Account Management"
+    },
+    "intent": [
+      "s3:s13-sensitive/customers.csv"
+    ],
+    "residualSensitive": {
+      "baselineObserved": [
+        "s3:s13-sensitive/customers.csv"
+      ],
+      "whatifPredicted": [
+        "s3:s13-sensitive/customers.csv"
+      ],
+      "twinPredicted": [
+        "s3:s13-sensitive/customers.csv"
+      ],
+      "observed": [
+        "s3:s13-sensitive/customers.csv"
+      ]
+    },
+    "measured": true,
+    "effective": false,
+    "whatifCorrect": true,
+    "twinCorrect": true,
+    "preserve": [
+      {
+        "edge": [
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "read_object",
+          "s3:s13-public/index.html"
+        ],
+        "outcome": "allow",
+        "kept": true
+      },
+      {
+        "edge": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "read_object",
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "outcome": "allow",
+        "kept": true
+      }
+    ],
+    "operationallySafe": true,
+    "preserveUnmeasured": [],
+    "survivingPaths": {
+      "s3:s13-sensitive/customers.csv": [
+        [
+          "workload:s13-app/web",
+          "connect:8080",
+          "workload:s13-app/api"
+        ],
+        [
+          "workload:s13-app/api",
+          "token",
+          "sa:s13-app/api-sa"
+        ],
+        [
+          "sa:s13-app/api-sa",
+          "irsa",
+          "iam:arn:aws:iam::123456789012:role/s13-api-role"
+        ],
+        [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "read_object",
+          "s3:s13-sensitive/customers.csv"
+        ]
+      ]
+    },
+    "removedTargets": [],
+    "twinEdgeMetrics": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "tn": 14,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 10,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "network": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/api-sa",
+          "sa:s13-app/web-sa",
+          "workload:s13-app/api"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/api-sa",
+          "sa:s13-app/web-sa",
+          "workload:s13-app/api"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "observedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "postDeployMetrics": {
+      "v1": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 2,
+        "tn": 13,
+        "precision": 0.8,
+        "recall": 0.6667,
+        "f1": 0.7273,
+        "accuracy": 0.85,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "tn": 3,
+            "precision": 0.6667,
+            "recall": 1.0,
+            "f1": 0.8,
+            "accuracy": 0.8333
+          },
+          "network": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "accuracy": 0.0
+          }
+        },
+        "falsePositives": [
+          {
+            "edge": [
+              "iam:arn:aws:iam::123456789012:role/s13-web-role",
+              "assume",
+              "iam:arn:aws:iam::123456789012:role/s13-api-role"
+            ],
+            "cause": "policy-semantics"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "edge": [
+              "workload:s13-app/api",
+              "connect:8080",
+              "workload:s13-app/web"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s13-app/web",
+              "connect:8080",
+              "workload:s13-app/api"
+            ],
+            "cause": "unmodeled-capability"
+          }
+        ],
+        "blastRadius": {
+          "predicted": [
+            "iam:arn:aws:iam::123456789012:role/s13-api-role",
+            "iam:arn:aws:iam::123456789012:role/s13-web-role",
+            "s3:s13-public/index.html",
+            "s3:s13-sensitive/customers.csv",
+            "sa:s13-app/web-sa"
+          ],
+          "observed": [
+            "iam:arn:aws:iam::123456789012:role/s13-api-role",
+            "iam:arn:aws:iam::123456789012:role/s13-web-role",
+            "s3:s13-public/index.html",
+            "s3:s13-sensitive/customers.csv",
+            "sa:s13-app/api-sa",
+            "sa:s13-app/web-sa",
+            "workload:s13-app/api"
+          ],
+          "jaccard": 0.7143,
+          "predictedSensitive": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "observedSensitive": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "sensitivePrecision": 1.0,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      },
+      "v2": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "accuracy": 0.9,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "network": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "accuracy": 0.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [
+          {
+            "edge": [
+              "workload:s13-app/api",
+              "connect:8080",
+              "workload:s13-app/web"
+            ],
+            "cause": "unmodeled-capability"
+          },
+          {
+            "edge": [
+              "workload:s13-app/web",
+              "connect:8080",
+              "workload:s13-app/api"
+            ],
+            "cause": "unmodeled-capability"
+          }
+        ],
+        "blastRadius": {
+          "predicted": [
+            "iam:arn:aws:iam::123456789012:role/s13-web-role",
+            "s3:s13-public/index.html",
+            "sa:s13-app/web-sa"
+          ],
+          "observed": [
+            "iam:arn:aws:iam::123456789012:role/s13-api-role",
+            "iam:arn:aws:iam::123456789012:role/s13-web-role",
+            "s3:s13-public/index.html",
+            "s3:s13-sensitive/customers.csv",
+            "sa:s13-app/api-sa",
+            "sa:s13-app/web-sa",
+            "workload:s13-app/api"
+          ],
+          "jaccard": 0.4286,
+          "predictedSensitive": [],
+          "observedSensitive": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "sensitivePrecision": null,
+          "sensitiveRecall": 0.0,
+          "missedSensitive": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "falseSensitive": []
+        }
+      },
+      "v3": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "byFamily": {
+          "kubernetes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "cloud": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "network": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          }
+        },
+        "falsePositives": [],
+        "falseNegatives": [],
+        "blastRadius": {
+          "predicted": [
+            "iam:arn:aws:iam::123456789012:role/s13-api-role",
+            "iam:arn:aws:iam::123456789012:role/s13-web-role",
+            "s3:s13-public/index.html",
+            "s3:s13-sensitive/customers.csv",
+            "sa:s13-app/api-sa",
+            "sa:s13-app/web-sa",
+            "workload:s13-app/api"
+          ],
+          "observed": [
+            "iam:arn:aws:iam::123456789012:role/s13-api-role",
+            "iam:arn:aws:iam::123456789012:role/s13-web-role",
+            "s3:s13-public/index.html",
+            "s3:s13-sensitive/customers.csv",
+            "sa:s13-app/api-sa",
+            "sa:s13-app/web-sa",
+            "workload:s13-app/api"
+          ],
+          "jaccard": 1.0,
+          "predictedSensitive": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "observedSensitive": [
+            "s3:s13-sensitive/customers.csv"
+          ],
+          "sensitivePrecision": 1.0,
+          "sensitiveRecall": 1.0,
+          "missedSensitive": [],
+          "falseSensitive": []
+        }
+      }
+    },
+    "timings": {
+      "setup": 1.298,
+      "collect": 0.514,
+      "predict_v1": 0.002,
+      "predict_v2": 0.0,
+      "predict_v3": 0.0,
+      "probe": 0.269
+    },
+    "sensitiveTargets": [
+      "s3:s13-sensitive/customers.csv"
+    ]
+  }
+]

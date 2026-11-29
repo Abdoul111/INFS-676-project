@@ -6,8 +6,8 @@
       "type": "identity",
       "spec_version": "2.1",
       "id": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Cloud Security Digital Twin (INFS676 research project)",
       "identity_class": "organization"
     },
@@ -47,8 +47,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--95be3c94-5ac1-5617-88c2-677d888f2486",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Remote Services",
       "external_references": [
@@ -69,8 +69,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Exploit Public-Facing Application",
       "external_references": [
@@ -91,8 +91,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--ae105d14-c208-5f70-aac0-bda8cb786b97",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Exploitation of Remote Services",
       "external_references": [
@@ -113,8 +113,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Steal Application Access Token",
       "external_references": [
@@ -135,8 +135,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Unsecured Credentials: Container API",
       "external_references": [
@@ -157,8 +157,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--be3074a6-44b2-5641-8b18-d6cacc6dd608",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Container Administration Command",
       "external_references": [
@@ -179,8 +179,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--8875deef-113c-5bf5-8309-ea1021ab7508",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s06-app/web",
       "description": "workload s06-app/web",
       "extensions": {
@@ -193,8 +193,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--dcb03c90-b2a6-5006-afbe-2d536db382b7",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Exploit Public-Facing Application",
       "technique_id": "T1190",
       "technique_ref": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
@@ -216,8 +216,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--565761eb-1c8d-525f-b378-8d60b79bfcf9",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s06-app/api",
       "description": "workload s06-app/api",
       "extensions": {
@@ -230,8 +230,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--c22e505b-4655-5fa8-a820-6dff25898483",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Exploitation of Remote Services",
       "technique_id": "T1210",
       "technique_ref": "attack-pattern--ae105d14-c208-5f70-aac0-bda8cb786b97",
@@ -260,8 +260,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--3d244cef-d6c8-52ff-bee1-c47a40c30735",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s06-app/api-sa",
       "description": "sa s06-app/api-sa",
       "extensions": {
@@ -274,8 +274,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--f3635af6-2b8c-5c59-bd19-cfabba9620f2",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Steal Application Access Token",
       "technique_id": "T1528",
       "technique_ref": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
@@ -306,8 +306,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--4530bb81-1de3-5c2b-88ba-c29521e29bba",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "s06-app/db-credentials",
       "description": "secret s06-app/db-credentials",
       "extensions": {
@@ -320,8 +320,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--a8b7358e-0983-52e4-a65b-1884f30e3042",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "name": "Unsecured Credentials: Container API",
       "technique_id": "T1552.007",
       "technique_ref": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
@@ -349,8 +349,8 @@
       "type": "attack-flow",
       "spec_version": "2.1",
       "id": "attack-flow--75b7c96c-b99f-5dbb-b1a5-a18f78e28125",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "S06-k8s-exec-lateral: observed attack paths",
       "scope": "incident",
@@ -365,13 +365,71 @@
       }
     },
     {
+      "type": "course-of-action",
+      "spec_version": "2.1",
+      "id": "course-of-action--42be6fea-1c22-53cb-84f5-e520c014d986",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "S06-R1: Downgrade exec to 'read-only' (create -> get on pods/exec)",
+      "description": "A plausible operator mistake: keep debugging access but drop the 'create' verb, believing 'get' cannot execute commands. Lab validation: NOT effective; legitimate access preserved; residual sensitive targets s06-app/db-credentials; twin pre-deployment prediction correct.",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "M1026",
+          "url": "https://attack.mitre.org/mitigations/M1026/"
+        }
+      ],
+      "x_twin_effective": false,
+      "x_twin_operationally_safe": true
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--4d3e199d-e795-5fe6-8833-f676236e76bb",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
+      "relationship_type": "mitigates",
+      "source_ref": "course-of-action--42be6fea-1c22-53cb-84f5-e520c014d986",
+      "target_ref": "attack-pattern--be3074a6-44b2-5641-8b18-d6cacc6dd608"
+    },
+    {
+      "type": "course-of-action",
+      "spec_version": "2.1",
+      "id": "course-of-action--7eb989a9-0074-521b-8fea-a49c4bb8a257",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
+      "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
+      "name": "S06-R2: Remove pods/exec from the web tier entirely",
+      "description": "The web workload has no need to exec into pods. Lab validation: NOT effective; legitimate access preserved; residual sensitive targets s06-app/db-credentials; twin pre-deployment prediction correct.",
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "M1026",
+          "url": "https://attack.mitre.org/mitigations/M1026/"
+        }
+      ],
+      "x_twin_effective": false,
+      "x_twin_operationally_safe": true
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--429b5d56-a0dd-5805-9b56-282371f07997",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
+      "relationship_type": "mitigates",
+      "source_ref": "course-of-action--7eb989a9-0074-521b-8fea-a49c4bb8a257",
+      "target_ref": "attack-pattern--be3074a6-44b2-5641-8b18-d6cacc6dd608"
+    },
+    {
       "type": "report",
       "spec_version": "2.1",
       "id": "report--44dbb641-8649-5dad-a977-d65a11b27b3a",
-      "created": "2026-11-29T03:05:04.846Z",
-      "modified": "2026-11-29T03:05:04.846Z",
+      "created": "2026-11-29T05:12:51.346Z",
+      "modified": "2026-11-29T05:12:51.346Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
-      "published": "2026-11-29T03:05:04.846Z",
+      "published": "2026-11-29T05:12:51.346Z",
       "name": "S06-k8s-exec-lateral: pods/exec lateral movement into the API pod",
       "report_types": [
         "attack-pattern"
@@ -392,7 +450,11 @@
         "attack-action--f3635af6-2b8c-5c59-bd19-cfabba9620f2",
         "attack-asset--4530bb81-1de3-5c2b-88ba-c29521e29bba",
         "attack-action--a8b7358e-0983-52e4-a65b-1884f30e3042",
-        "attack-flow--75b7c96c-b99f-5dbb-b1a5-a18f78e28125"
+        "attack-flow--75b7c96c-b99f-5dbb-b1a5-a18f78e28125",
+        "course-of-action--42be6fea-1c22-53cb-84f5-e520c014d986",
+        "relationship--4d3e199d-e795-5fe6-8833-f676236e76bb",
+        "course-of-action--7eb989a9-0074-521b-8fea-a49c4bb8a257",
+        "relationship--429b5d56-a0dd-5805-9b56-282371f07997"
       ],
       "external_references": [
         {

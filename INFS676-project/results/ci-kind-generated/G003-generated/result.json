@@ -1,0 +1,661 @@
+{
+  "id": "G003-generated",
+  "title": "Generated configuration (seed 3)",
+  "family": "generated",
+  "description": "Random configuration: 3 namespaces, 3 workloads each, seed 3.",
+  "hypothesis": "Model accuracy on configurations nobody hand-wrote.",
+  "mitre": [
+    "T1552.007",
+    "T1609",
+    "T1210",
+    "T1530"
+  ],
+  "start": "gen-3-n0/w0",
+  "requires": [],
+  "startNode": "workload:gen-3-n0/w0",
+  "candidateEdges": 721,
+  "observedEdges": 34,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 2.578,
+    "collect": 1.026,
+    "predict_v1": 0.004,
+    "predict_v2": 0.019,
+    "predict_v3": 0.019,
+    "probe": 42.283
+  },
+  "metrics": {
+    "v1": {
+      "tp": 13,
+      "fp": 2,
+      "fn": 21,
+      "tn": 685,
+      "precision": 0.8667,
+      "recall": 0.3824,
+      "f1": 0.5307,
+      "accuracy": 0.9681,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 14,
+          "tn": 572,
+          "precision": 0.9091,
+          "recall": 0.4167,
+          "f1": 0.5715,
+          "accuracy": 0.9749
+        },
+        "cloud": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 3,
+          "tn": 13,
+          "precision": 0.75,
+          "recall": 0.5,
+          "f1": 0.6,
+          "accuracy": 0.8
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 100,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.9615
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-3-r1",
+            "read_object",
+            "s3:gen-3-data/finance/a.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n1/w1",
+            "token",
+            "sa:gen-3-n1/w1-sa"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:user/gen-3-ci",
+            "read_object",
+            "s3:gen-3-data/finance/a.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:user/gen-3-ci",
+            "read_object",
+            "s3:gen-3-data/ops/b.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n0/idle0-sa",
+            "read_secret",
+            "secret:gen-3-n0/secret-1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n0/w0-sa",
+            "read_secret",
+            "secret:gen-3-n0/secret-1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n0/w1-sa",
+            "read_secret",
+            "secret:gen-3-n0/secret-1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n0/w2-sa",
+            "read_secret",
+            "secret:gen-3-n0/secret-1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "create_pod_as",
+            "sa:gen-3-n1/w0-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "create_pod_as",
+            "sa:gen-3-n1/w1-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "create_pod_as",
+            "sa:gen-3-n1/w2-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/w2-sa",
+            "mint_token",
+            "sa:gen-3-n0/w2-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "secret:gen-3-n2/cloud-keys",
+            "secret_creds",
+            "iam:arn:aws:iam::123456789012:user/gen-3-ci"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n0/w0",
+            "connect:5432",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n0/w1",
+            "connect:5432",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n0/w2",
+            "connect:5432",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n2/w1",
+            "connect:5432",
+            "workload:gen-3-n2/w2"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:gen-3-n0/w0-sa"
+        ],
+        "observed": [
+          "sa:gen-3-n0/w0-sa",
+          "sa:gen-3-n1/w0-sa",
+          "secret:gen-3-n0/secret-1",
+          "workload:gen-3-n1/w0"
+        ],
+        "jaccard": 0.25,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "secret:gen-3-n0/secret-1"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "secret:gen-3-n0/secret-1"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 24,
+      "fp": 1,
+      "fn": 10,
+      "tn": 686,
+      "precision": 0.96,
+      "recall": 0.7059,
+      "f1": 0.8136,
+      "accuracy": 0.9847,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 6,
+          "tn": 573,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "accuracy": 0.9899
+        },
+        "cloud": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 0,
+          "tn": 13,
+          "precision": 0.8571,
+          "recall": 1.0,
+          "f1": 0.9231,
+          "accuracy": 0.95
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 100,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.9615
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-3-r0",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/gen-3-r1"
+          ],
+          "cause": "oracle-fidelity-gap"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w2"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w0"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w2"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n0/w0",
+            "connect:5432",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n0/w1",
+            "connect:5432",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n0/w2",
+            "connect:5432",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-3-n2/w1",
+            "connect:5432",
+            "workload:gen-3-n2/w2"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:gen-3-n0/w0-sa",
+          "secret:gen-3-n0/secret-1"
+        ],
+        "observed": [
+          "sa:gen-3-n0/w0-sa",
+          "sa:gen-3-n1/w0-sa",
+          "secret:gen-3-n0/secret-1",
+          "workload:gen-3-n1/w0"
+        ],
+        "jaccard": 0.5,
+        "predictedSensitive": [
+          "secret:gen-3-n0/secret-1"
+        ],
+        "observedSensitive": [
+          "secret:gen-3-n0/secret-1"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 28,
+      "fp": 1,
+      "fn": 6,
+      "tn": 686,
+      "precision": 0.9655,
+      "recall": 0.8235,
+      "f1": 0.8889,
+      "accuracy": 0.9903,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 6,
+          "tn": 573,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "accuracy": 0.9899
+        },
+        "cloud": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 0,
+          "tn": 13,
+          "precision": 0.8571,
+          "recall": 1.0,
+          "f1": 0.9231,
+          "accuracy": 0.95
+        },
+        "network": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-3-r0",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/gen-3-r1"
+          ],
+          "cause": "oracle-fidelity-gap"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w0"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n1/idle0-sa",
+            "exec",
+            "workload:gen-3-n1/w2"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w0"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-3-n2/w0-sa",
+            "exec",
+            "workload:gen-3-n2/w2"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:gen-3-n0/w0-sa",
+          "sa:gen-3-n1/w0-sa",
+          "secret:gen-3-n0/secret-1",
+          "workload:gen-3-n1/w0"
+        ],
+        "observed": [
+          "sa:gen-3-n0/w0-sa",
+          "sa:gen-3-n1/w0-sa",
+          "secret:gen-3-n0/secret-1",
+          "workload:gen-3-n1/w0"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:gen-3-n0/secret-1"
+        ],
+        "observedSensitive": [
+          "secret:gen-3-n0/secret-1"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.1.1 (ext.)",
+        "message": "Binding grants a role to group system:serviceaccounts:gen-3-n0",
+        "object": "RoleBinding/gen-3-n0/bind-0",
+        "rule": "rbac-broad-group"
+      },
+      {
+        "control": "CIS-K8s 5.1.8",
+        "message": "Role allows impersonation, bind/escalate or minting ServiceAccount tokens",
+        "object": "Role/gen-3-n0/role-1",
+        "rule": "rbac-identity-escalation"
+      },
+      {
+        "control": "CIS-K8s 5.1.4",
+        "message": "Role allows creating pods",
+        "object": "Role/gen-3-n1/role-0",
+        "rule": "rbac-pod-create"
+      },
+      {
+        "control": "CIS-K8s 5.1.2",
+        "message": "Role grants read access to Secrets",
+        "object": "Role/gen-3-n1/role-1",
+        "rule": "rbac-secret-access"
+      },
+      {
+        "control": "CIS-K8s 5.1.3",
+        "message": "Role uses wildcard resources or verbs",
+        "object": "Role/gen-3-n1/role-1",
+        "rule": "rbac-wildcard"
+      },
+      {
+        "control": "CIS-AWS 1.x / K8s 5.4.1",
+        "message": "Secret contains long-lived AWS access keys",
+        "object": "Secret/gen-3-n2/cloud-keys",
+        "rule": "secret-cloud-credentials"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n0/w0",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n0/w1",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n0/w2",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n1/w0",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n1/w2",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n2/w0",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n2/w1",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-3-n2/w2",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 14,
+    "severeFindingCount": 6,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

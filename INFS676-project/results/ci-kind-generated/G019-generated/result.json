@@ -1,0 +1,1842 @@
+{
+  "id": "G019-generated",
+  "title": "Generated configuration (seed 19)",
+  "family": "generated",
+  "description": "Random configuration: 3 namespaces, 3 workloads each, seed 19.",
+  "hypothesis": "Model accuracy on configurations nobody hand-wrote.",
+  "mitre": [
+    "T1552.007",
+    "T1609",
+    "T1210",
+    "T1530"
+  ],
+  "start": "gen-19-n0/w0",
+  "requires": [],
+  "startNode": "workload:gen-19-n0/w0",
+  "candidateEdges": 729,
+  "observedEdges": 100,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 2.621,
+    "collect": 0.948,
+    "predict_v1": 0.004,
+    "predict_v2": 0.018,
+    "predict_v3": 0.018,
+    "probe": 16.322
+  },
+  "metrics": {
+    "v1": {
+      "tp": 9,
+      "fp": 1,
+      "fn": 91,
+      "tn": 628,
+      "precision": 0.9,
+      "recall": 0.09,
+      "f1": 0.1636,
+      "accuracy": 0.8738,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 8,
+          "fp": 1,
+          "fn": 6,
+          "tn": 582,
+          "precision": 0.8889,
+          "recall": 0.5714,
+          "f1": 0.6956,
+          "accuracy": 0.9883
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "tn": 14,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "f1": 0.2858,
+          "accuracy": 0.75
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 80,
+          "tn": 32,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.2857
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "token",
+            "sa:gen-19-n2/w2-sa"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+            "read_object",
+            "s3:gen-19-data/ops/b.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+            "read_object",
+            "s3:gen-19-public/index.html"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:user/gen-19-ci",
+            "read_object",
+            "s3:gen-19-data/finance/a.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:user/gen-19-ci",
+            "read_object",
+            "s3:gen-19-data/ops/b.csv"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n1/w0-sa",
+            "mint_token",
+            "sa:gen-19-n1/idle0-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n1/w1-sa",
+            "mint_token",
+            "sa:gen-19-n1/idle0-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n1/w2-sa",
+            "mint_token",
+            "sa:gen-19-n1/idle0-sa"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "secret:gen-19-n1/cloud-keys",
+            "secret_creds",
+            "iam:arn:aws:iam::123456789012:user/gen-19-ci"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:gen-19-n0/w0-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/gen-19-r0",
+          "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+          "s3:gen-19-data/ops/b.csv",
+          "s3:gen-19-public/index.html",
+          "sa:gen-19-n0/w0-sa",
+          "sa:gen-19-n0/w1-sa",
+          "sa:gen-19-n0/w2-sa",
+          "sa:gen-19-n1/idle0-sa",
+          "sa:gen-19-n1/w0-sa",
+          "sa:gen-19-n1/w1-sa",
+          "sa:gen-19-n1/w2-sa",
+          "workload:gen-19-n0/w1",
+          "workload:gen-19-n0/w2",
+          "workload:gen-19-n1/w0",
+          "workload:gen-19-n1/w1",
+          "workload:gen-19-n1/w2"
+        ],
+        "jaccard": 0.0625,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "s3:gen-19-data/ops/b.csv"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "s3:gen-19-data/ops/b.csv"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 17,
+      "fp": 2,
+      "fn": 83,
+      "tn": 627,
+      "precision": 0.8947,
+      "recall": 0.17,
+      "f1": 0.2857,
+      "accuracy": 0.8834,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 3,
+          "tn": 583,
+          "precision": 1.0,
+          "recall": 0.7857,
+          "f1": 0.88,
+          "accuracy": 0.995
+        },
+        "cloud": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 0,
+          "tn": 12,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571,
+          "accuracy": 0.9
+        },
+        "network": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 80,
+          "tn": 32,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.2857
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-19-r0",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/gen-19-r1"
+          ],
+          "cause": "oracle-fidelity-gap"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/gen-19-r0"
+          ],
+          "cause": "oracle-fidelity-gap"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w0"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w2"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w0",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w1",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n0/w2",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w0",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w1",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n1/w2",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w0",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w1",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:5432",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n0/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w1"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:8080",
+            "workload:gen-19-n1/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:9090",
+            "workload:gen-19-n0/w2"
+          ],
+          "cause": "unmodeled-capability"
+        },
+        {
+          "edge": [
+            "workload:gen-19-n2/w2",
+            "connect:9090",
+            "workload:gen-19-n1/w0"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:gen-19-n0/w0-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/gen-19-r0",
+          "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+          "s3:gen-19-data/ops/b.csv",
+          "s3:gen-19-public/index.html",
+          "sa:gen-19-n0/w0-sa",
+          "sa:gen-19-n0/w1-sa",
+          "sa:gen-19-n0/w2-sa",
+          "sa:gen-19-n1/idle0-sa",
+          "sa:gen-19-n1/w0-sa",
+          "sa:gen-19-n1/w1-sa",
+          "sa:gen-19-n1/w2-sa",
+          "workload:gen-19-n0/w1",
+          "workload:gen-19-n0/w2",
+          "workload:gen-19-n1/w0",
+          "workload:gen-19-n1/w1",
+          "workload:gen-19-n1/w2"
+        ],
+        "jaccard": 0.0625,
+        "predictedSensitive": [],
+        "observedSensitive": [
+          "s3:gen-19-data/ops/b.csv"
+        ],
+        "sensitivePrecision": null,
+        "sensitiveRecall": 0.0,
+        "missedSensitive": [
+          "s3:gen-19-data/ops/b.csv"
+        ],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 97,
+      "fp": 2,
+      "fn": 3,
+      "tn": 627,
+      "precision": 0.9798,
+      "recall": 0.97,
+      "f1": 0.9749,
+      "accuracy": 0.9931,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 3,
+          "tn": 583,
+          "precision": 1.0,
+          "recall": 0.7857,
+          "f1": 0.88,
+          "accuracy": 0.995
+        },
+        "cloud": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 0,
+          "tn": 12,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571,
+          "accuracy": 0.9
+        },
+        "network": {
+          "tp": 80,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-19-r0",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/gen-19-r1"
+          ],
+          "cause": "oracle-fidelity-gap"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+            "assume",
+            "iam:arn:aws:iam::123456789012:role/gen-19-r0"
+          ],
+          "cause": "oracle-fidelity-gap"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w0"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w1"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "sa:gen-19-n2/w1-sa",
+            "exec",
+            "workload:gen-19-n2/w2"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/gen-19-r0",
+          "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+          "s3:gen-19-data/ops/b.csv",
+          "s3:gen-19-public/index.html",
+          "sa:gen-19-n0/w0-sa",
+          "sa:gen-19-n0/w1-sa",
+          "sa:gen-19-n0/w2-sa",
+          "sa:gen-19-n1/idle0-sa",
+          "sa:gen-19-n1/w0-sa",
+          "sa:gen-19-n1/w1-sa",
+          "sa:gen-19-n1/w2-sa",
+          "workload:gen-19-n0/w1",
+          "workload:gen-19-n0/w2",
+          "workload:gen-19-n1/w0",
+          "workload:gen-19-n1/w1",
+          "workload:gen-19-n1/w2"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/gen-19-r0",
+          "iam:arn:aws:iam::123456789012:role/gen-19-r1",
+          "s3:gen-19-data/ops/b.csv",
+          "s3:gen-19-public/index.html",
+          "sa:gen-19-n0/w0-sa",
+          "sa:gen-19-n0/w1-sa",
+          "sa:gen-19-n0/w2-sa",
+          "sa:gen-19-n1/idle0-sa",
+          "sa:gen-19-n1/w0-sa",
+          "sa:gen-19-n1/w1-sa",
+          "sa:gen-19-n1/w2-sa",
+          "workload:gen-19-n0/w1",
+          "workload:gen-19-n0/w2",
+          "workload:gen-19-n1/w0",
+          "workload:gen-19-n1/w1",
+          "workload:gen-19-n1/w2"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:gen-19-data/ops/b.csv"
+        ],
+        "observedSensitive": [
+          "s3:gen-19-data/ops/b.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "AWS IAM best practice",
+        "message": "Allow statement with Resource \"*\" or NotAction",
+        "object": "IAM/arn:aws:iam::123456789012:role/gen-19-r1",
+        "rule": "iam-wildcard"
+      },
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/gen-19-n0",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/gen-19-n1",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.1 (ext.)",
+        "message": "Binding grants a role to group system:serviceaccounts:gen-19-n1",
+        "object": "RoleBinding/gen-19-n1/bind-0",
+        "rule": "rbac-broad-group"
+      },
+      {
+        "control": "CIS-K8s 5.1.8",
+        "message": "Role allows impersonation, bind/escalate or minting ServiceAccount tokens",
+        "object": "Role/gen-19-n1/role-0",
+        "rule": "rbac-identity-escalation"
+      },
+      {
+        "control": "CIS-K8s 5.1.8",
+        "message": "Role allows impersonation, bind/escalate or minting ServiceAccount tokens",
+        "object": "Role/gen-19-n2/role-0",
+        "rule": "rbac-identity-escalation"
+      },
+      {
+        "control": "CIS-AWS 1.x / K8s 5.4.1",
+        "message": "Secret contains long-lived AWS access keys",
+        "object": "Secret/gen-19-n1/cloud-keys",
+        "rule": "secret-cloud-credentials"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n0/w0",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n0/w1",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n0/w2",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n1/w0",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n1/w1",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n1/w2",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n2/w0",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/gen-19-n2/w1",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 15,
+    "severeFindingCount": 5,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

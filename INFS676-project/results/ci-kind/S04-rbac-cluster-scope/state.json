@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T03:00:45.884024+00:00",
+  "collectedAt": "2026-11-29T05:07:34.990805+00:00",
   "scope": {
     "namespaces": [
       "s04-monitoring",
@@ -67,7 +67,7 @@
         "ports": [
           8080
         ],
-        "ip": "10.244.0.25",
+        "ip": "10.244.0.27",
         "phase": "Running"
       },
       {
@@ -84,7 +84,7 @@
         "ports": [
           8080
         ],
-        "ip": "10.244.0.26",
+        "ip": "10.244.0.28",
         "phase": "Running"
       }
     ],
@@ -6359,5 +6359,5 @@
     "users": [],
     "buckets": []
   },
-  "collectionSeconds": 0.818
+  "collectionSeconds": 0.727
 }
