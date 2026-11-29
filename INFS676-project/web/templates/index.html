@@ -4,204 +4,103 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cloud Security Digital Twin</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='24') }}">
-  <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='vendor/cytoscape.min.js') }}"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <p class="eyebrow">Cloud Security Digital Twin</p>
-      <h1>Security workspace</h1>
-      <p class="subtitle">Explore the graph, test a configuration, and compare the evidence.</p>
+<header class="topbar">
+  <div>
+    <h1>Cloud Security Digital Twin</h1>
+    <p class="muted">Predicted attack paths vs. attacks executed in the lab</p>
+  </div>
+  <div class="controls">
+    <label>Run <select id="run-select"></select></label>
+    <button id="toggle-runner" class="secondary">New run…</button>
+  </div>
+</header>
+
+<section id="runner" class="panel" hidden>
+  <h2>Launch an experiment</h2>
+  <p class="muted">Runs <code>python -m twin run</code> on this machine. The cluster backend is chosen
+    automatically (kind when available, otherwise a control-plane-only k3s container).</p>
+  <div class="row">
+    <label>Scenarios <input id="runner-scenarios" placeholder="all (or e.g. S01 S13)"></label>
+    <label>Repetitions <input id="runner-reps" type="number" min="1" max="10" value="1"></label>
+    <label>Backend <select id="runner-backend"><option>auto</option><option>kind</option><option>k3s-docker</option></select></label>
+    <button id="runner-start">Start</button>
+  </div>
+  <pre id="runner-log" class="log"></pre>
+</section>
+
+<main>
+  <section class="panel">
+    <div id="run-meta" class="chips"></div>
+    <div id="tiles" class="tiles"></div>
+    <div class="grid-2">
+      <div>
+        <h2>Edge-level accuracy by model</h2>
+        <p class="muted">Every candidate edge in every scenario was executed in the lab; precision and recall compare the model's prediction with what actually worked.</p>
+        <div id="model-chart" class="chart"></div>
+      </div>
+      <div>
+        <h2>Accuracy by layer</h2>
+        <div id="layer-table" class="table-wrap"></div>
+        <h2>Isolated-misconfiguration scanner vs. graph</h2>
+        <p class="muted">Scenario level: does the method flag scenarios where an attack path to sensitive data was observed?</p>
+        <div id="scanner-table" class="table-wrap"></div>
+      </div>
     </div>
-    <label class="environment-picker">
-      <span>Active environment</span>
-      <select id="policyScenarioSelect" aria-label="Select the active graph environment"></select>
-    </label>
-  </header>
+  </section>
 
-  <main class="dashboard-layout">
-    <section class="graph-card" aria-labelledby="graphHeading">
-      <div class="graph-heading">
+  <section class="panel scenario-panel">
+    <aside id="scenario-list" class="scenario-list"></aside>
+    <div class="scenario-detail">
+      <div class="detail-head">
         <div>
-          <p class="eyebrow">Live scenario view</p>
-          <h2 id="graphHeading">Attack path graph</h2>
+          <h2 id="sc-title">Select a scenario</h2>
+          <div id="sc-tags" class="chips"></div>
         </div>
-        <p id="status" class="status" role="status">Loading graph…</p>
+        <div class="segmented" id="model-switch" role="group" aria-label="Model"></div>
       </div>
-      <div class="graph-tools">
-        <div class="legend" aria-label="Graph entity types">
-          <span><i class="swatch workload"></i>Workload</span>
-          <span><i class="swatch service-account"></i>Identity</span>
-          <span><i class="swatch iam-role"></i>Cloud role</span>
-          <span><i class="swatch s3-bucket"></i>Data</span>
+      <p id="sc-description"></p>
+      <p id="sc-hypothesis" class="muted"></p>
+      <div id="sc-metrics" class="tiles small"></div>
+      <div class="graph-wrap">
+        <div id="graph" aria-label="Attack graph"></div>
+        <div class="legend">
+          <span><i class="sw tp"></i>✓ predicted &amp; observed</span>
+          <span><i class="sw fp"></i>✗ false path (predicted, denied)</span>
+          <span><i class="sw fn"></i>! missed path (observed, not predicted)</span>
+          <span><i class="sw st"></i>structural (IRSA mapping)</span>
+          <label class="inline"><input type="checkbox" id="show-unmeasured"> show predicted edges this lab could not measure</label>
+          <span><b class="node-start">◎</b> compromised start · <b>bold border</b> sensitive</span>
         </div>
-        <details class="graph-help">
-          <summary>How to read</summary>
-          <p>Click a node or path for details. Dashed red links are blocked by the active OPA rule.</p>
-        </details>
       </div>
-      <div class="graph-viewport">
-        <div class="zoom-controls" aria-label="Graph zoom controls">
-          <button id="zoomInButton" class="icon-button" type="button" aria-label="Zoom in" title="Zoom in">+</button>
-          <button id="zoomOutButton" class="icon-button" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+      <div class="grid-2">
+        <div>
+          <h3>Blast radius from the start workload</h3>
+          <div id="sc-blast" class="table-wrap"></div>
+          <h3>What-if controls (OPA)</h3>
+          <p class="muted">Prediction only: which sensitive targets would the selected model still reach if these controls were enforced?</p>
+          <div id="whatif" class="whatif"></div>
+          <div id="whatif-result"></div>
         </div>
-        <div id="graphTooltip" class="graph-tooltip" role="status" aria-live="polite"></div>
-        <div id="cy" aria-label="Interactive attack graph"></div>
+        <div>
+          <h3>Scanner findings (OPA posture rules)</h3>
+          <div id="sc-findings" class="table-wrap"></div>
+        </div>
       </div>
-      <div class="graph-controls">
-        <label class="source-picker">
-          <span>Explore from</span>
-          <select id="sourceSelect" aria-label="Choose a workload, service account, or IAM role"></select>
-        </label>
-        <button id="highlightButton" type="button" aria-pressed="false">Show reachable</button>
-        <button id="resetButton" type="button">Reset</button>
-        <button id="reloadButton" type="button">Reload environment</button>
-        <button id="regenerateButton" type="button">Rebuild snapshot</button>
-      </div>
-      <details class="graph-inspector">
-        <summary>Selected item and reachable paths</summary>
-        <dl id="details">
-          <div><dt>Node</dt><dd>Select a node or edge.</dd></div>
-        </dl>
-        <ol id="paths" class="paths"></ol>
-      </details>
-    </section>
+      <h3>Edges <label class="inline"><input type="checkbox" id="errors-only" checked> only errors and observed paths</label></h3>
+      <div id="sc-edges" class="table-wrap"></div>
+    </div>
+  </section>
 
-    <aside class="workspace-rail" aria-label="Scenario controls and validation">
-      <section id="policyView" class="module-card policy-view" aria-labelledby="policyHeading">
-        <div class="module-heading">
-          <div>
-            <p class="eyebrow">Change access rules</p>
-            <h2 id="policyHeading">Policy</h2>
-          </div>
-          <div class="policy-service">
-            <span id="opaStatus" class="opa-status" role="status">Checking OPA…</span>
-            <button id="startOpaButton" type="button">Start OPA</button>
-          </div>
-        </div>
-        <p id="policyError" class="validation-error" role="alert" hidden></p>
-
-        <section class="policy-rule">
-          <p class="policy-rule-tag">OPA RULE</p>
-          <h3>Limit Secret readers</h3>
-          <label class="policy-toggle">
-            <input id="enforceSecretReaders" type="checkbox" checked>
-            <span>Only approved ServiceAccounts may read Secrets</span>
-          </label>
-          <p id="policyContextNote" class="policy-context" role="status"></p>
-          <button id="tryVulnerableScenarioButton" class="policy-context-action" type="button" hidden>Try vulnerable scenario</button>
-          <p class="policy-help">Changing this rule or its allow-list re-evaluates the graph.</p>
-          <div id="approvedReaders" class="reader-options" role="group" aria-label="Approved Secret-reading ServiceAccounts"></div>
-        </section>
-        <button id="evaluatePolicyButton" class="primary policy-run" type="button" disabled>Apply policy</button>
-        <p id="policyRunInfo" class="policy-run-info">Checking the active environment…</p>
-
-        <div class="policy-metrics" aria-label="Policy impact summary">
-          <article class="policy-metric">
-            <span>Secret paths</span>
-            <strong id="policySecretPaths">—</strong>
-          </article>
-          <article class="policy-metric">
-            <span>Sensitive targets</span>
-            <strong id="policySensitiveTargets">—</strong>
-          </article>
-          <article class="policy-metric">
-            <span>Reachable entities</span>
-            <strong id="policyReachableEntities">—</strong>
-          </article>
-          <article class="policy-metric">
-            <span>Blocked links</span>
-            <strong id="policyBlockedEdges">—</strong>
-          </article>
-        </div>
-        <aside id="policyImpactNote" class="policy-impact" hidden></aside>
-
-        <details class="policy-comparison">
-          <summary>Before / after paths</summary>
-          <div class="policy-compare">
-            <article class="policy-result-card">
-              <h3>Before policy</h3>
-              <section class="policy-path-section">
-                <h4 id="beforeSecretHeading">Kubernetes Secret paths</h4>
-                <div id="beforeSecretPaths" class="policy-path-list"></div>
-              </section>
-              <section class="policy-path-section">
-                <h4 id="beforeS3Heading">Sensitive S3 paths</h4>
-                <div id="beforeS3Paths" class="policy-path-list"></div>
-              </section>
-            </article>
-            <article class="policy-result-card">
-              <h3>After policy</h3>
-              <section class="policy-path-section">
-                <h4 id="afterSecretHeading">Kubernetes Secret paths</h4>
-                <div id="afterSecretPaths" class="policy-path-list"></div>
-              </section>
-              <section class="policy-path-section">
-                <h4 id="afterS3Heading">Sensitive S3 paths</h4>
-                <div id="afterS3Paths" class="policy-path-list"></div>
-              </section>
-            </article>
-          </div>
-        </details>
-        <details class="policy-disclaimer">
-          <summary>Scope and limitations</summary>
-          <p>OPA evaluates a local graph projection. A blocked modeled path is not a live Kubernetes admission decision or an observed access test.</p>
-        </details>
-      </section>
-
-      <section id="validationView" class="module-card validation-view" aria-labelledby="validationHeading">
-        <div class="module-heading">
-          <div>
-            <p class="eyebrow">Compare model with evidence</p>
-            <h2 id="validationHeading">Validation</h2>
-          </div>
-          <button id="refreshValidationButton" type="button">Refresh</button>
-        </div>
-        <p id="validationError" class="validation-error" role="alert" hidden></p>
-        <div class="validation-summary">
-          <span id="validationEvidence" class="evidence-badge">Loading evidence…</span>
-          <span id="validationRun" class="run-id"></span>
-        </div>
-        <div class="validation-metrics" aria-label="Validation summary">
-          <article class="metric-card metric-model">
-            <span>Model checks</span>
-            <strong id="metricModel">—</strong>
-          </article>
-          <article class="metric-card metric-observed">
-            <span>Observed</span>
-            <strong id="metricObserved">—</strong>
-          </article>
-          <article class="metric-card metric-accuracy">
-            <span>Accuracy</span>
-            <strong id="metricAccuracy">—</strong>
-          </article>
-          <article class="metric-card metric-problems">
-            <span>Flagged</span>
-            <strong id="metricProblems">—</strong>
-          </article>
-        </div>
-        <label class="validation-scenario-picker" for="validationScenarioSelect">
-          <span>Validation case</span>
-          <select id="validationScenarioSelect" aria-label="Select a validation case"></select>
-        </label>
-        <p class="scenario-count"><span id="scenarioCount">—</span> cases · selecting one also switches the active graph environment</p>
-        <article id="scenarioDetail" class="scenario-detail" aria-live="polite">
-          <p class="empty-state">Loading scenario details…</p>
-        </article>
-        <div class="validation-footer">
-          <div class="snapshot-provenance">
-            <span class="footer-label">Base snapshot</span>
-            <span id="snapshotProvenance">Not loaded</span>
-          </div>
-          <details class="source-details">
-            <summary>Comparison resources <span id="sourceCount" class="count-badge">—</span></summary>
-            <div id="sourceList" class="source-grid"></div>
-          </details>
-        </div>
-      </section>
-    </aside>
-  </main>
-  <script src="{{ url_for('static', filename='app.js', v='24') }}"></script>
+  <section class="panel">
+    <h2>Oracle fidelity</h2>
+    <p class="muted">Measured at the start of the selected run: the cloud sandbox against AWS-documented outcomes. Scenarios avoid semantics where they disagree.</p>
+    <div id="fidelity" class="table-wrap"></div>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

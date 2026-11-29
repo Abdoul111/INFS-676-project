@@ -1,0 +1,241 @@
+{
+  "id": "S13-iam-role-chain",
+  "title": "Workload identity -> role chaining -> sensitive bucket",
+  "family": "cloud-iam",
+  "description": "The original project scenario. web-sa maps (IRSA) to web-role, which reads the public bucket and may assume api-role (api-role trusts web-role). api-role reads the sensitive bucket.\n",
+  "hypothesis": "All models should predict the two-hop chain to the sensitive object.",
+  "mitre": [
+    "T1078.004",
+    "T1550.001",
+    "T1530"
+  ],
+  "start": "s13-app/web",
+  "requires": null,
+  "startNode": "workload:s13-app/web",
+  "candidateEdges": 20,
+  "observedEdges": 5,
+  "skippedEdges": 2,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 0.475,
+    "collect": 0.629,
+    "predict_v1": 0.002,
+    "predict_v2": 0.0,
+    "predict_v3": 0.0,
+    "probe": 0.266
+  },
+  "metrics": {
+    "v1": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 10,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "observedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 10,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "observedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 10,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/web-sa"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:role/s13-api-role",
+          "iam:arn:aws:iam::123456789012:role/s13-web-role",
+          "s3:s13-public/index.html",
+          "s3:s13-sensitive/customers.csv",
+          "sa:s13-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "observedSensitive": [
+          "s3:s13-sensitive/customers.csv"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s13-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s13-app/api",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s13-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 3,
+    "severeFindingCount": 0,
+    "flagged": true,
+    "flaggedSevere": false,
+    "attackObserved": true
+  }
+}

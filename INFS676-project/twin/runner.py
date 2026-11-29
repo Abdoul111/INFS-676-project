@@ -219,7 +219,7 @@ def _summarize(meta, scenario_results):
             for kind in ("falsePositives", "falseNegatives"):
                 for item in s["metrics"][m][kind]:
                     cap = item["edge"][1].split(":")[0]
-                    key = f"{kind[5:-1].lower()}|{item['cause']}|{cap}"
+                    key = f"{'FP' if kind == 'falsePositives' else 'FN'}|{item['cause']}|{cap}"
                     counter[key] = counter.get(key, 0) + 1
         causes[m] = dict(sorted(counter.items()))
     from .posture import summarize as posture_summary

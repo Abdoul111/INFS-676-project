@@ -1,0 +1,263 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-sa
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-sa
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ops-sa
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: s06-app
+  labels:
+    app: web
+    tier: public
+    twin.scenario: S06-k8s-exec-lateral
+spec:
+  serviceAccountName: web-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+spec:
+  selector:
+    app: web
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: s06-app
+  labels:
+    app: api
+    tier: private
+    twin.scenario: S06-k8s-exec-lateral
+spec:
+  serviceAccountName: api-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+spec:
+  selector:
+    app: api
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ops-debug
+  namespace: s06-app
+  labels:
+    app: ops-debug
+    twin.scenario: S06-k8s-exec-lateral
+spec:
+  serviceAccountName: ops-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ops-debug
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+spec:
+  selector:
+    app: ops-debug
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-exec
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+- apiGroups:
+  - ''
+  resources:
+  - pods/exec
+  verbs:
+  - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: web-pod-exec
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+subjects:
+- kind: ServiceAccount
+  name: web-sa
+  namespace: s06-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-exec
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-exec-get-only
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  - pods/log
+  verbs:
+  - get
+  - list
+- apiGroups:
+  - ''
+  resources:
+  - pods/exec
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ops-pod-exec-get
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+subjects:
+- kind: ServiceAccount
+  name: ops-sa
+  namespace: s06-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-exec-get-only
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: db-secret-reader
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  resourceNames:
+  - db-credentials
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-db-secret-reader
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+subjects:
+- kind: ServiceAccount
+  name: api-sa
+  namespace: s06-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: db-secret-reader
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+  namespace: s06-app
+  labels:
+    twin.scenario: S06-k8s-exec-lateral
+stringData:
+  password: LAB-ONLY

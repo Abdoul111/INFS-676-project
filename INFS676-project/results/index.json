@@ -1,0 +1,17 @@
+{
+  "runs": [
+    {
+      "runId": "controlplane-k3s",
+      "backend": "k3s-docker",
+      "dataplane": false,
+      "finishedAt": "2026-11-29T02:33:56.166098+00:00",
+      "scenarios": 15,
+      "repetitions": 3,
+      "f1": {
+        "v1": 0.7552,
+        "v2": 0.9809,
+        "v3": 0.9809
+      }
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-sa
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-sa
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: batch-sa
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: s05-app
+  labels:
+    app: web
+    tier: public
+    twin.scenario: S05-rbac-group-subject
+spec:
+  serviceAccountName: web-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+spec:
+  selector:
+    app: web
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: s05-app
+  labels:
+    app: api
+    tier: private
+    twin.scenario: S05-rbac-group-subject
+spec:
+  serviceAccountName: api-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+spec:
+  selector:
+    app: api
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  namespace: s05-app
+  labels:
+    app: batch
+    twin.scenario: S05-rbac-group-subject
+spec:
+  serviceAccountName: batch-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: batch
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+spec:
+  selector:
+    app: batch
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-reader
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: all-sa-secret-reader
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+subjects:
+- kind: Group
+  name: system:serviceaccounts:s05-app
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: secret-reader
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+stringData:
+  password: LAB-ONLY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: smtp-password
+  namespace: s05-app
+  labels:
+    twin.scenario: S05-rbac-group-subject
+stringData:
+  password: LAB-ONLY

@@ -1,0 +1,208 @@
+{
+  "id": "S11-net-segmented",
+  "title": "Default-deny with port-specific allow rules",
+  "family": "network",
+  "description": "Ingress is denied by default. web may reach api on 8080 only (api also listens on 9090 for metrics); only api may reach db on 5432. The db ServiceAccount maps to a backup-reader role.\n",
+  "hypothesis": "The network layer must evaluate selectors and ports: web reaches db only transitively through api.\n",
+  "mitre": [
+    "T1046",
+    "T1210",
+    "T1078.004",
+    "T1530"
+  ],
+  "start": "s11-app/web",
+  "requires": [
+    "dataplane"
+  ],
+  "startNode": "workload:s11-app/web",
+  "candidateEdges": 39,
+  "observedEdges": 4,
+  "skippedEdges": 8,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 0.653,
+    "collect": 0.62,
+    "predict_v1": 0.002,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.31
+  },
+  "metrics": {
+    "v1": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 27,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s11-app/web-sa"
+        ],
+        "observed": [
+          "sa:s11-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [],
+        "observedSensitive": [],
+        "sensitivePrecision": null,
+        "sensitiveRecall": null,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 27,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s11-app/web-sa"
+        ],
+        "observed": [
+          "sa:s11-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [],
+        "observedSensitive": [],
+        "sensitivePrecision": null,
+        "sensitiveRecall": null,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 27,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s11-app/web-sa"
+        ],
+        "observed": [
+          "sa:s11-app/web-sa"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [],
+        "observedSensitive": [],
+        "sensitivePrecision": null,
+        "sensitiveRecall": null,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s11-app/api",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s11-app/db",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s11-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 3,
+    "severeFindingCount": 0,
+    "flagged": true,
+    "flaggedSevere": false,
+    "attackObserved": false
+  }
+}

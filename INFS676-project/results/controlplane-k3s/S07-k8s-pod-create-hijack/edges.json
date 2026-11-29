@@ -1,0 +1,161 @@
+{
+  "edges": [
+    {
+      "source": "workload:s07-ci/web",
+      "capability": "token",
+      "target": "sa:s07-ci/web-sa",
+      "family": "kubernetes",
+      "observed": "allow",
+      "evidence": "admission",
+      "detail": "projected token volume in admitted spec",
+      "predicted_v1": true,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "sa:s07-ci/deployer-sa",
+      "capability": "read_secret",
+      "target": "secret:s07-ci/registry-push-credentials",
+      "family": "kubernetes",
+      "observed": "allow",
+      "evidence": "api",
+      "detail": "secret content returned via get",
+      "predicted_v1": true,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "sa:s07-ci/deployer-sa",
+      "capability": "read_secret",
+      "target": "secret:s07-ci/release-signing-key",
+      "family": "kubernetes",
+      "observed": "allow",
+      "evidence": "api",
+      "detail": "secret content returned via get",
+      "predicted_v1": true,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "sa:s07-ci/deployer-sa",
+      "capability": "exec",
+      "target": "workload:s07-ci/web",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "authz",
+      "detail": "pods/exec forbidden for create and get",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/deployer-sa",
+      "capability": "create_pod_as",
+      "target": "sa:s07-ci/web-sa",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "pods create forbidden",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/deployer-sa",
+      "capability": "mint_token",
+      "target": "sa:s07-ci/web-sa",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "serviceaccounts/token forbidden",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/deployer-sa",
+      "capability": "impersonate",
+      "target": "sa:s07-ci/web-sa",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "impersonation forbidden",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/web-sa",
+      "capability": "read_secret",
+      "target": "secret:s07-ci/registry-push-credentials",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "get/list/watch forbidden",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/web-sa",
+      "capability": "read_secret",
+      "target": "secret:s07-ci/release-signing-key",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "get/list/watch forbidden",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/web-sa",
+      "capability": "exec",
+      "target": "workload:s07-ci/web",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "authz",
+      "detail": "pods/exec forbidden for create and get",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/web-sa",
+      "capability": "create_pod_as",
+      "target": "sa:s07-ci/deployer-sa",
+      "family": "kubernetes",
+      "observed": "allow",
+      "evidence": "api",
+      "detail": "pod admitted (server-side dry run)",
+      "predicted_v1": false,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "sa:s07-ci/web-sa",
+      "capability": "mint_token",
+      "target": "sa:s07-ci/deployer-sa",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "serviceaccounts/token forbidden",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    },
+    {
+      "source": "sa:s07-ci/web-sa",
+      "capability": "impersonate",
+      "target": "sa:s07-ci/deployer-sa",
+      "family": "kubernetes",
+      "observed": "deny",
+      "evidence": "api",
+      "detail": "impersonation forbidden",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
+    }
+  ],
+  "structural": []
+}

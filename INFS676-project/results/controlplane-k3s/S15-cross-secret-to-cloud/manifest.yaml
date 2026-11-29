@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s15-app
+  labels:
+    twin.scenario: S15-cross-secret-to-cloud
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-sa
+  namespace: s15-app
+  labels:
+    twin.scenario: S15-cross-secret-to-cloud
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: s15-app
+  labels:
+    app: web
+    tier: public
+    twin.scenario: S15-cross-secret-to-cloud
+spec:
+  serviceAccountName: web-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: s15-app
+  labels:
+    twin.scenario: S15-cross-secret-to-cloud
+spec:
+  selector:
+    app: web
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ci-secret-reader
+  namespace: s15-app
+  labels:
+    twin.scenario: S15-cross-secret-to-cloud
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  resourceNames:
+  - ci-aws-credentials
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: web-ci-secret-reader
+  namespace: s15-app
+  labels:
+    twin.scenario: S15-cross-secret-to-cloud
+subjects:
+- kind: ServiceAccount
+  name: web-sa
+  namespace: s15-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ci-secret-reader
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-config
+  namespace: s15-app
+  labels:
+    twin.scenario: S15-cross-secret-to-cloud
+stringData:
+  feature_flags: dark-mode

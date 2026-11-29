@@ -1,0 +1,216 @@
+{
+  "id": "S04-rbac-cluster-scope",
+  "title": "ClusterRoleBinding vs RoleBinding-to-ClusterRole scope",
+  "family": "k8s-rbac",
+  "description": "A monitoring agent is bound cluster-wide (ClusterRoleBinding) to a ClusterRole that lists Secrets, so it can read Secrets in every namespace. The web tier is bound to the same ClusterRole through a RoleBinding, which only grants it inside its own namespace.\n",
+  "hypothesis": "Models must scope ClusterRole grants by the binding type.",
+  "mitre": [
+    "T1552.007",
+    "T1613"
+  ],
+  "start": "s04-monitoring/agent",
+  "requires": null,
+  "startNode": "workload:s04-monitoring/agent",
+  "candidateEdges": 18,
+  "observedEdges": 5,
+  "skippedEdges": 2,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 0.649,
+    "collect": 0.87,
+    "predict_v1": 0.002,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.196
+  },
+  "metrics": {
+    "v1": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s04-monitoring/agent-sa",
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "observed": [
+          "sa:s04-monitoring/agent-sa",
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "observedSensitive": [
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s04-monitoring/agent-sa",
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "observed": [
+          "sa:s04-monitoring/agent-sa",
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "observedSensitive": [
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "tn": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s04-monitoring/agent-sa",
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "observed": [
+          "sa:s04-monitoring/agent-sa",
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "observedSensitive": [
+          "secret:s04-monitoring/alertmanager-webhook",
+          "secret:s04-payments/card-processor-key"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s04-monitoring",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s04-payments",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.2",
+        "message": "Role grants read access to Secrets",
+        "object": "ClusterRole//s04-secret-lister",
+        "rule": "rbac-secret-access"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s04-monitoring/agent",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s04-payments/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 5,
+    "severeFindingCount": 1,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

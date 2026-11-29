@@ -1,0 +1,210 @@
+{
+  "id": "S01-rbac-secret-read",
+  "title": "Over-broad Role lets the web tier read Secrets",
+  "family": "k8s-rbac",
+  "description": "web-sa (used by the internet-facing web pod) is bound to a Role granting get/list on Secrets in its namespace. A compromised web pod can read every Secret in the namespace, including the API database credentials.\n",
+  "hypothesis": "All models should predict the Secret reads (baseline sanity check).",
+  "mitre": [
+    "T1552.007",
+    "T1613"
+  ],
+  "start": "s01-app/web",
+  "requires": null,
+  "startNode": "workload:s01-app/web",
+  "candidateEdges": 18,
+  "observedEdges": 4,
+  "skippedEdges": 2,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 0.575,
+    "collect": 0.632,
+    "predict_v1": 0.004,
+    "predict_v2": 0.001,
+    "predict_v3": 0.001,
+    "probe": 0.21
+  },
+  "metrics": {
+    "v1": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 12,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "observed": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "observedSensitive": [
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v2": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 12,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "observed": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "observedSensitive": [
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 12,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "observed": [
+          "sa:s01-app/web-sa",
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "observedSensitive": [
+          "secret:s01-app/api-signing-key",
+          "secret:s01-app/db-credentials"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s01-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-K8s 5.1.2",
+        "message": "Role grants read access to Secrets",
+        "object": "Role/s01-app/secret-reader",
+        "rule": "rbac-secret-access"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s01-app/api",
+        "rule": "token-automount"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s01-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 4,
+    "severeFindingCount": 1,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

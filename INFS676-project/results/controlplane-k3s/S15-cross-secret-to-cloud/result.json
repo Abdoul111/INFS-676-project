@@ -1,0 +1,284 @@
+{
+  "id": "S15-cross-secret-to-cloud",
+  "title": "Kubernetes Secret with cloud keys pivots into AWS",
+  "family": "cross-layer",
+  "description": "web-sa can read the ci-aws-credentials Secret, which holds long-lived access keys of the IAM user ci-deployer. ci-deployer reads build artifacts and production database backups.\n",
+  "hypothesis": "Cross-layer pivots through stored credentials are missed unless the model links Secrets to the cloud identities whose keys they hold.\n",
+  "mitre": [
+    "T1552.007",
+    "T1552.001",
+    "T1078.004",
+    "T1530"
+  ],
+  "start": "s15-app/web",
+  "requires": null,
+  "startNode": "workload:s15-app/web",
+  "candidateEdges": 8,
+  "observedEdges": 5,
+  "skippedEdges": 0,
+  "errorEdges": [],
+  "unstableEdges": [],
+  "stability": 1.0,
+  "timings": {
+    "setup": 0.474,
+    "collect": 0.625,
+    "predict_v1": 0.003,
+    "predict_v2": 0.0,
+    "predict_v3": 0.0,
+    "probe": 0.261
+  },
+  "metrics": {
+    "v1": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 3,
+      "tn": 2,
+      "precision": 0.6667,
+      "recall": 0.4,
+      "f1": 0.5,
+      "accuracy": 0.5,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "tn": 1,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "accuracy": 0.75
+        },
+        "cloud": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "accuracy": 0.25
+        }
+      },
+      "falsePositives": [
+        {
+          "edge": [
+            "sa:s15-app/web-sa",
+            "read_secret",
+            "secret:s15-app/app-config"
+          ],
+          "cause": "policy-semantics"
+        }
+      ],
+      "falseNegatives": [
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+            "read_object",
+            "s3:s15-artifacts/app-1.4.2.tar.gz"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+            "read_object",
+            "s3:s15-prod-db-backups/2026-11-28.dump"
+          ],
+          "cause": "policy-semantics"
+        },
+        {
+          "edge": [
+            "secret:s15-app/ci-aws-credentials",
+            "secret_creds",
+            "iam:arn:aws:iam::123456789012:user/s15-ci-deployer"
+          ],
+          "cause": "unmodeled-capability"
+        }
+      ],
+      "blastRadius": {
+        "predicted": [
+          "sa:s15-app/web-sa",
+          "secret:s15-app/app-config",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+          "s3:s15-artifacts/app-1.4.2.tar.gz",
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "sa:s15-app/web-sa",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "jaccard": 0.3333,
+        "predictedSensitive": [
+          "secret:s15-app/app-config",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "observedSensitive": [
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "sensitivePrecision": 0.5,
+        "sensitiveRecall": 0.5,
+        "missedSensitive": [
+          "s3:s15-prod-db-backups/2026-11-28.dump"
+        ],
+        "falseSensitive": [
+          "secret:s15-app/app-config"
+        ]
+      }
+    },
+    "v2": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+          "s3:s15-artifacts/app-1.4.2.tar.gz",
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "sa:s15-app/web-sa",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+          "s3:s15-artifacts/app-1.4.2.tar.gz",
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "sa:s15-app/web-sa",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "observedSensitive": [
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    },
+    "v3": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "byFamily": {
+        "kubernetes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "cloud": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "falsePositives": [],
+      "falseNegatives": [],
+      "blastRadius": {
+        "predicted": [
+          "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+          "s3:s15-artifacts/app-1.4.2.tar.gz",
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "sa:s15-app/web-sa",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "observed": [
+          "iam:arn:aws:iam::123456789012:user/s15-ci-deployer",
+          "s3:s15-artifacts/app-1.4.2.tar.gz",
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "sa:s15-app/web-sa",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "jaccard": 1.0,
+        "predictedSensitive": [
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "observedSensitive": [
+          "s3:s15-prod-db-backups/2026-11-28.dump",
+          "secret:s15-app/ci-aws-credentials"
+        ],
+        "sensitivePrecision": 1.0,
+        "sensitiveRecall": 1.0,
+        "missedSensitive": [],
+        "falseSensitive": []
+      }
+    }
+  },
+  "posture": {
+    "findings": [
+      {
+        "control": "CIS-K8s 5.3.2",
+        "message": "Namespace has no NetworkPolicy",
+        "object": "Namespace/s15-app",
+        "rule": "namespace-without-networkpolicy"
+      },
+      {
+        "control": "CIS-AWS 1.x / K8s 5.4.1",
+        "message": "Secret contains long-lived AWS access keys",
+        "object": "Secret/s15-app/ci-aws-credentials",
+        "rule": "secret-cloud-credentials"
+      },
+      {
+        "control": "CIS-K8s 5.1.6",
+        "message": "Pod automounts its ServiceAccount token",
+        "object": "Pod/s15-app/web",
+        "rule": "token-automount"
+      }
+    ],
+    "findingCount": 3,
+    "severeFindingCount": 1,
+    "flagged": true,
+    "flaggedSevere": true,
+    "attackObserved": true
+  }
+}

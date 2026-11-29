@@ -1,0 +1,237 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s12-payments
+  labels:
+    team: payments
+    twin.scenario: S12-net-namespace-selector
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s12-tools
+  labels:
+    team: platform
+    twin.scenario: S12-net-namespace-selector
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s12-guest
+  labels:
+    team: guest
+    twin.scenario: S12-net-namespace-selector
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-sa
+  namespace: s12-payments
+  labels:
+    twin.scenario: S12-net-namespace-selector
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ledger-sa
+  namespace: s12-payments
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/s12-ledger-role
+  labels:
+    twin.scenario: S12-net-namespace-selector
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jumpbox-sa
+  namespace: s12-tools
+  labels:
+    twin.scenario: S12-net-namespace-selector
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: guest-sa
+  namespace: s12-guest
+  labels:
+    twin.scenario: S12-net-namespace-selector
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: s12-payments
+  labels:
+    app: web
+    tier: public
+    twin.scenario: S12-net-namespace-selector
+spec:
+  serviceAccountName: web-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: s12-payments
+  labels:
+    twin.scenario: S12-net-namespace-selector
+spec:
+  selector:
+    app: web
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ledger
+  namespace: s12-payments
+  labels:
+    app: ledger
+    tier: data
+    twin.scenario: S12-net-namespace-selector
+spec:
+  serviceAccountName: ledger-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8443 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8443
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+  namespace: s12-payments
+  labels:
+    twin.scenario: S12-net-namespace-selector
+spec:
+  selector:
+    app: ledger
+  ports:
+  - name: p8443
+    port: 8443
+    targetPort: 8443
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: jumpbox
+  namespace: s12-tools
+  labels:
+    app: jumpbox
+    twin.scenario: S12-net-namespace-selector
+spec:
+  serviceAccountName: jumpbox-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 2222 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 2222
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jumpbox
+  namespace: s12-tools
+  labels:
+    twin.scenario: S12-net-namespace-selector
+spec:
+  selector:
+    app: jumpbox
+  ports:
+  - name: p2222
+    port: 2222
+    targetPort: 2222
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: guest
+  namespace: s12-guest
+  labels:
+    app: guest
+    twin.scenario: S12-net-namespace-selector
+spec:
+  serviceAccountName: guest-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: app
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command:
+    - sh
+    - -c
+    - httpd -p 8080 -h /etc; exec sleep 2147483647
+    ports:
+    - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: guest
+  namespace: s12-guest
+  labels:
+    twin.scenario: S12-net-namespace-selector
+spec:
+  selector:
+    app: guest
+  ports:
+  - name: p8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: payments-ingress
+  namespace: s12-payments
+  labels:
+    twin.scenario: S12-net-namespace-selector
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector: {}
+    - namespaceSelector:
+        matchLabels:
+          team: platform
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: guest-egress-deny
+  namespace: s12-guest
+  labels:
+    twin.scenario: S12-net-namespace-selector
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
