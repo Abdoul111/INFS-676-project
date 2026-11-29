@@ -1,0 +1,16 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: ci-secret-reader, namespace: s15-app}
+rules:
+  - {apiGroups: [""], resources: [secrets], resourceNames: [ci-aws-credentials], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: web-ci-secret-reader, namespace: s15-app}
+subjects: [{kind: ServiceAccount, name: web-sa, namespace: s15-app}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: ci-secret-reader}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: app-config, namespace: s15-app}
+stringData: {feature_flags: "dark-mode"}

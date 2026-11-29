@@ -3,3 +3,6 @@ data/osaka/
 data/validation/latest.json
 scripts/osaka/__pycache__/
 __pycache__/
+results/.lab/
+results/dev-*/
+*.pyc

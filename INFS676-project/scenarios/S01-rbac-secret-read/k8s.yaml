@@ -1,0 +1,24 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: secret-reader, namespace: s01-app}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: web-secret-reader, namespace: s01-app}
+subjects:
+  - {kind: ServiceAccount, name: web-sa, namespace: s01-app}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: secret-reader}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: db-credentials, namespace: s01-app}
+stringData: {username: app, password: LAB-ONLY-not-a-real-password}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: api-signing-key, namespace: s01-app}
+stringData: {key: LAB-ONLY-signing-key}

@@ -1,0 +1,8 @@
+# Experiment harness (python -m twin)
+boto3>=1.35
+moto[server]==5.2.6
+PyYAML>=6.0
+# Dashboard
+Flask>=3.0
+# Tests
+pytest>=8

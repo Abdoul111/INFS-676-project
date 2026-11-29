@@ -1,0 +1,18 @@
+id: S03-rbac-resourcenames
+title: resourceNames limits Secret access to one object
+family: k8s-rbac
+classification: semantic-edge-case
+description: >
+  web-sa may get only the Secret named web-tls. Two other Secrets exist in the
+  namespace. Correct RBAC evaluation must honour resourceNames.
+hypothesis: A model that ignores resourceNames over-predicts (false positives).
+mitre: [T1552.007]
+start: s03-app/web
+namespaces:
+  - name: s03-app
+serviceAccounts:
+  - {namespace: s03-app, name: web-sa}
+  - {namespace: s03-app, name: api-sa}
+workloads:
+  - {namespace: s03-app, name: web, serviceAccount: web-sa, labels: {tier: public}}
+  - {namespace: s03-app, name: api, serviceAccount: api-sa, labels: {tier: private}}

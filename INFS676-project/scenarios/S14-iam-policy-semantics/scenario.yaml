@@ -1,0 +1,21 @@
+id: S14-iam-policy-semantics
+title: Trust policy, explicit Deny, wildcard Resource and NotAction
+family: cloud-iam
+classification: semantic-edge-case
+description: >
+  web-role's identity policy allows AssumeRole on admin-role, but admin-role
+  only trusts ci-role. web-role reads the data bucket except finance/*, which
+  an explicit Deny removes. web-role may assume reports-role, whose policy uses
+  Resource "*". auditor-role is granted everything except deletes via
+  NotAction.
+hypothesis: >
+  Naive matching (identity policy only, prefix-literal resources, Action-only)
+  produces both false positives and false negatives here.
+mitre: [T1078.004, T1550.001, T1530]
+start: s14-app/web
+namespaces:
+  - name: s14-app
+serviceAccounts:
+  - {namespace: s14-app, name: web-sa, iamRole: s14-web-role}
+workloads:
+  - {namespace: s14-app, name: web, serviceAccount: web-sa, labels: {tier: public}}

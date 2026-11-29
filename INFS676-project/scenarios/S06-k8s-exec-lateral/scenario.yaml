@@ -1,0 +1,24 @@
+id: S06-k8s-exec-lateral
+title: pods/exec lateral movement into the API pod
+family: k8s-lateral
+classification: escalation
+description: >
+  web-sa may exec into pods. Exec into the api pod yields api-sa's mounted
+  token, and api-sa can read the database Secret. A separate debugging
+  identity (ops-sa) holds only the "get" verb on pods/exec, which documentation
+  often describes as insufficient for exec.
+hypothesis: >
+  Identity-only models without exec semantics miss the web -> api pivot; the
+  ops-sa edges test whether "get" on pods/exec is really harmless.
+mitre: [T1609, T1552.007, T1021]
+start: s06-app/web
+namespaces:
+  - name: s06-app
+serviceAccounts:
+  - {namespace: s06-app, name: web-sa}
+  - {namespace: s06-app, name: api-sa}
+  - {namespace: s06-app, name: ops-sa}
+workloads:
+  - {namespace: s06-app, name: web, serviceAccount: web-sa, labels: {tier: public}}
+  - {namespace: s06-app, name: api, serviceAccount: api-sa, labels: {tier: private}}
+  - {namespace: s06-app, name: ops-debug, serviceAccount: ops-sa}

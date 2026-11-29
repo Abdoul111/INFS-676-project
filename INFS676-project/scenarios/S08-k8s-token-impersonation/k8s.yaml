@@ -1,0 +1,46 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: identity-broker, namespace: s08-app}
+rules:
+  - {apiGroups: [""], resources: [serviceaccounts/token], resourceNames: [backup-sa], verbs: [create]}
+  - {apiGroups: [""], resources: [serviceaccounts], resourceNames: [auditor-sa], verbs: [impersonate]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: web-identity-broker, namespace: s08-app}
+subjects: [{kind: ServiceAccount, name: web-sa, namespace: s08-app}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: identity-broker}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: backup-reader, namespace: s08-app}
+rules:
+  - {apiGroups: [""], resources: [secrets], resourceNames: [backup-encryption-key], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: backup-backup-reader, namespace: s08-app}
+subjects: [{kind: ServiceAccount, name: backup-sa, namespace: s08-app}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: backup-reader}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: audit-reader, namespace: s08-app}
+rules:
+  - {apiGroups: [""], resources: [secrets], resourceNames: [audit-webhook-token], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: auditor-audit-reader, namespace: s08-app}
+subjects: [{kind: ServiceAccount, name: auditor-sa, namespace: s08-app}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: audit-reader}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: backup-encryption-key, namespace: s08-app}
+stringData: {key: LAB-ONLY}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: audit-webhook-token, namespace: s08-app}
+stringData: {token: LAB-ONLY}

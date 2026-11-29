@@ -1,0 +1,21 @@
+id: S04-rbac-cluster-scope
+title: ClusterRoleBinding vs RoleBinding-to-ClusterRole scope
+family: k8s-rbac
+classification: semantic-edge-case
+description: >
+  A monitoring agent is bound cluster-wide (ClusterRoleBinding) to a
+  ClusterRole that lists Secrets, so it can read Secrets in every namespace.
+  The web tier is bound to the same ClusterRole through a RoleBinding, which
+  only grants it inside its own namespace.
+hypothesis: Models must scope ClusterRole grants by the binding type.
+mitre: [T1552.007, T1613]
+start: s04-monitoring/agent
+namespaces:
+  - name: s04-monitoring
+  - name: s04-payments
+serviceAccounts:
+  - {namespace: s04-monitoring, name: agent-sa}
+  - {namespace: s04-payments, name: web-sa}
+workloads:
+  - {namespace: s04-monitoring, name: agent, serviceAccount: agent-sa}
+  - {namespace: s04-payments, name: web, serviceAccount: web-sa, labels: {tier: public}}

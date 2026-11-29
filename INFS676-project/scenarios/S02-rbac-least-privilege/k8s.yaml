@@ -1,0 +1,33 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: config-reader, namespace: s02-app}
+rules:
+  - {apiGroups: [""], resources: [configmaps], verbs: [get, list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: web-config-reader, namespace: s02-app}
+subjects: [{kind: ServiceAccount, name: web-sa, namespace: s02-app}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: config-reader}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: db-secret-reader, namespace: s02-app}
+rules:
+  - {apiGroups: [""], resources: [secrets], resourceNames: [db-credentials], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: api-db-secret-reader, namespace: s02-app}
+subjects: [{kind: ServiceAccount, name: api-sa, namespace: s02-app}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: db-secret-reader}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: db-credentials, namespace: s02-app}
+stringData: {password: LAB-ONLY}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: web-config, namespace: s02-app}
+data: {theme: dark}

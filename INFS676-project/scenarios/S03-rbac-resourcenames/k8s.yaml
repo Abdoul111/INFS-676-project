@@ -1,0 +1,26 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: tls-reader, namespace: s03-app}
+rules:
+  - {apiGroups: [""], resources: [secrets], resourceNames: [web-tls], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: web-tls-reader, namespace: s03-app}
+subjects: [{kind: ServiceAccount, name: web-sa, namespace: s03-app}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: tls-reader}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: web-tls, namespace: s03-app}
+stringData: {tls.key: LAB-ONLY}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: db-credentials, namespace: s03-app}
+stringData: {password: LAB-ONLY}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: payment-api-key, namespace: s03-app}
+stringData: {key: LAB-ONLY}

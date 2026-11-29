@@ -1,0 +1,25 @@
+id: S10-net-default-allow
+title: No NetworkPolicy — flat pod network reaches a cloud-privileged pod
+family: network
+classification: positive-control
+requires: [dataplane]
+description: >
+  No NetworkPolicy exists, so every pod can connect to every other pod. The
+  api pod's ServiceAccount maps (IRSA) to a role that reads customer data.
+  The web ServiceAccount itself has no permissions.
+hypothesis: >
+  Identity-only models predict an empty blast radius for web; with the
+  network layer (assuming a reachable service is exploitable) the customer
+  data becomes reachable.
+mitre: [T1046, T1210, T1078.004, T1530]
+start: s10-app/web
+namespaces:
+  - name: s10-app
+serviceAccounts:
+  - {namespace: s10-app, name: web-sa}
+  - {namespace: s10-app, name: api-sa, iamRole: s10-api-role}
+  - {namespace: s10-app, name: db-sa}
+workloads:
+  - {namespace: s10-app, name: web, serviceAccount: web-sa, ports: [8080], labels: {tier: public}}
+  - {namespace: s10-app, name: api, serviceAccount: api-sa, ports: [8080], labels: {tier: private}}
+  - {namespace: s10-app, name: db, serviceAccount: db-sa, ports: [5432], labels: {tier: data}}

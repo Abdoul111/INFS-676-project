@@ -1,0 +1,24 @@
+id: S11-net-segmented
+title: Default-deny with port-specific allow rules
+family: network
+classification: semantic-edge-case
+requires: [dataplane]
+description: >
+  Ingress is denied by default. web may reach api on 8080 only (api also
+  listens on 9090 for metrics); only api may reach db on 5432. The db
+  ServiceAccount maps to a backup-reader role.
+hypothesis: >
+  The network layer must evaluate selectors and ports: web reaches db only
+  transitively through api.
+mitre: [T1046, T1210, T1078.004, T1530]
+start: s11-app/web
+namespaces:
+  - name: s11-app
+serviceAccounts:
+  - {namespace: s11-app, name: web-sa}
+  - {namespace: s11-app, name: api-sa}
+  - {namespace: s11-app, name: db-sa, iamRole: s11-db-role}
+workloads:
+  - {namespace: s11-app, name: web, serviceAccount: web-sa, ports: [8080], labels: {tier: public}}
+  - {namespace: s11-app, name: api, serviceAccount: api-sa, ports: [8080, 9090], labels: {tier: private}}
+  - {namespace: s11-app, name: db, serviceAccount: db-sa, ports: [5432], labels: {tier: data}}

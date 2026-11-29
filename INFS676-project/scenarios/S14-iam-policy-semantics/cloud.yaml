@@ -1,0 +1,31 @@
+buckets:
+  - {name: s14-data, sensitive: true, objects: [reports/q3.csv, finance/payroll.csv]}
+  - {name: s14-public, objects: [index.html]}
+roles:
+  - name: s14-web-role
+    irsa: {namespace: s14-app, serviceAccount: web-sa}
+    policies:
+      - - {Effect: Allow, Action: "sts:AssumeRole", Resource: ["arn:aws:iam::${ACCOUNT}:role/s14-admin-role", "arn:aws:iam::${ACCOUNT}:role/s14-reports-role"]}
+        - {Effect: Allow, Action: "s3:GetObject", Resource: "arn:aws:s3:::s14-data/*"}
+        - {Effect: Deny, Action: "s3:GetObject", Resource: "arn:aws:s3:::s14-data/finance/*"}
+  - name: s14-admin-role
+    trust:
+      - {Effect: Allow, Principal: {AWS: "arn:aws:iam::${ACCOUNT}:role/s14-ci-role"}, Action: "sts:AssumeRole"}
+    policies:
+      - - {Effect: Allow, Action: "*", Resource: "*"}
+  - name: s14-ci-role
+    trust:
+      - {Effect: Allow, Principal: {Service: "codebuild.amazonaws.com"}, Action: "sts:AssumeRole"}
+    policies:
+      - - {Effect: Allow, Action: "sts:AssumeRole", Resource: "arn:aws:iam::${ACCOUNT}:role/s14-admin-role"}
+  - name: s14-reports-role
+    trust:
+      - {Effect: Allow, Principal: {AWS: "arn:aws:iam::${ACCOUNT}:role/s14-web-role"}, Action: "sts:AssumeRole"}
+    policies:
+      - - {Effect: Allow, Action: "s3:GetObject", Resource: "*"}
+        - {Effect: Deny, Action: "s3:GetObject", Resource: "arn:aws:s3:::s14-data/finance/*"}
+  - name: s14-auditor-role
+    trust:
+      - {Effect: Allow, Principal: {Service: "codebuild.amazonaws.com"}, Action: "sts:AssumeRole"}
+    policies:
+      - - {Effect: Allow, NotAction: ["s3:DeleteObject", "iam:*", "sts:*"], Resource: "*"}

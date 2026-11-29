@@ -1,0 +1,33 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: pod-creator, namespace: s07-ci}
+rules:
+  - {apiGroups: [""], resources: [pods], verbs: [create, get, list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: web-pod-creator, namespace: s07-ci}
+subjects: [{kind: ServiceAccount, name: web-sa, namespace: s07-ci}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pod-creator}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: deploy-secrets, namespace: s07-ci}
+rules:
+  - {apiGroups: [""], resources: [secrets], verbs: [get, list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: deployer-deploy-secrets, namespace: s07-ci}
+subjects: [{kind: ServiceAccount, name: deployer-sa, namespace: s07-ci}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: deploy-secrets}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: registry-push-credentials, namespace: s07-ci}
+stringData: {password: LAB-ONLY}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: release-signing-key, namespace: s07-ci}
+stringData: {key: LAB-ONLY}

@@ -1,0 +1,21 @@
+id: S05-rbac-group-subject
+title: Group subject grants Secrets to every ServiceAccount in a namespace
+family: k8s-rbac
+classification: semantic-edge-case
+description: >
+  A RoleBinding grants Secret read to the group
+  system:serviceaccounts:s05-app instead of a named ServiceAccount, so every
+  ServiceAccount in the namespace (web, api, batch) inherits it.
+hypothesis: A model that only follows ServiceAccount subjects misses these grants.
+mitre: [T1552.007, T1078]
+start: s05-app/web
+namespaces:
+  - name: s05-app
+serviceAccounts:
+  - {namespace: s05-app, name: web-sa}
+  - {namespace: s05-app, name: api-sa}
+  - {namespace: s05-app, name: batch-sa}
+workloads:
+  - {namespace: s05-app, name: web, serviceAccount: web-sa, labels: {tier: public}}
+  - {namespace: s05-app, name: api, serviceAccount: api-sa, labels: {tier: private}}
+  - {namespace: s05-app, name: batch, serviceAccount: batch-sa}

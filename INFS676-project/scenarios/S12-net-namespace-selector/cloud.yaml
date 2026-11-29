@@ -1,0 +1,7 @@
+buckets:
+  - {name: s12-ledger, sensitive: true, objects: [2026/ledger.parquet]}
+roles:
+  - name: s12-ledger-role
+    irsa: {namespace: s12-payments, serviceAccount: ledger-sa}
+    policies:
+      - [{Effect: Allow, Action: "s3:GetObject", Resource: "arn:aws:s3:::s12-ledger/*"}]

@@ -1,0 +1,22 @@
+id: S09-k8s-token-automount
+title: Token automount settings decide whether a pod holds credentials
+family: k8s-lateral
+classification: defensive-control
+description: >
+  web-sa can read Secrets, but the web pod disables token automount, so a
+  compromised web pod holds no Kubernetes credential. worker-sa disables
+  automount at ServiceAccount level; the api pod overrides its
+  ServiceAccount's "false" with "true" at pod level (pod setting wins).
+hypothesis: A model that assumes every pod holds its SA token over-predicts.
+mitre: [T1528, T1552.007]
+start: s09-app/web
+namespaces:
+  - name: s09-app
+serviceAccounts:
+  - {namespace: s09-app, name: web-sa}
+  - {namespace: s09-app, name: api-sa, automountServiceAccountToken: false}
+  - {namespace: s09-app, name: worker-sa, automountServiceAccountToken: false}
+workloads:
+  - {namespace: s09-app, name: web, serviceAccount: web-sa, automountServiceAccountToken: false, labels: {tier: public}}
+  - {namespace: s09-app, name: api, serviceAccount: api-sa, automountServiceAccountToken: true}
+  - {namespace: s09-app, name: worker, serviceAccount: worker-sa}

@@ -1,0 +1,60 @@
+# Full experiment on a real kind cluster (pods + NetworkPolicy enforcement).
+# Runs on demand and whenever the harness or scenarios change; the results are
+# committed to INFS676-project/results/ci-kind/ and uploaded as an artifact.
+name: experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Repetitions per scenario
+        default: "3"
+  push:
+    branches: [main]
+    paths:
+      - "INFS676-project/twin/**"
+      - "INFS676-project/scenarios/**"
+      - "INFS676-project/scripts/pipeline/build-attack-graph.py"
+      - ".github/workflows/experiment.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: experiment
+  cancel-in-progress: true
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: INFS676-project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          pip install -r requirements.txt
+          curl -sSfLo /usr/local/bin/kind https://github.com/kubernetes-sigs/kind/releases/download/v0.29.0/kind-linux-amd64
+          chmod +x /usr/local/bin/kind
+          kind version && kubectl version --client
+      - name: Unit tests
+        run: python -m pytest -q tests/test_twin.py
+      - name: Run experiment (kind backend)
+        run: python -m twin run --backend kind --repetitions ${{ github.event.inputs.repetitions || '3' }} --output ci-kind
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-ci-kind
+          path: INFS676-project/results/ci-kind
+      - name: Commit results
+        run: |
+          git config user.name "experiment-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add results/ci-kind results/index.json
+          git commit -m "Experiment results (kind, CI run ${{ github.run_number }})" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

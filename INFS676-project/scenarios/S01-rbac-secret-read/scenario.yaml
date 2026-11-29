@@ -1,0 +1,19 @@
+id: S01-rbac-secret-read
+title: Over-broad Role lets the web tier read Secrets
+family: k8s-rbac
+classification: positive-control
+description: >
+  web-sa (used by the internet-facing web pod) is bound to a Role granting
+  get/list on Secrets in its namespace. A compromised web pod can read every
+  Secret in the namespace, including the API database credentials.
+hypothesis: All models should predict the Secret reads (baseline sanity check).
+mitre: [T1552.007, T1613]
+start: s01-app/web
+namespaces:
+  - name: s01-app
+serviceAccounts:
+  - {namespace: s01-app, name: web-sa}
+  - {namespace: s01-app, name: api-sa}
+workloads:
+  - {namespace: s01-app, name: web, serviceAccount: web-sa, ports: [8080], labels: {tier: public}}
+  - {namespace: s01-app, name: api, serviceAccount: api-sa, ports: [8080], labels: {tier: private}}

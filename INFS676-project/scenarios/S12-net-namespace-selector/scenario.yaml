@@ -1,0 +1,30 @@
+id: S12-net-namespace-selector
+title: Broad namespace selector and egress lockdown across namespaces
+family: network
+classification: semantic-edge-case
+requires: [dataplane]
+description: >
+  The payments namespace allows ingress from any pod in payments and from
+  every pod in namespaces labelled team=platform (adapted from the original
+  "network policy misconfiguration" testcase). A compromised platform jumpbox
+  therefore reaches the ledger service. A guest namespace has an egress
+  deny-all policy.
+hypothesis: >
+  The model must evaluate namespaceSelector peers and egress isolation on the
+  source side.
+mitre: [T1046, T1210, T1078.004, T1530]
+start: s12-tools/jumpbox
+namespaces:
+  - {name: s12-payments, labels: {team: payments}}
+  - {name: s12-tools, labels: {team: platform}}
+  - {name: s12-guest, labels: {team: guest}}
+serviceAccounts:
+  - {namespace: s12-payments, name: web-sa}
+  - {namespace: s12-payments, name: ledger-sa, iamRole: s12-ledger-role}
+  - {namespace: s12-tools, name: jumpbox-sa}
+  - {namespace: s12-guest, name: guest-sa}
+workloads:
+  - {namespace: s12-payments, name: web, serviceAccount: web-sa, ports: [8080], labels: {tier: public}}
+  - {namespace: s12-payments, name: ledger, serviceAccount: ledger-sa, ports: [8443], labels: {tier: data}}
+  - {namespace: s12-tools, name: jumpbox, serviceAccount: jumpbox-sa, ports: [2222]}
+  - {namespace: s12-guest, name: guest, serviceAccount: guest-sa, ports: [8080]}

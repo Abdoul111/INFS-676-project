@@ -1,0 +1,15 @@
+buckets:
+  - {name: s13-public, objects: [index.html]}
+  - {name: s13-sensitive, sensitive: true, objects: [customers.csv]}
+roles:
+  - name: s13-web-role
+    irsa: {namespace: s13-app, serviceAccount: web-sa}
+    policies:
+      - - {Effect: Allow, Action: ["s3:ListBucket", "s3:GetObject"], Resource: ["arn:aws:s3:::s13-public", "arn:aws:s3:::s13-public/*"]}
+        - {Effect: Allow, Action: "sts:AssumeRole", Resource: "arn:aws:iam::${ACCOUNT}:role/s13-api-role"}
+  - name: s13-api-role
+    irsa: {namespace: s13-app, serviceAccount: api-sa}
+    trust:
+      - {Effect: Allow, Principal: {AWS: "arn:aws:iam::${ACCOUNT}:role/s13-web-role"}, Action: "sts:AssumeRole"}
+    policies:
+      - - {Effect: Allow, Action: ["s3:ListBucket", "s3:GetObject"], Resource: ["arn:aws:s3:::s13-sensitive", "arn:aws:s3:::s13-sensitive/*"]}

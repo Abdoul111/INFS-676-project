@@ -1,0 +1,8 @@
+buckets:
+  - {name: s15-artifacts, objects: [app-1.4.2.tar.gz]}
+  - {name: s15-prod-db-backups, sensitive: true, objects: [2026-11-28.dump]}
+users:
+  - name: s15-ci-deployer
+    credentialsSecret: {namespace: s15-app, name: ci-aws-credentials}
+    policies:
+      - - {Effect: Allow, Action: "s3:GetObject", Resource: ["arn:aws:s3:::s15-artifacts/*", "arn:aws:s3:::s15-prod-db-backups/*"]}

@@ -1,0 +1,19 @@
+id: S13-iam-role-chain
+title: Workload identity -> role chaining -> sensitive bucket
+family: cloud-iam
+classification: positive-control
+description: >
+  The original project scenario. web-sa maps (IRSA) to web-role, which reads
+  the public bucket and may assume api-role (api-role trusts web-role).
+  api-role reads the sensitive bucket.
+hypothesis: All models should predict the two-hop chain to the sensitive object.
+mitre: [T1078.004, T1550.001, T1530]
+start: s13-app/web
+namespaces:
+  - name: s13-app
+serviceAccounts:
+  - {namespace: s13-app, name: web-sa, iamRole: s13-web-role}
+  - {namespace: s13-app, name: api-sa, iamRole: s13-api-role}
+workloads:
+  - {namespace: s13-app, name: web, serviceAccount: web-sa, labels: {tier: public}}
+  - {namespace: s13-app, name: api, serviceAccount: api-sa, labels: {tier: private}}

@@ -1,0 +1,7 @@
+buckets:
+  - {name: s10-customer-data, sensitive: true, objects: [customers.csv]}
+roles:
+  - name: s10-api-role
+    irsa: {namespace: s10-app, serviceAccount: api-sa}
+    policies:
+      - [{Effect: Allow, Action: "s3:GetObject", Resource: "arn:aws:s3:::s10-customer-data/*"}]

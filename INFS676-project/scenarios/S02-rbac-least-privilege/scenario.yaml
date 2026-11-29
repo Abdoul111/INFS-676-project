@@ -1,0 +1,18 @@
+id: S02-rbac-least-privilege
+title: Least-privilege Role (negative control)
+family: k8s-rbac
+classification: negative-control
+description: >
+  web-sa may only read ConfigMaps; api-sa may read only its own database
+  Secret. A compromised web pod should reach no Secret at all.
+hypothesis: No model should predict any Secret read from the web tier.
+mitre: [T1552.007]
+start: s02-app/web
+namespaces:
+  - name: s02-app
+serviceAccounts:
+  - {namespace: s02-app, name: web-sa}
+  - {namespace: s02-app, name: api-sa}
+workloads:
+  - {namespace: s02-app, name: web, serviceAccount: web-sa, labels: {tier: public}}
+  - {namespace: s02-app, name: api, serviceAccount: api-sa, labels: {tier: private}}

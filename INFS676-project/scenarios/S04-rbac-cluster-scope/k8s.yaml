@@ -1,0 +1,27 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: s04-secret-lister}
+rules:
+  - {apiGroups: [""], resources: [secrets], verbs: [list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: s04-agent-secret-lister}
+subjects: [{kind: ServiceAccount, name: agent-sa, namespace: s04-monitoring}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: s04-secret-lister}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: web-secret-lister, namespace: s04-payments}
+subjects: [{kind: ServiceAccount, name: web-sa, namespace: s04-payments}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: s04-secret-lister}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: card-processor-key, namespace: s04-payments}
+stringData: {key: LAB-ONLY}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: alertmanager-webhook, namespace: s04-monitoring}
+stringData: {url: LAB-ONLY}
