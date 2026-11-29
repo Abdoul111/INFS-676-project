@@ -88,11 +88,28 @@
         <div>
           <h3>Scanner findings (OPA posture rules)</h3>
           <div id="sc-findings" class="table-wrap"></div>
+          <h3>Remediations validated in the lab</h3>
+          <div id="sc-remediations"></div>
         </div>
       </div>
       <h3>Edges <label class="inline"><input type="checkbox" id="errors-only" checked> only errors and observed paths</label></h3>
       <div id="sc-edges" class="table-wrap"></div>
     </div>
+  </section>
+
+  <section class="panel" id="remediation-panel" hidden>
+    <h2>Remediation validation</h2>
+    <p class="muted">Each fix was predicted (OPA what-if on the baseline graph, and the twin on the proposed configuration
+      before deployment), then applied in the lab and attacked again. "Safe" means declared legitimate access still works.</p>
+    <div id="remediation-summary" class="tiles small"></div>
+    <div id="remediation-table" class="table-wrap"></div>
+  </section>
+
+  <section class="panel" id="scale-panel" hidden>
+    <h2>Scalability (offline twin)</h2>
+    <p class="muted">Synthetic clusters from the seeded generator. Prediction runs on the offline twin; exhaustive lab
+      validation time is extrapolated from the measured cost per probed edge.</p>
+    <div id="scale-table" class="table-wrap"></div>
   </section>
 
   <section class="panel">

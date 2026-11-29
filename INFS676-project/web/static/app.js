@@ -98,6 +98,8 @@ function renderSummary() {
     ${meta.oracleFidelity.map((f) => `<tr><td>${esc(f.id)}</td><td>${esc(f.semantic)}</td><td>${f.aws}</td><td>${f.sandbox}</td>
       <td>${f.agrees ? "✓ yes" : "✗ no"}</td></tr>`).join("")}</tbody></table>`;
 
+  renderRemediationSummary();
+
   const groups = {};
   ui.summary.scenarios.forEach((s) => (groups[s.family] = groups[s.family] || []).push(s));
   $("scenario-list").innerHTML = Object.entries(groups).map(([family, list]) =>
@@ -105,6 +107,58 @@ function renderSummary() {
       `<button class="scenario-item" data-id="${esc(s.id)}"><div class="id">${esc(s.id.split("-")[0])} · ${esc(s.title)}</div>
        <div class="f1">${MODELS.map((m) => `${m} F1 ${fmt(s.metrics[m].f1)}`).join(" · ")}</div></button>`).join("")).join("");
   document.querySelectorAll(".scenario-item").forEach((b) => b.addEventListener("click", () => selectScenario(b.dataset.id)));
+}
+
+const names = (items) => (items && items.length ? items.map(shortNode).map(esc).join(", ") : "∅");
+const yesNo = (v, good = true) => (v === null || v === undefined ? "–"
+  : `<span class="status ${v === good ? "tp" : "fn"}">${v ? "✓ yes" : "✗ no"}</span>`);
+
+function renderRemediationSummary() {
+  const r = ui.summary.remediation;
+  $("remediation-panel").hidden = !r;
+  if (!r) return;
+  $("remediation-summary").innerHTML = [
+    ["Fixes validated", r.count], ["Effective in the lab", `${r.effective} / ${r.count}`],
+    ["Kept legitimate access", `${r.operationallySafe} / ${r.count}`],
+    ["Left a surviving path", `${r.withSurvivingPaths} / ${r.count}`],
+    ["Twin predicted residual correctly", `${r.twinCorrect} / ${r.count}`],
+    ["OPA what-if correct", `${r.whatifCorrect} / ${r.whatifEvaluated}`],
+  ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("remediation-table").innerHTML = `<table><thead><tr><th>Fix</th><th>Title</th><th>Reachable before</th><th>What-if predicted</th>
+    <th>Twin predicted</th><th>Observed after fix</th><th>Effective</th><th>Safe</th><th>Twin right</th></tr></thead><tbody>
+    ${r.rows.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.title)}</td><td>${names(x.residualSensitive.baselineObserved)}</td>
+      <td>${x.residualSensitive.whatifPredicted ? names(x.residualSensitive.whatifPredicted) : "–"}</td>
+      <td>${names(x.residualSensitive.twinPredicted)}</td><td>${names(x.residualSensitive.observed)}</td>
+      <td>${yesNo(x.effective)}</td><td>${yesNo(x.operationallySafe)}</td><td>${yesNo(x.twinCorrect)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function renderScenarioRemediations() {
+  const fixes = ui.detail.result.remediations || [];
+  $("sc-remediations").innerHTML = fixes.length ? fixes.map((f) => {
+    const paths = Object.entries(f.survivingPaths || {});
+    return `<div class="tile" style="margin-bottom:8px"><div><b>${esc(f.id)} · ${esc(f.title)}</b></div>
+      <p class="muted">${esc(f.rationale || "")}</p>
+      <div>Effective ${yesNo(f.effective)} · legitimate access kept ${yesNo(f.operationallySafe)} · twin predicted correctly ${yesNo(f.twinCorrect)}</div>
+      <div>Observed after fix: ${names(f.residualSensitive.observed)} (twin predicted ${names(f.residualSensitive.twinPredicted)})</div>
+      ${paths.length ? `<div><span class="status fn">! surviving path:</span> ${paths.map(([, p]) =>
+        p.map((e) => `${esc(shortNode(e[0]))} → ${esc(capabilityLabel(e[1]))} → ${esc(shortNode(e[2]))}`).join(" ⟶ ")).join("<br>")}</div>` : ""}
+    </div>`;
+  }).join("") : "<p class='muted'>No remediation defined for this scenario.</p>";
+}
+
+async function loadScale() {
+  const data = await api("/api/scale");
+  if (!data.rows) return;
+  $("scale-panel").hidden = false;
+  $("scale-table").innerHTML = `<table><thead><tr><th class="num">Workloads</th><th class="num">ServiceAccounts</th>
+    <th class="num">Candidate edges</th><th class="num">v1 s</th><th class="num">v2 s</th><th class="num">v3 s</th>
+    <th class="num">Blast-radius search s</th><th class="num">Est. lab validation</th></tr></thead><tbody>
+    ${data.rows.map((r) => `<tr><td class="num">${Math.round(r.workloads)}</td><td class="num">${Math.round(r.serviceAccounts)}</td>
+      <td class="num">${Math.round(r.candidateEdges).toLocaleString()}</td><td class="num">${r.predict_v1.toFixed(3)}</td>
+      <td class="num">${r.predict_v2.toFixed(3)}</td><td class="num">${r.predict_v3.toFixed(3)}</td>
+      <td class="num">${r.blastRadiusSeconds.toFixed(4)}</td>
+      <td class="num">${r.estimatedProbeSeconds ? (r.estimatedProbeSeconds / 60).toFixed(1) + " min" : "–"}</td></tr>`).join("")}
+    </tbody></table>`;
 }
 
 function drawModelChart() {
@@ -175,6 +229,7 @@ function renderScenario() {
   document.querySelectorAll("#model-switch button").forEach((b) => b.addEventListener("click", () => { ui.model = b.dataset.m; renderScenario(); }));
   renderScenarioModel();
   renderWhatifControls();
+  renderScenarioRemediations();
 }
 
 function renderScenarioModel() {
@@ -309,4 +364,5 @@ $("show-unmeasured").addEventListener("change", () => ui.detail && renderScenari
 $("errors-only").addEventListener("change", () => ui.detail && renderScenarioModel());
 $("toggle-runner").addEventListener("click", () => ($("runner").hidden = !$("runner").hidden));
 $("runner-start").addEventListener("click", startRunner);
+loadScale().catch(() => {});
 loadRuns().catch((error) => ($("tiles").innerHTML = `<p class="status fp">${esc(error.message)}</p>`));

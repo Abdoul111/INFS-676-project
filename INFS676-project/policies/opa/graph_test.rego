@@ -26,3 +26,9 @@ test_no_policy_blocks_nothing if {
 	result := data.cloud_twin.graph.result with input as {"graph": {"edges": edges}, "policy": {}}
 	count(result.allowedEdges) == 4
 }
+
+test_blocks_specific_edges if {
+	result := data.cloud_twin.graph.result with input as {"graph": {"edges": edges}, "policy": {
+		"blockedEdges": [["sa:a/web", "exec", "workload:a/api"]]}}
+	result.blockedEdges == [edges[2]]
+}

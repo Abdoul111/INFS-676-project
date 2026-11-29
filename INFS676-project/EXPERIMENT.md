@@ -16,6 +16,11 @@ Sub-questions:
 3. **Isolated findings vs. paths.** Does attack-path prediction detect the
    risky scenarios better than a scanner that checks each misconfiguration on
    its own? (Compare v2/v3 with the OPA posture rules.)
+4. **Response.** Can the twin predict the effect of a fix *before* it is
+   deployed? Are the fixes effective and operationally safe, and which attack
+   paths survive for an attacker who adapts?
+5. **Generalization and scale.** Does the accuracy hold on configurations
+   nobody hand-wrote, and how does the cost grow with cluster size?
 
 ## Environment and assumptions
 
@@ -100,6 +105,99 @@ one specific modelling question.
 | S13 | Cloud IAM | IRSA → role chaining → sensitive bucket (the original project scenario) |
 | S14 | Cloud IAM | Trust policy, explicit Deny, `Resource: "*"`, NotAction |
 | S15 | Cross-layer | A Kubernetes Secret holding AWS keys pivots into the cloud |
+
+## Additional experiments
+
+### Remediation validation (`scenarios/*/remediations.yaml`, `twin/remediation.py`)
+
+There are 11 fixes across 8 scenarios. Each fix declares:
+- the configuration change;
+- the sensitive targets it is meant to protect (`intent`);
+- the legitimate access it must keep (`preserve`);
+- how an operator would express it as an OPA what-if over the baseline graph.
+
+Each fix is evaluated in four steps:
+
+1. **What-if prediction:** OPA (`policies/opa/graph.rego`) removes the
+   blocked edges or capabilities from the baseline v3 graph. This is the
+   cheap prediction, blind to how the change really alters the configuration.
+2. **Twin pre-deployment prediction:** v3 on a state built offline from the
+   *remediated manifests* (`twin/offline.py`), before anything is applied.
+   The offline twin produces the same universe and predictions as the
+   collected state for all 15 scenarios.
+3. **Observation:** the remediated scenario is deployed and every candidate
+   edge is probed again.
+4. **Scoring:**
+   - *effective*: no intended target is still reachable;
+   - *operationally safe*: every `preserve` edge still works;
+   - *twin / what-if correct*: the predicted residual sensitive set equals
+     the observed one;
+   - *surviving paths*: the observed shortest paths to the targets that
+     remain reachable, i.e. what an attacker who adapts to the fix would use.
+
+Two of the fixes are deliberately realistic mistakes:
+- **S06-R1** downgrades exec to `get`;
+- **S10-R1** segments the network but keeps the business flow.
+
+### Generalization (`twin/generate.py`, `python -m twin run --generated 20`)
+
+A seeded generator builds random configurations from the same building
+blocks as the corpus:
+- RBAC rule templates (including `resourceNames`, `pods/exec` with `get` or
+  `create`, pod creation, TokenRequest, impersonation, wildcards);
+- ServiceAccount, cross-namespace and group subjects, and an occasional
+  ClusterRoleBinding;
+- open, default-deny or partially-allowed namespaces;
+- IRSA roles with prefix, wildcard and Deny statements, role chaining, and
+  cloud keys in Secrets.
+
+Nobody chooses the combinations, which reduces the bias of a corpus written
+by the model's authors. The configurations are executed and scored exactly
+like the corpus.
+
+### Scalability (`twin/scale.py`, `python -m twin scale`)
+
+Generated clusters with 10 to 400 workloads are evaluated on the offline twin.
+The experiment reports:
+- the candidate-universe size per layer;
+- v1/v2/v3 prediction time;
+- blast-radius search time;
+- the time an exhaustive lab validation would take, extrapolated from the
+  measured cost per probed edge.
+
+No large lab is deployed. The point is to show which part of the method
+scales (prediction) and which does not (exhaustive ground truth, which is
+quadratic in identities and would need sampling).
+
+### STIX 2.1 / ATT&CK documentation (`twin/stix.py`, `python -m twin stix`)
+
+Every run writes one bundle per scenario to `results/<run>/stix/`. Each
+bundle contains:
+- ATT&CK `attack-pattern` objects;
+- the *observed* attack paths as a MITRE CTID Attack Flow 2.0, where every
+  `attack-action` records which models predicted it;
+- `course-of-action` objects carrying the lab-validated outcome of each fix;
+- a `report` with the measured metrics.
+
+Bundles are validated with the OASIS `stix2` library and against the Attack
+Flow JSON schema (`twin/data/attack-flow-schema-2.0.0.json`).
+
+| Capability | ATT&CK technique |
+|---|---|
+| initial compromise of the start workload (assumed) | T1190 Exploit Public-Facing Application |
+| token | T1528 Steal Application Access Token |
+| read_secret | T1552.007 Unsecured Credentials: Container API |
+| exec | T1609 Container Administration Command |
+| create_pod_as | T1610 Deploy Container |
+| mint_token | T1528 Steal Application Access Token |
+| impersonate | T1550.001 Use Alternate Authentication Material: Application Access Token |
+| irsa, secret_creds | T1078.004 Valid Accounts: Cloud Accounts |
+| assume | T1548.005 Temporary Elevated Cloud Access |
+| read_object | T1530 Data from Cloud Storage |
+| connect | T1210 Exploitation of Remote Services |
+
+Caldera, as an autonomous second oracle and for the adaptation experiment,
+is designed in [`CALDERA.md`](CALDERA.md).
 
 ## Threats to validity
 

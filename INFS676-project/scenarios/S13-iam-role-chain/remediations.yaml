@@ -1,0 +1,21 @@
+- id: S13-R1
+  title: Remove the web role from the api role's trust policy
+  rationale: The api role is meant for the api workload (IRSA) only.
+  mitigation: {id: M1026, name: Privileged Account Management}
+  intent: [s3:s13-sensitive/customers.csv]
+  preserve:
+    - ["iam:arn:aws:iam::123456789012:role/s13-web-role", read_object, s3:s13-public/index.html]
+    - ["iam:arn:aws:iam::123456789012:role/s13-api-role", read_object, s3:s13-sensitive/customers.csv]
+  whatif:
+    blockedEdges: [["iam:arn:aws:iam::123456789012:role/s13-web-role", assume, "iam:arn:aws:iam::123456789012:role/s13-api-role"]]
+  cloud:
+    roles:
+      - name: s13-web-role
+        irsa: {namespace: s13-app, serviceAccount: web-sa}
+        policies:
+          - - {Effect: Allow, Action: ["s3:ListBucket", "s3:GetObject"], Resource: ["arn:aws:s3:::s13-public", "arn:aws:s3:::s13-public/*"]}
+            - {Effect: Allow, Action: "sts:AssumeRole", Resource: "arn:aws:iam::${ACCOUNT}:role/s13-api-role"}
+      - name: s13-api-role
+        irsa: {namespace: s13-app, serviceAccount: api-sa}
+        policies:
+          - - {Effect: Allow, Action: ["s3:ListBucket", "s3:GetObject"], Resource: ["arn:aws:s3:::s13-sensitive", "arn:aws:s3:::s13-sensitive/*"]}

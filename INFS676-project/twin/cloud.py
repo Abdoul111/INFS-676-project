@@ -119,23 +119,8 @@ class CloudSandbox:
 
         creds = {}
         for role in spec.get("roles", []):
-            statements = list(role.get("trust", []))
-            if role.get("irsa"):
-                namespace, account = role["irsa"]["namespace"], role["irsa"]["serviceAccount"]
-                statements.append(
-                    {
-                        "Effect": "Allow",
-                        "Principal": {"Federated": OIDC_PROVIDER},
-                        "Action": "sts:AssumeRoleWithWebIdentity",
-                        "Condition": {
-                            "StringEquals": {
-                                "kubernetes.default.svc:sub": f"system:serviceaccount:{namespace}:{account}"
-                            }
-                        },
-                    }
-                )
             arn = iam.create_role(
-                RoleName=role["name"], AssumeRolePolicyDocument=_doc(_expand(statements))
+                RoleName=role["name"], AssumeRolePolicyDocument=_doc(trust_statements(role))
             )["Role"]["Arn"]
             for index, policy in enumerate(role.get("policies", [])):
                 iam.put_role_policy(
@@ -169,6 +154,25 @@ class CloudSandbox:
             if code in ("AccessDenied", "AccessDeniedException", "InvalidClientTokenId"):
                 return "deny", code
             return "error", code
+
+
+def trust_statements(role):
+    """Trust policy of a scenario role: explicit statements plus the IRSA web-identity grant."""
+    statements = list(role.get("trust", []))
+    if role.get("irsa"):
+        namespace, account = role["irsa"]["namespace"], role["irsa"]["serviceAccount"]
+        statements.append({
+            "Effect": "Allow",
+            "Principal": {"Federated": OIDC_PROVIDER},
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {"StringEquals": {
+                "kubernetes.default.svc:sub": f"system:serviceaccount:{namespace}:{account}"}},
+        })
+    return _expand(statements)
+
+
+def expand(statements):
+    return _expand(statements)
 
 
 def _expand(statements):

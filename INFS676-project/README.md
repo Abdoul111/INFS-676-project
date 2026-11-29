@@ -18,8 +18,14 @@ Windows: `.\run.ps1 <same command>`. Every command is a thin wrapper around:
 ```bash
 python -m twin list                                   # scenario catalog
 python -m twin run [-s S01 S13] [-r 3] [-b auto|kind|k3s-docker|existing] [-o NAME]
+python -m twin run --generated 20 -r 1                # random configurations (generalization)
+python -m twin scale                                  # offline scalability experiment
+python -m twin stix --run ci-kind                     # (re)export STIX 2.1 / Attack Flow bundles
 python -m twin lab up|down -b kind                    # manage the lab cluster yourself
 ```
+
+`python -m twin run` also validates every remediation in `scenarios/*/remediations.yaml`
+(skip with `--no-remediation`) and writes validated STIX bundles.
 
 ## Lab backends
 
@@ -61,6 +67,10 @@ live lab ──collect──► state.json ──► models v1 / v2 / v3 ──�
 | `twin/oracle.py` | Executes each candidate edge and records the outcome and the evidence level |
 | `twin/metrics.py`, `twin/report.py` | Scoring, `report.md`, CSV |
 | `twin/posture.py` | Runs `policies/opa/posture.rego` (CIS-style scanner) and scores it |
+| `twin/offline.py` | Builds the twin state from manifests (pre-deployment prediction, synthetic clusters) |
+| `twin/remediation.py` | Predicts each fix (OPA what-if and twin), applies it, attacks again |
+| `twin/generate.py`, `twin/scale.py` | Random configurations (generalization) and the offline scalability sweep |
+| `twin/stix.py` | STIX 2.1 + MITRE Attack Flow export and validation |
 | `web/` | Dashboard: model comparison, per-scenario predicted-vs-observed graph, OPA what-if |
 
 ## Output of a run
@@ -73,7 +83,11 @@ live lab ──collect──► state.json ──► models v1 / v2 / v3 ──�
 - `<scenario>/edges.json`: every candidate edge with its observed outcome, the
   evidence level, the probe detail and each model's prediction;
 - `<scenario>/state.json`: the collected configuration (no Secret values);
-- `<scenario>/manifest.yaml`: the exact Kubernetes objects applied.
+- `<scenario>/manifest.yaml`: the exact Kubernetes objects applied;
+- `<scenario>/remediation.json`: the remediation validation (if the scenario has fixes);
+- `stix/<scenario>.json`: the STIX 2.1 bundle with its Attack Flow.
+
+`results/scale/` holds the scalability sweep.
 
 `results/index.json` lists all runs.
 

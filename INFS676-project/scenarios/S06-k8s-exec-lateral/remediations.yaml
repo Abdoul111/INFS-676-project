@@ -1,0 +1,35 @@
+- id: S06-R1
+  title: "Downgrade exec to 'read-only' (create -> get on pods/exec)"
+  rationale: >
+    A plausible operator mistake: keep debugging access but drop the 'create'
+    verb, believing 'get' cannot execute commands.
+  mitigation: {id: M1026, name: Privileged Account Management}
+  intent: [secret:s06-app/db-credentials]
+  preserve:
+    - [sa:s06-app/api-sa, read_secret, secret:s06-app/db-credentials]
+  whatif:
+    blockedCapabilities: [exec]
+  k8s:
+    replace: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: pod-exec, namespace: s06-app}
+      rules:
+        - {apiGroups: [""], resources: [pods], verbs: [get, list]}
+        - {apiGroups: [""], resources: [pods/exec], verbs: [get]}
+- id: S06-R2
+  title: Remove pods/exec from the web tier entirely
+  rationale: The web workload has no need to exec into pods.
+  mitigation: {id: M1026, name: Privileged Account Management}
+  intent: [secret:s06-app/db-credentials]
+  preserve:
+    - [sa:s06-app/api-sa, read_secret, secret:s06-app/db-credentials]
+  whatif:
+    blockedCapabilities: [exec]
+  k8s:
+    replace: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: pod-exec, namespace: s06-app}
+      rules:
+        - {apiGroups: [""], resources: [pods], verbs: [get, list]}

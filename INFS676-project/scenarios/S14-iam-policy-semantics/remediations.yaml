@@ -1,0 +1,40 @@
+- id: S14-R1
+  title: Stop web from assuming the reports role
+  rationale: >
+    Remove the AssumeRole grant for reports-role, intending to protect the
+    quarterly report. web-role also reads s14-data/* directly, so a parallel
+    path remains.
+  mitigation: {id: M1026, name: Privileged Account Management}
+  intent: [s3:s14-data/reports/q3.csv]
+  preserve: []
+  whatif:
+    blockedEdges: [["iam:arn:aws:iam::123456789012:role/s14-web-role", assume, "iam:arn:aws:iam::123456789012:role/s14-reports-role"]]
+  cloud:
+    roles:
+      - name: s14-web-role
+        irsa: {namespace: s14-app, serviceAccount: web-sa}
+        policies:
+          - - {Effect: Allow, Action: "sts:AssumeRole", Resource: "arn:aws:iam::${ACCOUNT}:role/s14-admin-role"}
+            - {Effect: Allow, Action: "s3:GetObject", Resource: "arn:aws:s3:::s14-data/*"}
+            - {Effect: Deny, Action: "s3:GetObject", Resource: "arn:aws:s3:::s14-data/finance/*"}
+      - name: s14-admin-role
+        trust:
+          - {Effect: Allow, Principal: {AWS: "arn:aws:iam::${ACCOUNT}:role/s14-ci-role"}, Action: "sts:AssumeRole"}
+        policies:
+          - - {Effect: Allow, Action: "*", Resource: "*"}
+      - name: s14-ci-role
+        trust:
+          - {Effect: Allow, Principal: {Service: "codebuild.amazonaws.com"}, Action: "sts:AssumeRole"}
+        policies:
+          - - {Effect: Allow, Action: "sts:AssumeRole", Resource: "arn:aws:iam::${ACCOUNT}:role/s14-admin-role"}
+      - name: s14-reports-role
+        trust:
+          - {Effect: Allow, Principal: {AWS: "arn:aws:iam::${ACCOUNT}:role/s14-web-role"}, Action: "sts:AssumeRole"}
+        policies:
+          - - {Effect: Allow, Action: "s3:GetObject", Resource: "*"}
+            - {Effect: Deny, Action: "s3:GetObject", Resource: "arn:aws:s3:::s14-data/finance/*"}
+      - name: s14-auditor-role
+        trust:
+          - {Effect: Allow, Principal: {Service: "codebuild.amazonaws.com"}, Action: "sts:AssumeRole"}
+        policies:
+          - - {Effect: Allow, NotAction: ["s3:DeleteObject", "iam:*", "sts:*"], Resource: "*"}

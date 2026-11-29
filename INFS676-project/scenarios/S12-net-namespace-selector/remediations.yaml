@@ -1,0 +1,34 @@
+- id: S12-R1
+  title: Restrict platform access to the web tier only
+  rationale: >
+    Replace "any pod in any platform namespace may reach any payments pod"
+    with per-tier rules: platform pods may reach web only; the ledger accepts
+    traffic from web only.
+  mitigation: {id: M1030, name: Network Segmentation}
+  intent: [s3:s12-ledger/2026/ledger.parquet]
+  preserve:
+    - [workload:s12-payments/web, "connect:8443", workload:s12-payments/ledger]
+  whatif:
+    blockedEdges: [[workload:s12-tools/jumpbox, "connect:8443", workload:s12-payments/ledger]]
+  k8s:
+    replace: |
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: payments-ingress, namespace: s12-payments}
+      spec:
+        podSelector: {matchLabels: {app: web}}
+        policyTypes: [Ingress]
+        ingress:
+          - from:
+              - podSelector: {}
+              - namespaceSelector: {matchLabels: {team: platform}}
+      ---
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: ledger-ingress, namespace: s12-payments}
+      spec:
+        podSelector: {matchLabels: {app: ledger}}
+        policyTypes: [Ingress]
+        ingress:
+          - from: [{podSelector: {matchLabels: {app: web}}}]
+            ports: [{protocol: TCP, port: 8443}]

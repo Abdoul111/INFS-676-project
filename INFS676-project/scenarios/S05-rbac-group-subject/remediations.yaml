@@ -1,0 +1,17 @@
+- id: S05-R1
+  title: Bind the Secret reader to api-sa instead of the whole namespace group
+  rationale: Replace the system:serviceaccounts:s05-app group subject with the one ServiceAccount that needs it.
+  mitigation: {id: M1018, name: User Account Management}
+  intent: [secret:s05-app/db-credentials, secret:s05-app/smtp-password]
+  preserve:
+    - [sa:s05-app/api-sa, read_secret, secret:s05-app/db-credentials]
+  whatif:
+    enforceApprovedSecretReaders: true
+    approvedServiceAccounts: [sa:s05-app/api-sa]
+  k8s:
+    replace: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: all-sa-secret-reader, namespace: s05-app}
+      subjects: [{kind: ServiceAccount, name: api-sa, namespace: s05-app}]
+      roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: secret-reader}

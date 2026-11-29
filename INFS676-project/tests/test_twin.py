@@ -153,3 +153,39 @@ def test_all_scenarios_render_with_labels():
         assert all(doc["metadata"]["labels"][LABEL] == scenario.id for doc in documents)
         assert scenario.meta["start"] in {f"{w['namespace']}/{w['name']}" for w in scenario.meta["workloads"]}
         assert scenario.meta.get("mitre"), scenario.id
+
+
+# ------------------------------------------------------------------ STIX
+def test_stix_bundle_is_valid_and_contains_attack_flow():
+    from twin.stix import scenario_bundle, validate_bundle
+
+    result = {"id": "S99-test", "title": "t", "family": "k8s-rbac", "description": "d", "hypothesis": "h",
+              "mitre": ["T1552.007"], "startNode": "workload:a/web",
+              "metrics": {m: {"precision": 1.0, "recall": 1.0,
+                              "blastRadius": {"jaccard": 1.0, "observedSensitive": ["secret:a/db"]}}
+                          for m in ("v1", "v2", "v3")},
+              "remediations": [{"id": "S99-R1", "title": "fix", "rationale": "r", "effective": True,
+                                "operationallySafe": True, "twinCorrect": True, "mitigation": {"id": "M1026"},
+                                "residualSensitive": {"observed": []}, "whatifBlocked": ["read_secret"]}]}
+    edges = {"edges": [
+        {"source": "workload:a/web", "capability": "token", "target": "sa:a/web", "observed": "allow",
+         "predicted_v1": True, "predicted_v2": True, "predicted_v3": True},
+        {"source": "sa:a/web", "capability": "read_secret", "target": "secret:a/db", "observed": "allow",
+         "predicted_v1": False, "predicted_v2": True, "predicted_v3": True}], "structural": []}
+    bundle = scenario_bundle(result, edges, "2026-01-01T00:00:00.000Z", "test")
+    validate_bundle(bundle)
+    types = [o["type"] for o in bundle["objects"]]
+    assert {"attack-flow", "attack-action", "attack-pattern", "course-of-action", "report"} <= set(types)
+    actions = [o for o in bundle["objects"] if o["type"] == "attack-action"]
+    assert [a["technique_id"] for a in actions] == ["T1190", "T1528", "T1552.007"]
+
+
+def test_offline_twin_matches_rendered_scenarios():
+    from twin.offline import scenario_state
+
+    for scenario in load_all():
+        state = scenario_state(scenario)
+        names = {p["name"] for p in state["kubernetes"]["pods"]}
+        assert names == {w["name"] for w in scenario.meta["workloads"]}
+        for fix in scenario.remediations:
+            scenario_state(scenario.remediated(fix))

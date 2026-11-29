@@ -2,6 +2,7 @@
 #
 # Input: {"graph": {"edges": [{source, capability, target}, ...]},
 #         "policy": {"blockedCapabilities": [...],
+#                    "blockedEdges": [[source, capability, target], ...],
 #                    "enforceApprovedSecretReaders": bool,
 #                    "approvedServiceAccounts": [...]}}
 # Output: data.cloud_twin.graph.result = {allowedEdges, blockedEdges}
@@ -18,6 +19,11 @@ default result := {"allowedEdges": [], "blockedEdges": []}
 base_capability(edge) := split(edge.capability, ":")[0]
 
 blocked_edge(edge) if base_capability(edge) in object.get(input.policy, "blockedCapabilities", [])
+
+blocked_edge(edge) if {
+	some blocked in object.get(input.policy, "blockedEdges", [])
+	blocked == [edge.source, edge.capability, edge.target]
+}
 
 blocked_edge(edge) if {
 	object.get(input.policy, "enforceApprovedSecretReaders", false)

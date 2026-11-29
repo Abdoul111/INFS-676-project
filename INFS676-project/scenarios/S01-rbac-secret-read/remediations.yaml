@@ -1,0 +1,16 @@
+- id: S01-R1
+  title: Scope the web Role to the one Secret it needs
+  rationale: The web tier only needs the API signing key; restrict the Role with resourceNames.
+  mitigation: {id: M1026, name: Privileged Account Management}
+  intent: [secret:s01-app/db-credentials]
+  preserve:
+    - [sa:s01-app/web-sa, read_secret, secret:s01-app/api-signing-key]
+  whatif:
+    blockedEdges: [[sa:s01-app/web-sa, read_secret, secret:s01-app/db-credentials]]
+  k8s:
+    replace: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: secret-reader, namespace: s01-app}
+      rules:
+        - {apiGroups: [""], resources: [secrets], resourceNames: [api-signing-key], verbs: [get]}

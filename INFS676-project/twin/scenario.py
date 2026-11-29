@@ -30,6 +30,42 @@ class Scenario:
         self.extra = [d for d in yaml.safe_load_all(extra.read_text()) if d] if extra.exists() else []
         cloud = self.path / "cloud.yaml"
         self.cloud = (yaml.safe_load(cloud.read_text()) or {}) if cloud.exists() else {}
+        fixes = self.path / "remediations.yaml"
+        self.remediations = (yaml.safe_load(fixes.read_text()) or []) if fixes.exists() else []
+        self.remediation = None
+
+    def remediated(self, fix):
+        """A copy of this scenario with one remediation applied to its definition.
+
+        fix keys: k8s.delete [{kind, namespace?, name}], k8s.replace (YAML documents
+        that replace objects with the same kind/namespace/name or are added),
+        workloads / serviceAccounts (field updates matched by namespace+name),
+        cloud (top-level keys of cloud.yaml replaced).
+        """
+        clone = copy.copy(self)
+        clone.meta = copy.deepcopy(self.meta)
+        clone.cloud = copy.deepcopy(self.cloud)
+        clone.remediation = fix
+        clone.remediations = []
+
+        def ident(doc):
+            meta = doc.get("metadata", {})
+            return (doc.get("kind"), meta.get("namespace"), meta.get("name"))
+
+        k8s = fix.get("k8s", {})
+        removed = {(d["kind"], d.get("namespace"), d["name"]) for d in k8s.get("delete", [])}
+        replacements = [d for d in yaml.safe_load_all(k8s.get("replace", "")) if d]
+        replaced = {ident(d) for d in replacements}
+        clone.extra = [copy.deepcopy(d) for d in self.extra if ident(d) not in removed | replaced] + replacements
+        for section in ("workloads", "serviceAccounts"):
+            for patch in fix.get(section, []):
+                for item in clone.meta.get(section, []):
+                    if item["namespace"] == patch["namespace"] and item["name"] == patch["name"]:
+                        item.update(patch.get("set", {}))
+                        for key in patch.get("unset", []):
+                            item.pop(key, None)
+        clone.cloud.update(copy.deepcopy(fix.get("cloud", {})))
+        return clone
 
     @property
     def namespaces(self):

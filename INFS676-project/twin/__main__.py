@@ -26,8 +26,19 @@ def main(argv=None):
     run.add_argument("--context")
     run.add_argument("-o", "--output", help="results/<name> (default: timestamp-backend)")
     run.add_argument("--keep-cluster", action="store_true")
+    run.add_argument("--no-remediation", action="store_true", help="skip the remediation experiment")
+    run.add_argument("--generated", type=int, default=0, metavar="N",
+                     help="run N randomly generated scenarios instead of the corpus")
+    run.add_argument("--seed", type=int, default=1, help="first seed for --generated")
+
+    scale = sub.add_parser("scale", help="offline scalability experiment on synthetic clusters")
+    scale.add_argument("--sizes", type=int, nargs="*", default=[10, 25, 50, 100, 200])
+    scale.add_argument("--seeds", type=int, default=3)
 
     sub.add_parser("list", help="list scenarios")
+
+    stix = sub.add_parser("stix", help="export STIX 2.1 / Attack Flow bundles for a run")
+    stix.add_argument("--run", help="run id under results/ (default: latest run with a dataplane)")
 
     lab_parser = sub.add_parser("lab", help="start or stop a lab cluster")
     lab_parser.add_argument("action", choices=["up", "down"])
@@ -40,6 +51,22 @@ def main(argv=None):
             print(f"{scenario.id:<28} {meta['family']:<12} {', '.join(meta.get('mitre', []))}\n"
                   f"    {meta['title']}")
         return 0
+    if args.command == "scale":
+        from .scale import run as run_scale
+
+        print(run_scale(args.sizes, args.seeds) / "report.md")
+        return 0
+    if args.command == "stix":
+        from . import RESULTS_DIR
+        from .stix import export_run
+
+        run_id = args.run
+        if not run_id:
+            runs = json.loads((RESULTS_DIR / "index.json").read_text())["runs"]
+            run_id = ([r for r in runs if r["dataplane"]] or runs)[-1]["runId"]
+        for path in export_run(run_id):
+            print(path)
+        return 0
     if args.command == "lab":
         if args.action == "up":
             kubeconfig, dataplane = lab.up(args.backend)
@@ -50,7 +77,8 @@ def main(argv=None):
     from .runner import run as run_experiment
 
     run_experiment(args.scenarios, args.repetitions, args.backend, args.kubeconfig, args.context,
-                   args.output, args.keep_cluster)
+                   args.output, args.keep_cluster, remediation=not args.no_remediation,
+                   generated=args.generated, seed=args.seed)
     return 0
 
 

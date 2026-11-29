@@ -1,0 +1,48 @@
+- id: S10-R1
+  title: Segment the namespace but keep the business flow web -> api
+  rationale: >
+    Default-deny ingress with an allow rule for the required web -> api:8080
+    flow. The network is now "segmented", but the compromised web pod still
+    has a legitimate route to the cloud-privileged api pod.
+  mitigation: {id: M1030, name: Network Segmentation}
+  intent: [s3:s10-customer-data/customers.csv]
+  preserve:
+    - [workload:s10-app/web, "connect:8080", workload:s10-app/api]
+  whatif:
+    blockedCapabilities: [connect]
+  k8s:
+    replace: |
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: default-deny-ingress, namespace: s10-app}
+      spec: {podSelector: {}, policyTypes: [Ingress]}
+      ---
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: web-to-api, namespace: s10-app}
+      spec:
+        podSelector: {matchLabels: {app: api}}
+        policyTypes: [Ingress]
+        ingress:
+          - from: [{podSelector: {matchLabels: {app: web}}}]
+            ports: [{protocol: TCP, port: 8080}]
+- id: S10-R2
+  title: Least-privilege cloud role for the api tier
+  rationale: >
+    Fix the identity instead of the network: the api role only needs the
+    public catalogue, not customer data.
+  mitigation: {id: M1026, name: Privileged Account Management}
+  intent: [s3:s10-customer-data/customers.csv]
+  preserve:
+    - [workload:s10-app/web, "connect:8080", workload:s10-app/api]
+  whatif:
+    blockedEdges: [["iam:arn:aws:iam::123456789012:role/s10-api-role", read_object, s3:s10-customer-data/customers.csv]]
+  cloud:
+    buckets:
+      - {name: s10-customer-data, sensitive: true, objects: [customers.csv]}
+      - {name: s10-catalogue, objects: [products.json]}
+    roles:
+      - name: s10-api-role
+        irsa: {namespace: s10-app, serviceAccount: api-sa}
+        policies:
+          - [{Effect: Allow, Action: "s3:GetObject", Resource: "arn:aws:s3:::s10-catalogue/*"}]

@@ -1,0 +1,21 @@
+- id: S15-R1
+  title: Remove long-lived cloud keys from the cluster
+  rationale: >
+    Delete the Secret holding the CI user's access keys (CI moves to
+    workload identity outside this namespace) and drop the web Role that
+    exposed it.
+  mitigation: {id: M1027, name: Password Policies / credential hygiene}
+  intent: [s3:s15-prod-db-backups/2026-11-28.dump]
+  preserve: []
+  whatif:
+    blockedCapabilities: [secret_creds]
+    blockedEdges: [[sa:s15-app/web-sa, read_secret, secret:s15-app/ci-aws-credentials]]
+  k8s:
+    delete:
+      - {kind: Role, namespace: s15-app, name: ci-secret-reader}
+      - {kind: RoleBinding, namespace: s15-app, name: web-ci-secret-reader}
+  cloud:
+    users:
+      - name: s15-ci-deployer
+        policies:
+          - - {Effect: Allow, Action: "s3:GetObject", Resource: ["arn:aws:s3:::s15-artifacts/*", "arn:aws:s3:::s15-prod-db-backups/*"]}

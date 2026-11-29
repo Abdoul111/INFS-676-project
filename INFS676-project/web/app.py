@@ -89,6 +89,8 @@ def scenario_detail(run_id, scenario_id):
     structural = {tuple(e) for e in edges["structural"]}
     observed_paths = shortest_paths(observed | structural, result["startNode"],
                                     sensitive & reachable(observed | structural, result["startNode"]))
+    remediation = directory / "remediation.json"
+    result["remediations"] = json.loads(remediation.read_text()) if remediation.exists() else []
     return jsonify({"result": result, "edges": edges["edges"], "structural": edges["structural"],
                     "nodes": nodes,
                     "observedPaths": {t: [list(e) for e in p] for t, p in observed_paths.items()}})
@@ -135,6 +137,12 @@ def whatif():
 
     return jsonify({"before": reach(predicted), "after": reach(decision["allowedEdges"]),
                     "blockedEdges": decision["blockedEdges"], "engine": "OPA"})
+
+
+@app.get("/api/scale")
+def scale():
+    path = RESULTS_DIR / "scale" / "scale.json"
+    return jsonify(json.loads(path.read_text()) if path.exists() else {})
 
 
 @app.get("/api/scenarios")

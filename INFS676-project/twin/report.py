@@ -42,6 +42,27 @@ def write_report(out_dir, summary):
     for m, counter in summary["errorCauses"].items():
         lines.append(f"**{m}**: " + (", ".join(f"{k} ×{v}" for k, v in counter.items()) or "none"))
         lines.append("")
+    fixes = summary.get("remediation")
+    if fixes:
+        def names(items):
+            return ", ".join(n.split(":", 1)[1] for n in items) if items else "∅"
+
+        lines += ["## Remediation validation (predict the fix, apply it, attack again)", "",
+                  f"{fixes['count']} remediations: {fixes['effective']} effective in the lab, "
+                  f"{fixes['operationallySafe']} kept all declared legitimate access, "
+                  f"{fixes['withSurvivingPaths']} left a surviving attack path. "
+                  f"Twin pre-deployment prediction of the residual sensitive blast radius correct for "
+                  f"{fixes['twinCorrect']}/{fixes['count']}; OPA what-if on the baseline graph correct for "
+                  f"{fixes['whatifCorrect']}/{fixes['whatifEvaluated']}.", "",
+                  "| Fix | Title | Baseline reach | What-if predicted | Twin predicted | Observed after fix | Effective | Safe |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for row in fixes["rows"]:
+            r = row["residualSensitive"]
+            whatif = "–" if r["whatifPredicted"] is None else names(r["whatifPredicted"])
+            lines.append(f"| {row['id']} | {row['title']} | {names(r['baselineObserved'])} | {whatif} | "
+                         f"{names(r['twinPredicted'])} | {names(r['observed'])} | "
+                         f"{'yes' if row['effective'] else '**no**'} | {'yes' if row['operationallySafe'] else '**no**'} |")
+        lines.append("")
     posture = summary.get("posture")
     if posture:
         lines += ["## Isolated-misconfiguration scanner (OPA posture rules) vs attack-path prediction", "",
