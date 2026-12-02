@@ -1,5 +1,11 @@
 services:
+  volume-perm-job:
+    networks:
+      net: {}
   database:
+    depends_on:
+      volume-perm-job:
+        condition: service_completed_successfully
     networks:
       net:
         ipv4_address: 172.29.0.20

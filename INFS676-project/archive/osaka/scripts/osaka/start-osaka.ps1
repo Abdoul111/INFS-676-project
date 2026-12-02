@@ -46,13 +46,19 @@ if ($composeExitCode -ne 0) {
     throw "OSAKA Docker images failed to build or start."
 }
 
-$runningServices = @(
-    docker compose --env-file (Join-Path $OsakaDirectory ".env") `
-        -f (Join-Path $OsakaDirectory "compose.yml") `
-        -f $composeOverride `
-        ps --status running --services
-)
-if ($LASTEXITCODE -ne 0 -or $runningServices.Count -lt 4) {
+# Neo4j can take a while to start (and restarts once if it starts before the
+# volume permissions job finishes), so wait for all four services.
+$composeArgs = @("compose", "--env-file", (Join-Path $OsakaDirectory ".env"),
+    "-f", (Join-Path $OsakaDirectory "compose.yml"), "-f", $composeOverride)
+$runningServices = @()
+for ($attempt = 0; $attempt -lt 30; $attempt++) {
+    $runningServices = @(& docker @composeArgs ps --status running --services)
+    if ($LASTEXITCODE -eq 0 -and $runningServices.Count -ge 4) { break }
+    Start-Sleep -Seconds 3
+}
+if ($runningServices.Count -lt 4) {
+    Write-Host "Last database log lines:"
+    & docker @composeArgs logs --tail 30 database
     throw "OSAKA did not start all services. Running services: $($runningServices -join ', ')"
 }
 
