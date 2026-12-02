@@ -1,6 +1,33 @@
 # OSAKA quick start
 
-OSAKA is the primary project visualization layer. It combines the Kubernetes
+## Demo in one command (archived version)
+
+This folder is a self-contained copy of the project's first visualization
+layer, kept for demonstration. It needs Windows PowerShell, Docker Desktop
+(running), Git and Python. From this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\demo-osaka.ps1
+```
+
+It downloads and builds OSAKA the first time (a few minutes; run it before
+the presentation), loads the archived attack graph and validation report into
+Neo4j, and opens the dashboard at http://127.0.0.1:8082. If NeoDash asks for a
+connection: `bolt://127.0.0.1:7687`, user `neo4j`, password
+`OsakaLocalOnly-ChangeMe`. Stop it afterwards with
+`powershell -ExecutionPolicy Bypass -File .\demo-osaka.ps1 -Stop`.
+
+What it shows is the midterm-era graph (the LocalStack web/API scenario and
+the five early RBAC fixtures), not the current experiment. The
+`-RefreshEnvironment` option described below needs the retired
+Minikube/LocalStack environment and does not work from the archive.
+
+The rest of this document is the original guide, written when OSAKA was the
+main visualization. Its paths are relative to this folder.
+
+---
+
+OSAKA was the primary project visualization layer. It combines the Kubernetes
 collection with the Cloud Twin IAM/S3 attack graph in Neo4j. It is installed
 locally under `.tools\osaka` and is not committed to the repository.
 

@@ -1,0 +1,86 @@
+{
+  "collectedAt": "scenario",
+  "context": "scenario",
+  "kubernetes": {
+    "serviceAccounts": [
+      {
+        "name": "web-sa",
+        "namespace": "cloud-twin",
+        "annotations": {}
+      },
+      {
+        "name": "api-sa",
+        "namespace": "cloud-twin",
+        "annotations": {}
+      }
+    ],
+    "workloads": [
+      {
+        "name": "web-pod",
+        "namespace": "cloud-twin",
+        "serviceAccount": "web-sa",
+        "tier": "public"
+      },
+      {
+        "name": "api-pod",
+        "namespace": "cloud-twin",
+        "serviceAccount": "api-sa",
+        "tier": "private"
+      }
+    ],
+    "roles": [
+      {
+        "kind": "Role",
+        "name": "wildcard-reader",
+        "namespace": "cloud-twin",
+        "rules": [
+          {
+            "apiGroups": [
+              "*"
+            ],
+            "resources": [
+              "*"
+            ],
+            "verbs": [
+              "*"
+            ]
+          }
+        ]
+      }
+    ],
+    "roleBindings": [
+      {
+        "name": "wildcard-reader-binding",
+        "namespace": "cloud-twin",
+        "roleRef": {
+          "kind": "Role",
+          "name": "wildcard-reader"
+        },
+        "subjects": [
+          {
+            "kind": "ServiceAccount",
+            "name": "web-sa",
+            "namespace": "cloud-twin"
+          }
+        ]
+      }
+    ],
+    "secrets": [
+      {
+        "name": "sensitive-config",
+        "namespace": "cloud-twin",
+        "type": "Opaque"
+      },
+      {
+        "name": "database-credentials",
+        "namespace": "cloud-twin",
+        "type": "Opaque"
+      },
+      {
+        "name": "registry-auth",
+        "namespace": "cloud-twin",
+        "type": "kubernetes.io/dockerconfigjson"
+      }
+    ]
+  }
+}

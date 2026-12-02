@@ -1,0 +1,86 @@
+{
+  "collectedAt": "scenario",
+  "context": "scenario",
+  "kubernetes": {
+    "serviceAccounts": [
+      {
+        "name": "web-sa",
+        "namespace": "cloud-twin",
+        "annotations": {}
+      },
+      {
+        "name": "api-sa",
+        "namespace": "cloud-twin",
+        "annotations": {}
+      }
+    ],
+    "workloads": [
+      {
+        "name": "web-pod",
+        "namespace": "cloud-twin",
+        "serviceAccount": "web-sa",
+        "tier": "public"
+      },
+      {
+        "name": "api-pod",
+        "namespace": "cloud-twin",
+        "serviceAccount": "api-sa",
+        "tier": "private"
+      }
+    ],
+    "roles": [
+      {
+        "kind": "Role",
+        "name": "shared-secret-reader",
+        "namespace": "shared-secrets",
+        "rules": [
+          {
+            "apiGroups": [
+              ""
+            ],
+            "resources": [
+              "secrets"
+            ],
+            "verbs": [
+              "get"
+            ]
+          }
+        ]
+      }
+    ],
+    "roleBindings": [
+      {
+        "name": "shared-secret-reader-binding",
+        "namespace": "shared-secrets",
+        "roleRef": {
+          "kind": "Role",
+          "name": "shared-secret-reader"
+        },
+        "subjects": [
+          {
+            "kind": "ServiceAccount",
+            "name": "web-sa",
+            "namespace": "cloud-twin"
+          }
+        ]
+      }
+    ],
+    "secrets": [
+      {
+        "name": "production-config",
+        "namespace": "shared-secrets",
+        "type": "Opaque"
+      },
+      {
+        "name": "billing-db-credentials",
+        "namespace": "shared-secrets",
+        "type": "Opaque"
+      },
+      {
+        "name": "local-only-config",
+        "namespace": "cloud-twin",
+        "type": "Opaque"
+      }
+    ]
+  }
+}

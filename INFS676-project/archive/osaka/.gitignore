@@ -1,0 +1,4 @@
+.tools/
+data/osaka/
+data/validation/latest.json
+__pycache__/
