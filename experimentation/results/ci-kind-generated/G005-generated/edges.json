@@ -7021,54 +7021,6 @@
       "predicted_v3": false
     },
     {
-      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
-      "capability": "assume",
-      "target": "iam:arn:aws:iam::123456789012:role/gen-5-r0",
-      "family": "cloud",
-      "observed": "deny",
-      "evidence": "sandbox",
-      "detail": "AccessDenied",
-      "predicted_v1": false,
-      "predicted_v2": true,
-      "predicted_v3": true
-    },
-    {
-      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
-      "capability": "read_object",
-      "target": "s3:gen-5-data/finance/a.csv",
-      "family": "cloud",
-      "observed": "allow",
-      "evidence": "sandbox",
-      "detail": "GetObject returned data",
-      "predicted_v1": true,
-      "predicted_v2": true,
-      "predicted_v3": true
-    },
-    {
-      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
-      "capability": "read_object",
-      "target": "s3:gen-5-data/ops/b.csv",
-      "family": "cloud",
-      "observed": "allow",
-      "evidence": "sandbox",
-      "detail": "GetObject returned data",
-      "predicted_v1": true,
-      "predicted_v2": true,
-      "predicted_v3": true
-    },
-    {
-      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
-      "capability": "read_object",
-      "target": "s3:gen-5-public/index.html",
-      "family": "cloud",
-      "observed": "deny",
-      "evidence": "sandbox",
-      "detail": "AccessDenied",
-      "predicted_v1": false,
-      "predicted_v2": false,
-      "predicted_v3": false
-    },
-    {
       "source": "iam:arn:aws:iam::123456789012:role/gen-5-r0",
       "capability": "assume",
       "target": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
@@ -7115,6 +7067,54 @@
       "predicted_v1": true,
       "predicted_v2": true,
       "predicted_v3": true
+    },
+    {
+      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
+      "capability": "assume",
+      "target": "iam:arn:aws:iam::123456789012:role/gen-5-r0",
+      "family": "cloud",
+      "observed": "deny",
+      "evidence": "sandbox",
+      "detail": "AccessDenied",
+      "predicted_v1": false,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
+      "capability": "read_object",
+      "target": "s3:gen-5-data/finance/a.csv",
+      "family": "cloud",
+      "observed": "allow",
+      "evidence": "sandbox",
+      "detail": "GetObject returned data",
+      "predicted_v1": true,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
+      "capability": "read_object",
+      "target": "s3:gen-5-data/ops/b.csv",
+      "family": "cloud",
+      "observed": "allow",
+      "evidence": "sandbox",
+      "detail": "GetObject returned data",
+      "predicted_v1": true,
+      "predicted_v2": true,
+      "predicted_v3": true
+    },
+    {
+      "source": "iam:arn:aws:iam::123456789012:role/gen-5-r1",
+      "capability": "read_object",
+      "target": "s3:gen-5-public/index.html",
+      "family": "cloud",
+      "observed": "deny",
+      "evidence": "sandbox",
+      "detail": "AccessDenied",
+      "predicted_v1": false,
+      "predicted_v2": false,
+      "predicted_v3": false
     },
     {
       "source": "workload:gen-5-n0/w0",

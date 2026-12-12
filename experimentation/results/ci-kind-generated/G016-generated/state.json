@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:23:51.167865+00:00",
+  "collectedAt": "2026-12-12T03:16:22.663771+00:00",
   "scope": {
     "namespaces": [
       "gen-16-n0",
@@ -6713,6 +6713,39 @@
   "cloud": {
     "roles": [
       {
+        "name": "gen-16-r1",
+        "arn": "arn:aws:iam::123456789012:role/gen-16-r1",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-16-n1:w1-sa"
+                }
+              }
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "*"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "gen-16-r0",
         "arn": "arn:aws:iam::123456789012:role/gen-16-r0",
         "trustPolicy": {
@@ -6751,39 +6784,6 @@
             ]
           }
         ]
-      },
-      {
-        "name": "gen-16-r1",
-        "arn": "arn:aws:iam::123456789012:role/gen-16-r1",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
-              },
-              "Action": "sts:AssumeRoleWithWebIdentity",
-              "Condition": {
-                "StringEquals": {
-                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-16-n1:w1-sa"
-                }
-              }
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "s3:GetObject",
-                "Resource": "*"
-              }
-            ]
-          }
-        ]
       }
     ],
     "users": [],
@@ -6805,5 +6805,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.935
+  "collectionSeconds": 1.261
 }

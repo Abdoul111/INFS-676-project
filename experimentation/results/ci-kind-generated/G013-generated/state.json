@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:21:58.735027+00:00",
+  "collectedAt": "2026-12-12T03:14:23.327272+00:00",
   "scope": {
     "namespaces": [
       "gen-13-n0",
@@ -6938,5 +6938,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.95
+  "collectionSeconds": 1.25
 }

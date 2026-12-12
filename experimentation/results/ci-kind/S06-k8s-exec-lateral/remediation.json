@@ -599,12 +599,12 @@
       }
     },
     "timings": {
-      "setup": 1.218,
-      "collect": 0.418,
-      "predict_v1": 0.002,
-      "predict_v2": 0.001,
-      "predict_v3": 0.001,
-      "probe": 0.598
+      "setup": 1.687,
+      "collect": 0.586,
+      "predict_v1": 0.003,
+      "predict_v2": 0.002,
+      "predict_v3": 0.002,
+      "probe": 0.647
     },
     "sensitiveTargets": [
       "secret:s06-app/db-credentials"
@@ -1114,12 +1114,12 @@
       }
     },
     "timings": {
-      "setup": 0.99,
-      "collect": 0.422,
-      "predict_v1": 0.002,
-      "predict_v2": 0.001,
-      "predict_v3": 0.001,
-      "probe": 0.551
+      "setup": 1.511,
+      "collect": 0.611,
+      "predict_v1": 0.003,
+      "predict_v2": 0.002,
+      "predict_v3": 0.002,
+      "probe": 0.645
     },
     "sensitiveTargets": [
       "secret:s06-app/db-credentials"

@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:16:46.282247+00:00",
+  "collectedAt": "2026-12-12T03:08:55.071366+00:00",
   "scope": {
     "namespaces": [
       "gen-6-n0",
@@ -186,7 +186,7 @@
           5432,
           9090
         ],
-        "ip": "10.244.0.181",
+        "ip": "10.244.0.180",
         "phase": "Running"
       },
       {
@@ -204,7 +204,7 @@
           8080,
           9090
         ],
-        "ip": "10.244.0.180",
+        "ip": "10.244.0.181",
         "phase": "Running"
       },
       {
@@ -274,7 +274,7 @@
           5432,
           8080
         ],
-        "ip": "10.244.0.185",
+        "ip": "10.244.0.187",
         "phase": "Running"
       },
       {
@@ -292,7 +292,7 @@
           5432,
           8080
         ],
-        "ip": "10.244.0.186",
+        "ip": "10.244.0.185",
         "phase": "Running"
       },
       {
@@ -310,7 +310,7 @@
           8080,
           9090
         ],
-        "ip": "10.244.0.187",
+        "ip": "10.244.0.186",
         "phase": "Running"
       }
     ],
@@ -6868,39 +6868,6 @@
   "cloud": {
     "roles": [
       {
-        "name": "gen-6-r1",
-        "arn": "arn:aws:iam::123456789012:role/gen-6-r1",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
-              },
-              "Action": "sts:AssumeRoleWithWebIdentity",
-              "Condition": {
-                "StringEquals": {
-                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-6-n1:w2-sa"
-                }
-              }
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "s3:GetObject",
-                "Resource": "arn:aws:s3:::gen-6-public/*"
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "gen-6-r0",
         "arn": "arn:aws:iam::123456789012:role/gen-6-r0",
         "trustPolicy": {
@@ -6937,6 +6904,39 @@
             ]
           }
         ]
+      },
+      {
+        "name": "gen-6-r1",
+        "arn": "arn:aws:iam::123456789012:role/gen-6-r1",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-6-n1:w2-sa"
+                }
+              }
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::gen-6-public/*"
+              }
+            ]
+          }
+        ]
       }
     ],
     "users": [],
@@ -6958,5 +6958,5 @@
       }
     ]
   },
-  "collectionSeconds": 1.006
+  "collectionSeconds": 1.246
 }

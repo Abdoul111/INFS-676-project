@@ -505,12 +505,12 @@
       }
     },
     "timings": {
-      "setup": 2.228,
-      "collect": 0.915,
-      "predict_v1": 0.001,
-      "predict_v2": 0.001,
-      "predict_v3": 0.001,
-      "probe": 3.741
+      "setup": 2.398,
+      "collect": 1.195,
+      "predict_v1": 0.002,
+      "predict_v2": 0.003,
+      "predict_v3": 0.003,
+      "probe": 4.031
     },
     "sensitiveTargets": [
       "s3:s12-ledger/2026/ledger.parquet"

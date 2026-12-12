@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:25:25.838398+00:00",
+  "collectedAt": "2026-12-12T03:18:20.062707+00:00",
   "scope": {
     "namespaces": [
       "gen-19-n0",
@@ -167,7 +167,7 @@
         "ports": [
           5432
         ],
-        "ip": "10.244.0.47",
+        "ip": "10.244.0.48",
         "phase": "Running"
       },
       {
@@ -185,7 +185,7 @@
           5432,
           8080
         ],
-        "ip": "10.244.0.48",
+        "ip": "10.244.0.49",
         "phase": "Running"
       },
       {
@@ -203,7 +203,7 @@
           5432,
           9090
         ],
-        "ip": "10.244.0.49",
+        "ip": "10.244.0.50",
         "phase": "Running"
       },
       {
@@ -221,7 +221,7 @@
           8080,
           9090
         ],
-        "ip": "10.244.0.50",
+        "ip": "10.244.0.51",
         "phase": "Running"
       },
       {
@@ -238,7 +238,7 @@
         "ports": [
           8080
         ],
-        "ip": "10.244.0.51",
+        "ip": "10.244.0.52",
         "phase": "Running"
       },
       {
@@ -256,7 +256,7 @@
           5432,
           8080
         ],
-        "ip": "10.244.0.52",
+        "ip": "10.244.0.54",
         "phase": "Running"
       },
       {
@@ -291,7 +291,7 @@
           5432,
           9090
         ],
-        "ip": "10.244.0.54",
+        "ip": "10.244.0.55",
         "phase": "Running"
       },
       {
@@ -308,7 +308,7 @@
         "ports": [
           5432
         ],
-        "ip": "10.244.0.46",
+        "ip": "10.244.0.47",
         "phase": "Running"
       }
     ],
@@ -6681,7 +6681,7 @@
           "aws_access_key_id",
           "aws_secret_access_key"
         ],
-        "awsAccessKeyId": "AKIARZPUZDIKDPFIMGV5"
+        "awsAccessKeyId": "AKIARZPUZDIKFYFVCGGS"
       },
       {
         "namespace": "gen-19-n1",
@@ -6765,6 +6765,46 @@
   "cloud": {
     "roles": [
       {
+        "name": "gen-19-r0",
+        "arn": "arn:aws:iam::123456789012:role/gen-19-r0",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::123456789012:role/gen-19-r1"
+              },
+              "Action": "sts:AssumeRole"
+            },
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-19-n1:idle0-sa"
+                }
+              }
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::gen-19-public/*"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "gen-19-r1",
         "arn": "arn:aws:iam::123456789012:role/gen-19-r1",
         "trustPolicy": {
@@ -6808,46 +6848,6 @@
             ]
           }
         ]
-      },
-      {
-        "name": "gen-19-r0",
-        "arn": "arn:aws:iam::123456789012:role/gen-19-r0",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "AWS": "arn:aws:iam::123456789012:role/gen-19-r1"
-              },
-              "Action": "sts:AssumeRole"
-            },
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
-              },
-              "Action": "sts:AssumeRoleWithWebIdentity",
-              "Condition": {
-                "StringEquals": {
-                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-19-n1:idle0-sa"
-                }
-              }
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "s3:GetObject",
-                "Resource": "arn:aws:s3:::gen-19-public/*"
-              }
-            ]
-          }
-        ]
       }
     ],
     "users": [
@@ -6867,7 +6867,7 @@
           }
         ],
         "accessKeyIds": [
-          "AKIARZPUZDIKDPFIMGV5"
+          "AKIARZPUZDIKFYFVCGGS"
         ]
       }
     ],
@@ -6889,5 +6889,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.948
+  "collectionSeconds": 1.263
 }

@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:12:29.365885+00:00",
+  "collectedAt": "2026-12-12T03:04:31.986607+00:00",
   "scope": {
     "namespaces": [
       "s15-app"
@@ -6301,7 +6301,7 @@
           "aws_access_key_id",
           "aws_secret_access_key"
         ],
-        "awsAccessKeyId": "AKIARZPUZDIKN5V2USOX"
+        "awsAccessKeyId": "AKIARZPUZDIKCSXINXGW"
       }
     ],
     "networkPolicies": []
@@ -6328,7 +6328,7 @@
           }
         ],
         "accessKeyIds": [
-          "AKIARZPUZDIKN5V2USOX"
+          "AKIARZPUZDIKCSXINXGW"
         ]
       }
     ],
@@ -6349,5 +6349,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.439
+  "collectionSeconds": 0.617
 }

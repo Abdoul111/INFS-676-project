@@ -403,12 +403,12 @@
       }
     },
     "timings": {
-      "setup": 1.445,
-      "collect": 0.491,
+      "setup": 1.651,
+      "collect": 0.698,
       "predict_v1": 0.003,
-      "predict_v2": 0.0,
+      "predict_v2": 0.001,
       "predict_v3": 0.0,
-      "probe": 0.325
+      "probe": 0.5
     },
     "sensitiveTargets": [
       "s3:s14-data/finance/payroll.csv",

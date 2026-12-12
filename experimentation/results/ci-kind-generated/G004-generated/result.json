@@ -20,12 +20,12 @@
   "unstableEdges": [],
   "stability": 1.0,
   "timings": {
-    "setup": 2.789,
-    "collect": 0.917,
-    "predict_v1": 0.005,
-    "predict_v2": 0.018,
-    "predict_v3": 0.018,
-    "probe": 34.29
+    "setup": 4.011,
+    "collect": 1.276,
+    "predict_v1": 0.008,
+    "predict_v2": 0.033,
+    "predict_v3": 0.034,
+    "probe": 36.2
   },
   "metrics": {
     "v1": {

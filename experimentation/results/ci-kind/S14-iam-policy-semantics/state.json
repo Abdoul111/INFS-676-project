@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:12:06.313681+00:00",
+  "collectedAt": "2026-12-12T03:04:07.924161+00:00",
   "scope": {
     "namespaces": [
       "s14-app"
@@ -6253,62 +6253,6 @@
   "cloud": {
     "roles": [
       {
-        "name": "s14-admin-role",
-        "arn": "arn:aws:iam::123456789012:role/s14-admin-role",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "AWS": "arn:aws:iam::123456789012:role/s14-ci-role"
-              },
-              "Action": "sts:AssumeRole"
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "*",
-                "Resource": "*"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "s14-ci-role",
-        "arn": "arn:aws:iam::123456789012:role/s14-ci-role",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "codebuild.amazonaws.com"
-              },
-              "Action": "sts:AssumeRole"
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "sts:AssumeRole",
-                "Resource": "arn:aws:iam::123456789012:role/s14-admin-role"
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "s14-web-role",
         "arn": "arn:aws:iam::123456789012:role/s14-web-role",
         "trustPolicy": {
@@ -6355,15 +6299,15 @@
         ]
       },
       {
-        "name": "s14-reports-role",
-        "arn": "arn:aws:iam::123456789012:role/s14-reports-role",
+        "name": "s14-admin-role",
+        "arn": "arn:aws:iam::123456789012:role/s14-admin-role",
         "trustPolicy": {
           "Version": "2012-10-17",
           "Statement": [
             {
               "Effect": "Allow",
               "Principal": {
-                "AWS": "arn:aws:iam::123456789012:role/s14-web-role"
+                "AWS": "arn:aws:iam::123456789012:role/s14-ci-role"
               },
               "Action": "sts:AssumeRole"
             }
@@ -6375,13 +6319,8 @@
             "Statement": [
               {
                 "Effect": "Allow",
-                "Action": "s3:GetObject",
+                "Action": "*",
                 "Resource": "*"
-              },
-              {
-                "Effect": "Deny",
-                "Action": "s3:GetObject",
-                "Resource": "arn:aws:s3:::s14-data/finance/*"
               }
             ]
           }
@@ -6418,6 +6357,67 @@
             ]
           }
         ]
+      },
+      {
+        "name": "s14-reports-role",
+        "arn": "arn:aws:iam::123456789012:role/s14-reports-role",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::123456789012:role/s14-web-role"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "*"
+              },
+              {
+                "Effect": "Deny",
+                "Action": "s3:GetObject",
+                "Resource": "arn:aws:s3:::s14-data/finance/*"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "s14-ci-role",
+        "arn": "arn:aws:iam::123456789012:role/s14-ci-role",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::123456789012:role/s14-admin-role"
+              }
+            ]
+          }
+        ]
       }
     ],
     "users": [],
@@ -6439,5 +6439,5 @@
       }
     ]
   },
-  "collectionSeconds": 0.471
+  "collectionSeconds": 0.664
 }

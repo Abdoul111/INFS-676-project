@@ -30,7 +30,7 @@
       "runId": "ci-kind",
       "backend": "kind",
       "dataplane": true,
-      "finishedAt": "2026-11-29T05:12:51.346061+00:00",
+      "finishedAt": "2026-12-12T03:04:54.414331+00:00",
       "scenarios": 15,
       "repetitions": 3,
       "f1": {
@@ -43,7 +43,7 @@
       "runId": "ci-kind-generated",
       "backend": "kind",
       "dataplane": true,
-      "finishedAt": "2026-11-29T05:27:00.585981+00:00",
+      "finishedAt": "2026-12-12T03:19:44.312947+00:00",
       "scenarios": 20,
       "repetitions": 1,
       "f1": {

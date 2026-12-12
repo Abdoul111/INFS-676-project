@@ -362,12 +362,12 @@
       }
     },
     "timings": {
-      "setup": 1.146,
-      "collect": 0.453,
+      "setup": 1.709,
+      "collect": 0.596,
       "predict_v1": 0.002,
       "predict_v2": 0.001,
       "predict_v3": 0.001,
-      "probe": 3.567
+      "probe": 3.621
     },
     "sensitiveTargets": [
       "s3:s10-customer-data/customers.csv"
@@ -787,12 +787,12 @@
       }
     },
     "timings": {
-      "setup": 1.659,
-      "collect": 0.537,
-      "predict_v1": 0.002,
+      "setup": 1.451,
+      "collect": 0.673,
+      "predict_v1": 0.004,
       "predict_v2": 0.001,
       "predict_v3": 0.001,
-      "probe": 0.55
+      "probe": 0.68
     },
     "sensitiveTargets": [
       "s3:s10-customer-data/customers.csv"

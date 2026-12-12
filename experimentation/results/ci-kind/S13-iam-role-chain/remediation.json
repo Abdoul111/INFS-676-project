@@ -416,12 +416,12 @@
       }
     },
     "timings": {
-      "setup": 1.298,
-      "collect": 0.514,
+      "setup": 1.01,
+      "collect": 0.592,
       "predict_v1": 0.002,
-      "predict_v2": 0.0,
-      "predict_v3": 0.0,
-      "probe": 0.269
+      "predict_v2": 0.001,
+      "predict_v3": 0.001,
+      "probe": 0.458
     },
     "sensitiveTargets": [
       "s3:s13-sensitive/customers.csv"

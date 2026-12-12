@@ -1,7 +1,7 @@
 {
   "meta": {
     "runId": "ci-kind",
-    "startedAt": "2026-11-29T05:06:32.924996+00:00",
+    "startedAt": "2026-12-12T02:58:22.156432+00:00",
     "backend": "kind",
     "dataplane": true,
     "networkSelftest": {
@@ -97,7 +97,7 @@
         "agrees": false
       }
     ],
-    "finishedAt": "2026-11-29T05:12:51.346061+00:00"
+    "finishedAt": "2026-12-12T03:04:54.414331+00:00"
   },
   "remediation": {
     "count": 11,
@@ -846,12 +846,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.387,
-        "collect": 0.443,
-        "predict_v1": 0.002,
-        "predict_v2": 0.0,
-        "predict_v3": 0.0,
-        "probe": 0.272
+        "setup": 1.455,
+        "collect": 0.566,
+        "predict_v1": 0.003,
+        "predict_v2": 0.001,
+        "predict_v3": 0.001,
+        "probe": 0.331
       },
       "metrics": {
         "v1": {
@@ -1438,12 +1438,12 @@
             }
           },
           "timings": {
-            "setup": 1.017,
-            "collect": 0.432,
-            "predict_v1": 0.002,
-            "predict_v2": 0.0,
-            "predict_v3": 0.0,
-            "probe": 0.257
+            "setup": 1.021,
+            "collect": 0.536,
+            "predict_v1": 0.003,
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.404
           },
           "sensitiveTargets": [
             "secret:s01-app/api-signing-key",
@@ -1471,12 +1471,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.423,
-        "collect": 0.458,
-        "predict_v1": 0.012,
-        "predict_v2": 0.0,
-        "predict_v3": 0.0,
-        "probe": 0.261
+        "setup": 1.598,
+        "collect": 0.577,
+        "predict_v1": 0.003,
+        "predict_v2": 0.001,
+        "predict_v3": 0.001,
+        "probe": 0.327
       },
       "metrics": {
         "v1": {
@@ -1732,12 +1732,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.248,
-        "collect": 0.457,
-        "predict_v1": 0.003,
+        "setup": 1.639,
+        "collect": 0.575,
+        "predict_v1": 0.004,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 0.27
+        "probe": 0.356
       },
       "metrics": {
         "v1": {
@@ -2020,12 +2020,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.385,
-        "collect": 0.732,
+        "setup": 1.602,
+        "collect": 0.865,
         "predict_v1": 0.003,
-        "predict_v2": 0.0,
-        "predict_v3": 0.0,
-        "probe": 0.274
+        "predict_v2": 0.001,
+        "predict_v3": 0.001,
+        "probe": 0.321
       },
       "metrics": {
         "v1": {
@@ -2308,12 +2308,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.732,
-        "collect": 0.489,
-        "predict_v1": 0.002,
-        "predict_v2": 0.001,
-        "predict_v3": 0.001,
-        "probe": 0.496
+        "setup": 1.491,
+        "collect": 0.584,
+        "predict_v1": 0.005,
+        "predict_v2": 0.002,
+        "predict_v3": 0.002,
+        "probe": 0.653
       },
       "metrics": {
         "v1": {
@@ -2749,23 +2749,6 @@
           "operationallySafe": true,
           "preserveUnmeasured": [],
           "survivingPaths": {
-            "secret:s05-app/db-credentials": [
-              [
-                "workload:s05-app/web",
-                "connect:8080",
-                "workload:s05-app/api"
-              ],
-              [
-                "workload:s05-app/api",
-                "token",
-                "sa:s05-app/api-sa"
-              ],
-              [
-                "sa:s05-app/api-sa",
-                "read_secret",
-                "secret:s05-app/db-credentials"
-              ]
-            ],
             "secret:s05-app/smtp-password": [
               [
                 "workload:s05-app/web",
@@ -2781,6 +2764,23 @@
                 "sa:s05-app/api-sa",
                 "read_secret",
                 "secret:s05-app/smtp-password"
+              ]
+            ],
+            "secret:s05-app/db-credentials": [
+              [
+                "workload:s05-app/web",
+                "connect:8080",
+                "workload:s05-app/api"
+              ],
+              [
+                "workload:s05-app/api",
+                "token",
+                "sa:s05-app/api-sa"
+              ],
+              [
+                "sa:s05-app/api-sa",
+                "read_secret",
+                "secret:s05-app/db-credentials"
               ]
             ]
           },
@@ -3142,12 +3142,12 @@
             }
           },
           "timings": {
-            "setup": 1.257,
-            "collect": 0.429,
-            "predict_v1": 0.004,
+            "setup": 1.674,
+            "collect": 0.587,
+            "predict_v1": 0.003,
             "predict_v2": 0.002,
             "predict_v3": 0.002,
-            "probe": 0.567
+            "probe": 0.658
           },
           "sensitiveTargets": [
             "secret:s05-app/db-credentials",
@@ -3177,12 +3177,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.363,
-        "collect": 0.461,
-        "predict_v1": 0.016,
-        "predict_v2": 0.001,
-        "predict_v3": 0.001,
-        "probe": 0.518
+        "setup": 1.573,
+        "collect": 0.595,
+        "predict_v1": 0.003,
+        "predict_v2": 0.002,
+        "predict_v3": 0.002,
+        "probe": 0.633
       },
       "metrics": {
         "v1": {
@@ -4205,12 +4205,12 @@
             }
           },
           "timings": {
-            "setup": 1.218,
-            "collect": 0.418,
-            "predict_v1": 0.002,
-            "predict_v2": 0.001,
-            "predict_v3": 0.001,
-            "probe": 0.598
+            "setup": 1.687,
+            "collect": 0.586,
+            "predict_v1": 0.003,
+            "predict_v2": 0.002,
+            "predict_v3": 0.002,
+            "probe": 0.647
           },
           "sensitiveTargets": [
             "secret:s06-app/db-credentials"
@@ -4720,12 +4720,12 @@
             }
           },
           "timings": {
-            "setup": 0.99,
-            "collect": 0.422,
-            "predict_v1": 0.002,
-            "predict_v2": 0.001,
-            "predict_v3": 0.001,
-            "probe": 0.551
+            "setup": 1.511,
+            "collect": 0.611,
+            "predict_v1": 0.003,
+            "predict_v2": 0.002,
+            "predict_v3": 0.002,
+            "probe": 0.645
           },
           "sensitiveTargets": [
             "secret:s06-app/db-credentials"
@@ -4754,12 +4754,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.099,
-        "collect": 0.436,
-        "predict_v1": 0.002,
-        "predict_v2": 0.0,
-        "predict_v3": 0.0,
-        "probe": 0.162
+        "setup": 1.058,
+        "collect": 0.547,
+        "predict_v1": 0.003,
+        "predict_v2": 0.001,
+        "predict_v3": 0.001,
+        "probe": 0.238
       },
       "metrics": {
         "v1": {
@@ -5159,12 +5159,12 @@
             }
           },
           "timings": {
-            "setup": 1.534,
-            "collect": 0.441,
-            "predict_v1": 0.002,
-            "predict_v2": 0.0,
-            "predict_v3": 0.0,
-            "probe": 0.178
+            "setup": 1.171,
+            "collect": 0.553,
+            "predict_v1": 0.004,
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.214
           },
           "sensitiveTargets": [
             "secret:s07-ci/registry-push-credentials",
@@ -5194,12 +5194,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.033,
-        "collect": 0.424,
-        "predict_v1": 0.003,
-        "predict_v2": 0.001,
+        "setup": 1.294,
+        "collect": 0.55,
+        "predict_v1": 0.004,
+        "predict_v2": 0.002,
         "predict_v3": 0.001,
-        "probe": 0.229
+        "probe": 0.297
       },
       "metrics": {
         "v1": {
@@ -5440,12 +5440,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.662,
-        "collect": 0.476,
-        "predict_v1": 0.002,
-        "predict_v2": 0.001,
-        "predict_v3": 0.001,
-        "probe": 0.484
+        "setup": 1.244,
+        "collect": 0.571,
+        "predict_v1": 0.004,
+        "predict_v2": 0.002,
+        "predict_v3": 0.002,
+        "probe": 0.664
       },
       "metrics": {
         "v1": {
@@ -5774,12 +5774,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.43,
-        "collect": 0.5,
+        "setup": 1.708,
+        "collect": 0.604,
         "predict_v1": 0.003,
-        "predict_v2": 0.001,
-        "predict_v3": 0.002,
-        "probe": 0.53
+        "predict_v2": 0.002,
+        "predict_v3": 0.001,
+        "probe": 0.668
       },
       "metrics": {
         "v1": {
@@ -6491,12 +6491,12 @@
             }
           },
           "timings": {
-            "setup": 1.146,
-            "collect": 0.453,
+            "setup": 1.709,
+            "collect": 0.596,
             "predict_v1": 0.002,
             "predict_v2": 0.001,
             "predict_v3": 0.001,
-            "probe": 3.567
+            "probe": 3.621
           },
           "sensitiveTargets": [
             "s3:s10-customer-data/customers.csv"
@@ -6916,12 +6916,12 @@
             }
           },
           "timings": {
-            "setup": 1.659,
-            "collect": 0.537,
-            "predict_v1": 0.002,
+            "setup": 1.451,
+            "collect": 0.673,
+            "predict_v1": 0.004,
             "predict_v2": 0.001,
             "predict_v3": 0.001,
-            "probe": 0.55
+            "probe": 0.68
           },
           "sensitiveTargets": [
             "s3:s10-customer-data/customers.csv"
@@ -6953,12 +6953,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.457,
-        "collect": 0.536,
-        "predict_v1": 0.002,
+        "setup": 1.83,
+        "collect": 0.596,
+        "predict_v1": 0.015,
         "predict_v2": 0.001,
         "predict_v3": 0.001,
-        "probe": 3.597
+        "probe": 3.726
       },
       "metrics": {
         "v1": {
@@ -7261,12 +7261,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.723,
-        "collect": 1.023,
+        "setup": 2.042,
+        "collect": 1.228,
         "predict_v1": 0.002,
-        "predict_v2": 0.001,
-        "predict_v3": 0.001,
-        "probe": 3.819
+        "predict_v2": 0.002,
+        "predict_v3": 0.003,
+        "probe": 4.024
       },
       "metrics": {
         "v1": {
@@ -8183,12 +8183,12 @@
             }
           },
           "timings": {
-            "setup": 2.228,
-            "collect": 0.915,
-            "predict_v1": 0.001,
-            "predict_v2": 0.001,
-            "predict_v3": 0.001,
-            "probe": 3.741
+            "setup": 2.398,
+            "collect": 1.195,
+            "predict_v1": 0.002,
+            "predict_v2": 0.003,
+            "predict_v3": 0.003,
+            "probe": 4.031
           },
           "sensitiveTargets": [
             "s3:s12-ledger/2026/ledger.parquet"
@@ -8217,12 +8217,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 1.204,
-        "collect": 0.484,
+        "setup": 1.518,
+        "collect": 0.624,
         "predict_v1": 0.002,
-        "predict_v2": 0.0,
-        "predict_v3": 0.0,
-        "probe": 0.275
+        "predict_v2": 0.001,
+        "predict_v3": 0.001,
+        "probe": 0.402
       },
       "metrics": {
         "v1": {
@@ -8926,12 +8926,12 @@
             }
           },
           "timings": {
-            "setup": 1.298,
-            "collect": 0.514,
+            "setup": 1.01,
+            "collect": 0.592,
             "predict_v1": 0.002,
-            "predict_v2": 0.0,
-            "predict_v3": 0.0,
-            "probe": 0.269
+            "predict_v2": 0.001,
+            "predict_v3": 0.001,
+            "probe": 0.458
           },
           "sensitiveTargets": [
             "s3:s13-sensitive/customers.csv"
@@ -8960,12 +8960,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.874,
-        "collect": 0.472,
-        "predict_v1": 0.002,
+        "setup": 1.284,
+        "collect": 0.641,
+        "predict_v1": 0.003,
         "predict_v2": 0.0,
         "predict_v3": 0.0,
-        "probe": 0.334
+        "probe": 0.521
       },
       "metrics": {
         "v1": {
@@ -9682,12 +9682,12 @@
             }
           },
           "timings": {
-            "setup": 1.445,
-            "collect": 0.491,
+            "setup": 1.651,
+            "collect": 0.698,
             "predict_v1": 0.003,
-            "predict_v2": 0.0,
+            "predict_v2": 0.001,
             "predict_v3": 0.0,
-            "probe": 0.325
+            "probe": 0.5
           },
           "sensitiveTargets": [
             "s3:s14-data/finance/payroll.csv",
@@ -9718,12 +9718,12 @@
       "unstableEdges": [],
       "stability": 1.0,
       "timings": {
-        "setup": 0.967,
-        "collect": 0.44,
-        "predict_v1": 0.003,
+        "setup": 1.47,
+        "collect": 0.61,
+        "predict_v1": 0.004,
         "predict_v2": 0.0,
         "predict_v3": 0.0,
-        "probe": 0.231
+        "probe": 0.297
       },
       "metrics": {
         "v1": {
@@ -10229,12 +10229,12 @@
             }
           },
           "timings": {
-            "setup": 1.407,
-            "collect": 0.505,
-            "predict_v1": 0.002,
+            "setup": 1.052,
+            "collect": 0.686,
+            "predict_v1": 0.003,
             "predict_v2": 0.0,
             "predict_v3": 0.0,
-            "probe": 0.175
+            "probe": 0.219
           },
           "sensitiveTargets": [
             "s3:s15-prod-db-backups/2026-11-28.dump",

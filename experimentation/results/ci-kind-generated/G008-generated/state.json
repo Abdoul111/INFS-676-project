@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:18:07.500683+00:00",
+  "collectedAt": "2026-12-12T03:10:20.930141+00:00",
   "scope": {
     "namespaces": [
       "gen-8-n0",
@@ -6662,7 +6662,7 @@
           "aws_access_key_id",
           "aws_secret_access_key"
         ],
-        "awsAccessKeyId": "AKIARZPUZDIKK34O2GXM"
+        "awsAccessKeyId": "AKIARZPUZDIKMEYLKBRG"
       },
       {
         "namespace": "gen-8-n0",
@@ -6762,44 +6762,6 @@
   "cloud": {
     "roles": [
       {
-        "name": "gen-8-r0",
-        "arn": "arn:aws:iam::123456789012:role/gen-8-r0",
-        "trustPolicy": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
-              },
-              "Action": "sts:AssumeRoleWithWebIdentity",
-              "Condition": {
-                "StringEquals": {
-                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-8-n1:w1-sa"
-                }
-              }
-            }
-          ]
-        },
-        "policies": [
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Effect": "Allow",
-                "Action": "s3:GetObject",
-                "Resource": "*"
-              },
-              {
-                "Effect": "Allow",
-                "Action": "sts:AssumeRole",
-                "Resource": "arn:aws:iam::123456789012:role/gen-8-r1"
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "gen-8-r1",
         "arn": "arn:aws:iam::123456789012:role/gen-8-r1",
         "trustPolicy": {
@@ -6843,6 +6805,44 @@
             ]
           }
         ]
+      },
+      {
+        "name": "gen-8-r0",
+        "arn": "arn:aws:iam::123456789012:role/gen-8-r0",
+        "trustPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc"
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "kubernetes.default.svc:sub": "system:serviceaccount:gen-8-n1:w1-sa"
+                }
+              }
+            }
+          ]
+        },
+        "policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": "*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::123456789012:role/gen-8-r1"
+              }
+            ]
+          }
+        ]
       }
     ],
     "users": [
@@ -6862,7 +6862,7 @@
           }
         ],
         "accessKeyIds": [
-          "AKIARZPUZDIKK34O2GXM"
+          "AKIARZPUZDIKMEYLKBRG"
         ]
       }
     ],
@@ -6884,5 +6884,5 @@
       }
     ]
   },
-  "collectionSeconds": 1.078
+  "collectionSeconds": 1.257
 }

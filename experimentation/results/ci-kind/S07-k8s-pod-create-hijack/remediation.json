@@ -202,12 +202,12 @@
       }
     },
     "timings": {
-      "setup": 1.534,
-      "collect": 0.441,
-      "predict_v1": 0.002,
-      "predict_v2": 0.0,
-      "predict_v3": 0.0,
-      "probe": 0.178
+      "setup": 1.171,
+      "collect": 0.553,
+      "predict_v1": 0.004,
+      "predict_v2": 0.001,
+      "predict_v3": 0.001,
+      "probe": 0.214
     },
     "sensitiveTargets": [
       "secret:s07-ci/registry-push-credentials",

@@ -248,12 +248,12 @@
       }
     },
     "timings": {
-      "setup": 1.407,
-      "collect": 0.505,
-      "predict_v1": 0.002,
+      "setup": 1.052,
+      "collect": 0.686,
+      "predict_v1": 0.003,
       "predict_v2": 0.0,
       "predict_v3": 0.0,
-      "probe": 0.175
+      "probe": 0.219
     },
     "sensitiveTargets": [
       "s3:s15-prod-db-backups/2026-11-28.dump",

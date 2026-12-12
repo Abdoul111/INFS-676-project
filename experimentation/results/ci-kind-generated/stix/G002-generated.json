@@ -6,8 +6,8 @@
       "type": "identity",
       "spec_version": "2.1",
       "id": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "Cloud Security Digital Twin (INFS676 research project)",
       "identity_class": "organization"
     },
@@ -47,8 +47,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--3673bbde-ec35-56fb-ae2a-c1cabcff97ff",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Valid Accounts: Cloud Accounts",
       "external_references": [
@@ -81,8 +81,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Exploit Public-Facing Application",
       "external_references": [
@@ -103,8 +103,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--ae105d14-c208-5f70-aac0-bda8cb786b97",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Exploitation of Remote Services",
       "external_references": [
@@ -125,8 +125,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Steal Application Access Token",
       "external_references": [
@@ -147,8 +147,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Data from Cloud Storage",
       "external_references": [
@@ -169,8 +169,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--1956568f-faeb-5442-b9fb-1fea71581e49",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Abuse Elevation Control Mechanism: Temporary Elevated Cloud Access",
       "external_references": [
@@ -195,8 +195,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--f1d57588-8bff-5c2b-892c-e15357b9915c",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Unsecured Credentials: Container API",
       "external_references": [
@@ -217,8 +217,8 @@
       "type": "attack-pattern",
       "spec_version": "2.1",
       "id": "attack-pattern--be3074a6-44b2-5641-8b18-d6cacc6dd608",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "Container Administration Command",
       "external_references": [
@@ -239,8 +239,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--aff87eaa-0f7b-54e3-99ae-2acce6ff1708",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "gen-2-n0/w0",
       "description": "workload gen-2-n0/w0",
       "extensions": {
@@ -253,8 +253,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--d21c4527-3326-5e45-ae13-37bc454cb1c2",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "Exploit Public-Facing Application",
       "technique_id": "T1190",
       "technique_ref": "attack-pattern--c2b42bee-e286-553c-9d06-d1efc8ee93f0",
@@ -276,8 +276,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--9da5ffca-90ae-571f-bce6-9847968d84a6",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "gen-2-n1/w1",
       "description": "workload gen-2-n1/w1",
       "extensions": {
@@ -290,8 +290,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--cb15f9ec-6515-5484-8673-42da86119cb5",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "Exploitation of Remote Services",
       "technique_id": "T1210",
       "technique_ref": "attack-pattern--ae105d14-c208-5f70-aac0-bda8cb786b97",
@@ -320,8 +320,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--69171014-4c66-5cf4-aded-f7762f8977c7",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "gen-2-n1/w1-sa",
       "description": "sa gen-2-n1/w1-sa",
       "extensions": {
@@ -334,8 +334,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--33811ce9-1284-534a-b5ff-33cac686023c",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "Steal Application Access Token",
       "technique_id": "T1528",
       "technique_ref": "attack-pattern--4389f268-d1bb-5d0f-bc41-28b01c41f0f9",
@@ -366,8 +366,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--14e2a381-f8aa-54cc-b41c-7237fd284377",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "gen-2-r1",
       "description": "iam arn:aws:iam::123456789012:role/gen-2-r1",
       "extensions": {
@@ -380,8 +380,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--bac6917d-5c87-5014-bbe6-3eb962b77f66",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "Valid Accounts: Cloud Accounts",
       "technique_id": "T1078.004",
       "technique_ref": "attack-pattern--3673bbde-ec35-56fb-ae2a-c1cabcff97ff",
@@ -390,8 +390,8 @@
         "attack-asset--14e2a381-f8aa-54cc-b41c-7237fd284377"
       ],
       "effect_refs": [
-        "attack-action--04b8f535-332d-5b97-a40b-f48183d79867",
-        "attack-action--865f75f7-773a-5fc0-bfa8-ac50184153ff"
+        "attack-action--865f75f7-773a-5fc0-bfa8-ac50184153ff",
+        "attack-action--04b8f535-332d-5b97-a40b-f48183d79867"
       ],
       "x_twin_edge": [
         "sa:gen-2-n1/w1-sa",
@@ -408,52 +408,9 @@
     {
       "type": "attack-asset",
       "spec_version": "2.1",
-      "id": "attack-asset--d6c8b5aa-6272-585b-87a4-e9d0db602c42",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
-      "name": "gen-2-data/ops/b.csv",
-      "description": "s3 gen-2-data/ops/b.csv",
-      "extensions": {
-        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
-          "extension_type": "new-sdo"
-        }
-      }
-    },
-    {
-      "type": "attack-action",
-      "spec_version": "2.1",
-      "id": "attack-action--04b8f535-332d-5b97-a40b-f48183d79867",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
-      "name": "Data from Cloud Storage",
-      "technique_id": "T1530",
-      "technique_ref": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
-      "description": "gen-2-r1 downloads object gen-2-data/ops/b.csv. Observed in the lab (run ci-kind-generated); predicted by v1, v2, v3.",
-      "asset_refs": [
-        "attack-asset--d6c8b5aa-6272-585b-87a4-e9d0db602c42"
-      ],
-      "x_twin_edge": [
-        "iam:arn:aws:iam::123456789012:role/gen-2-r1",
-        "read_object",
-        "s3:gen-2-data/ops/b.csv"
-      ],
-      "x_twin_predicted_by": [
-        "v1",
-        "v2",
-        "v3"
-      ],
-      "extensions": {
-        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
-          "extension_type": "new-sdo"
-        }
-      }
-    },
-    {
-      "type": "attack-asset",
-      "spec_version": "2.1",
       "id": "attack-asset--dd69a95f-bb3e-5cff-a011-8abce13e70fa",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "gen-2-r0",
       "description": "iam arn:aws:iam::123456789012:role/gen-2-r0",
       "extensions": {
@@ -466,8 +423,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--865f75f7-773a-5fc0-bfa8-ac50184153ff",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "Abuse Elevation Control Mechanism: Temporary Elevated Cloud Access",
       "technique_id": "T1548.005",
       "technique_ref": "attack-pattern--1956568f-faeb-5442-b9fb-1fea71581e49",
@@ -498,8 +455,8 @@
       "type": "attack-asset",
       "spec_version": "2.1",
       "id": "attack-asset--92082bad-229b-549c-b925-713c37c5ddf2",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "gen-2-data/finance/a.csv",
       "description": "s3 gen-2-data/finance/a.csv",
       "extensions": {
@@ -512,8 +469,8 @@
       "type": "attack-action",
       "spec_version": "2.1",
       "id": "attack-action--19e5d702-d945-5cf2-b9ee-15497e6a0a79",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "name": "Data from Cloud Storage",
       "technique_id": "T1530",
       "technique_ref": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
@@ -538,11 +495,54 @@
       }
     },
     {
+      "type": "attack-asset",
+      "spec_version": "2.1",
+      "id": "attack-asset--d6c8b5aa-6272-585b-87a4-e9d0db602c42",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
+      "name": "gen-2-data/ops/b.csv",
+      "description": "s3 gen-2-data/ops/b.csv",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--04b8f535-332d-5b97-a40b-f48183d79867",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
+      "name": "Data from Cloud Storage",
+      "technique_id": "T1530",
+      "technique_ref": "attack-pattern--909982f9-d32f-543a-9b50-092b3f1e0c8b",
+      "description": "gen-2-r1 downloads object gen-2-data/ops/b.csv. Observed in the lab (run ci-kind-generated); predicted by v1, v2, v3.",
+      "asset_refs": [
+        "attack-asset--d6c8b5aa-6272-585b-87a4-e9d0db602c42"
+      ],
+      "x_twin_edge": [
+        "iam:arn:aws:iam::123456789012:role/gen-2-r1",
+        "read_object",
+        "s3:gen-2-data/ops/b.csv"
+      ],
+      "x_twin_predicted_by": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      }
+    },
+    {
       "type": "attack-flow",
       "spec_version": "2.1",
       "id": "attack-flow--baf1d7d5-5604-5c69-8ee9-0e074c5eff7c",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
       "name": "G002-generated: observed attack paths",
       "scope": "incident",
@@ -560,10 +560,10 @@
       "type": "report",
       "spec_version": "2.1",
       "id": "report--31a88fc9-fdc8-5562-9d33-0f1a8be0bdd5",
-      "created": "2026-11-29T05:27:00.585Z",
-      "modified": "2026-11-29T05:27:00.585Z",
+      "created": "2026-12-12T03:19:44.312Z",
+      "modified": "2026-12-12T03:19:44.312Z",
       "created_by_ref": "identity--ebcd1fe5-ee38-5789-bcdb-13130b5a41b9",
-      "published": "2026-11-29T05:27:00.585Z",
+      "published": "2026-12-12T03:19:44.312Z",
       "name": "G002-generated: Generated configuration (seed 2)",
       "report_types": [
         "attack-pattern"
@@ -586,12 +586,12 @@
         "attack-action--33811ce9-1284-534a-b5ff-33cac686023c",
         "attack-asset--14e2a381-f8aa-54cc-b41c-7237fd284377",
         "attack-action--bac6917d-5c87-5014-bbe6-3eb962b77f66",
-        "attack-asset--d6c8b5aa-6272-585b-87a4-e9d0db602c42",
-        "attack-action--04b8f535-332d-5b97-a40b-f48183d79867",
         "attack-asset--dd69a95f-bb3e-5cff-a011-8abce13e70fa",
         "attack-action--865f75f7-773a-5fc0-bfa8-ac50184153ff",
         "attack-asset--92082bad-229b-549c-b925-713c37c5ddf2",
         "attack-action--19e5d702-d945-5cf2-b9ee-15497e6a0a79",
+        "attack-asset--d6c8b5aa-6272-585b-87a4-e9d0db602c42",
+        "attack-action--04b8f535-332d-5b97-a40b-f48183d79867",
         "attack-flow--baf1d7d5-5604-5c69-8ee9-0e074c5eff7c"
       ],
       "external_references": [

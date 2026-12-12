@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-11-29T05:07:34.990805+00:00",
+  "collectedAt": "2026-12-12T02:59:26.359847+00:00",
   "scope": {
     "namespaces": [
       "s04-monitoring",
@@ -6359,5 +6359,5 @@
     "users": [],
     "buckets": []
   },
-  "collectionSeconds": 0.727
+  "collectionSeconds": 0.843
 }

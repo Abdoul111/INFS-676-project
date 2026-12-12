@@ -48,23 +48,6 @@
     "operationallySafe": true,
     "preserveUnmeasured": [],
     "survivingPaths": {
-      "secret:s05-app/db-credentials": [
-        [
-          "workload:s05-app/web",
-          "connect:8080",
-          "workload:s05-app/api"
-        ],
-        [
-          "workload:s05-app/api",
-          "token",
-          "sa:s05-app/api-sa"
-        ],
-        [
-          "sa:s05-app/api-sa",
-          "read_secret",
-          "secret:s05-app/db-credentials"
-        ]
-      ],
       "secret:s05-app/smtp-password": [
         [
           "workload:s05-app/web",
@@ -80,6 +63,23 @@
           "sa:s05-app/api-sa",
           "read_secret",
           "secret:s05-app/smtp-password"
+        ]
+      ],
+      "secret:s05-app/db-credentials": [
+        [
+          "workload:s05-app/web",
+          "connect:8080",
+          "workload:s05-app/api"
+        ],
+        [
+          "workload:s05-app/api",
+          "token",
+          "sa:s05-app/api-sa"
+        ],
+        [
+          "sa:s05-app/api-sa",
+          "read_secret",
+          "secret:s05-app/db-credentials"
         ]
       ]
     },
@@ -441,12 +441,12 @@
       }
     },
     "timings": {
-      "setup": 1.257,
-      "collect": 0.429,
-      "predict_v1": 0.004,
+      "setup": 1.674,
+      "collect": 0.587,
+      "predict_v1": 0.003,
       "predict_v2": 0.002,
       "predict_v3": 0.002,
-      "probe": 0.567
+      "probe": 0.658
     },
     "sensitiveTargets": [
       "secret:s05-app/db-credentials",
