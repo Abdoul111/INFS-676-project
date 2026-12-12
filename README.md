@@ -148,11 +148,3 @@ to `experimentation/results/ci-kind/`.
 | Report | Done ([`report/final-report.pdf`](report/final-report.pdf)) |
 | Presentation | Slides done; PDF export in [`presentation/`](presentation/) |
 | Caldera adversary emulation | Designed ([`CALDERA.md`](experimentation/CALDERA.md)), future work |
-
-## Contributions
-
-| Member | Contributions |
-|---|---|
-| Abd Alwahed Haj Omar | Environment, graph schema and original builder (model v1), experiment harness, oracle, models v2/v3, OPA integration, dashboard |
-| Avner Sehayek | LocalStack collector (original pipeline), attack scripts checklist, state-of-the-art review, methodology write-up |
-| Dallas Thompson | Bibliography, literature search, diagrams, results tables, report structure and proofreading |
