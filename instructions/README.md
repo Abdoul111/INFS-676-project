@@ -97,5 +97,5 @@ Details in [`OSAKA-START.md`](../code/archive/osaka/OSAKA-START.md).
 
 ```bash
 python report/source/figures/make_figures.py      # figures from experimentation/results
-typst compile report/source/report.typ report/report.pdf
+typst compile report/source/report.typ report/final-report.pdf
 ```

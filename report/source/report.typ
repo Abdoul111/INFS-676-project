@@ -1,5 +1,5 @@
 // Cloud Security Digital Twin: final report (Typst).
-// Build:  python -c "import typst; typst.compile('report/source/report.typ', output='report/report.pdf')"
+// Build:  python -c "import typst; typst.compile('report/source/report.typ', output='report/final-report.pdf')"
 // Figures: python report/source/figures/make_figures.py
 
 #set document(title: "Cloud Security Digital Twin: Predicting Attack Paths in a Simulated Cloud Environment",
@@ -160,7 +160,7 @@ addresses.
 digital twin: _simulation_ (attack the twin instead of the system), _replication_ (mirror the
 system for monitoring) and _analytics_ (analyse the twin to predict risk). Our twin is analytic
 (predict the blast radius from configuration) and is also used for "what-if" simulation of
-remediations before deployment (§6.5). Digital-twin security research rarely targets identity and
+remediations before deployment (@sec-remediation). Digital-twin security research rarely targets identity and
 permission graphs, while cloud attack-graph research rarely frames itself as a twin; the common
 missing piece is empirical validation.
 
@@ -205,14 +205,30 @@ exactly this mapping.
   [`connect:<port>`], [TCP/HTTP connection to another pod], [T1210 Exploitation of Remote Services],
 ), caption: [Attack-edge vocabulary and MITRE ATT&CK mapping. Initial access is T1190.]) <tab-attack>
 
-*STIX documentation.* Every experiment run exports one STIX 2.1 @stix21 bundle per scenario
-(`experimentation/results/<run>/stix/`). A bundle contains the ATT&CK `attack-pattern` objects, the attack paths
-the oracle actually observed as a MITRE CTID *Attack Flow 2.0* @attackflow (`attack-flow`,
-`attack-action`, `attack-asset`), `course-of-action` objects for each validated remediation with
-its lab outcome, and a `report` carrying the measured metrics. Each `attack-action` records which
-models predicted that step, so the threat intelligence and the evaluation are linked. Bundles are
-validated with the OASIS `stix2` library and against the official Attack Flow JSON schema.
-@fig-flow shows the observed flow of scenario S06 as encoded in its bundle.
+*What STIX does in this project.* STIX 2.1 @stix21 is the OASIS standard format for exchanging
+cyber-threat intelligence as JSON: attack techniques, the assets involved, recommended defences
+and reports about them, so that another team or tool (a SIEM, a threat-intelligence platform,
+MITRE's Attack Flow builder) can read them without knowing our code. We use it as the *output
+format of the experiment*, not as an input; the predictions and measurements are made without it,
+and STIX packages them so that they are understandable and reusable outside our repository.
+
+For every scenario of every run, the harness writes one STIX bundle
+(`experimentation/results/<run>/stix/`) that answers four questions:
+
++ *Which ATT&CK techniques are involved?* One `attack-pattern` object per technique of
+  @tab-attack, with its official ATT&CK identifier.
++ *What did the attacker actually do?* The path that the oracle _observed_ in the lab, encoded as a
+  MITRE CTID *Attack Flow 2.0* @attackflow: an `attack-flow` made of `attack-action` steps (one per
+  edge, in order) and the `attack-asset` objects they touch (pods, ServiceAccounts, Secrets, roles,
+  buckets).
++ *Did our models see it coming?* Each `attack-action` carries the list of models (v1, v2, v3) that
+  predicted that step, so the threat description and the evaluation are linked step by step.
++ *What fixes it?* One `course-of-action` per remediation of the scenario, with the result measured
+  in the lab (effective or not, safe or not).
+
+A `report` object ties these together with the scenario's metrics. Every bundle is validated with
+the OASIS `stix2` library and against the official Attack Flow JSON schema, so it can be opened in
+standard tools. @fig-flow shows the observed flow of scenario S06 as encoded in its bundle.
 
 #figure(
   grid(columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr, auto, 1fr), align: horizon, column-gutter: 3pt,
@@ -267,23 +283,65 @@ network probes are then reported as _not measured_ rather than guessed.
 
 == Architecture
 
+The whole experiment is one pipeline, started with `python -m twin run`. @fig-arch shows its five
+stages and @tab-stages what each stage takes in, produces and where it is implemented.
+
 #figure(
   grid(columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr, auto, 1fr), align: horizon, column-gutter: 3pt,
-    box2("Scenario", [`scenario.yaml`, `k8s.yaml`, `cloud.yaml`]), [→],
-    box2("Lab", [kind / k3s cluster + moto IAM sandbox]), [→],
-    box2("Collector", [state.json: RBAC, pods, Secrets (no values), NetworkPolicies, IAM, S3]), [→],
-    box2("Twin models", [v1 · v2 · v3 predict edges P; blast radius]), [→],
-    box2("Oracle", [executes every candidate edge → observed A]),
+    box2("1 Scenario", [`scenario.yaml`, `k8s.yaml`, `cloud.yaml`]), [→],
+    box2("2 Lab", [kind / k3s cluster + moto IAM sandbox]), [→],
+    box2("3 Collector", [state.json: RBAC, pods, Secrets (no values), NetworkPolicies, IAM, S3]), [→],
+    box2("4 Twin models", [v1 · v2 · v3 predict edges P; blast radius]), [→],
+    box2("5 Oracle", [executes every candidate edge → observed A]),
   ), kind: image, supplement: [Figure],
   caption: [Pipeline (`python -m twin run`). Metrics compare P and A over the same candidate universe; OPA
   posture rules, remediation validation and STIX export run on the same data.]) <fig-arch>
 
-*Candidate universe.* From the inventory alone (which identities, pods, Secrets, roles and objects
-exist — never from permissions), the harness enumerates every edge that _could_ exist: every
-ServiceAccount × every Secret for `read_secret`, every pair of ServiceAccounts for pod creation,
-token minting and impersonation, every principal × role and principal × object in the cloud, and
-every pod × pod × port for the network. Models predict a subset; the oracle observes a subset; both
-are scored over the same universe, which makes false negatives measurable.
+#figure(table(columns: (auto, 1.5fr, 1.5fr, auto),
+  [Stage], [Input], [Output], [Code (`code/twin/`)],
+  [1 Scenario], [A folder of YAML files written by us (or by the generator)],
+   [The pods, ServiceAccounts, RBAC rules, Secrets, NetworkPolicies, IAM roles, users and buckets to create],
+   [`scenario.py`, `generate.py`],
+  [2 Lab], [The scenario], [A running Kubernetes cluster and an AWS-compatible sandbox holding exactly that configuration],
+   [`cluster.py`, `cloud.py`],
+  [3 Collect], [The live lab, through read-only APIs], [`state.json`: the configuration as a security tool would see it, without any Secret value],
+   [`collect.py`],
+  [4 Predict], [`state.json` only], [For each model, the set P of attack edges it believes possible, and the blast radius from the compromised workload],
+   [`models/`, `universe.py`],
+  [5 Attack and compare], [The live lab and the candidate universe], [The set A of edges that really worked; precision, recall, blast-radius metrics, report, CSV, STIX],
+   [`oracle.py`, `metrics.py`, `report.py`, `stix.py`],
+), caption: [The pipeline stage by stage.]) <tab-stages>
+
+*What the twin models.* The twin is a directed graph. Its nodes are the objects an attacker can
+hold or reach, and its edges are attack steps (the capabilities of @tab-attack). @tab-model lists
+them.
+
+#figure(table(columns: (auto, 2fr, 1.2fr),
+  [Node type], [What it represents], [Can be a target?],
+  [Workload], [A pod; the attacker starts in one internet-facing pod], [no (a stepping stone)],
+  [ServiceAccount], [A Kubernetes identity; whoever holds its token acts with its RBAC permissions], [no (an identity)],
+  [Secret], [A Kubernetes Secret; read access exposes its data], [yes, if marked sensitive],
+  [IAM role / IAM user], [An AWS identity, reached through IRSA, role assumption or stored access keys], [no (an identity)],
+  [S3 object], [An object in a bucket; buckets tagged `classification=sensitive` hold the targets], [yes, if in a sensitive bucket],
+), caption: [Node types of the twin.]) <tab-model>
+
+Edges are of two kinds. _Structural_ edges are copied from the configuration (a pod runs as a
+ServiceAccount; a ServiceAccount is mapped to an IAM role through IRSA). _Derived_ edges are
+computed by evaluating permissions and network rules (this ServiceAccount can read that Secret;
+this role can assume that role; this pod can connect to that pod on port 8080). Almost all of the
+difficulty, and almost all of the errors, are in the derived edges. The *blast radius* of the
+compromised workload is the set of nodes reachable from it by following edges, computed with a
+breadth-first search; its *sensitive blast radius* is the subset of sensitive Secrets and objects.
+
+*Candidate universe.* To measure missed attacks, we need to know every attack step that _could_
+exist, not only the ones a model predicts. From the inventory alone (which identities, pods,
+Secrets, roles and objects exist, never from the permissions), the harness lists every possible
+edge: every ServiceAccount × every Secret for `read_secret`; every pair of ServiceAccounts for pod
+creation, token minting and impersonation; every principal × role and principal × object in the
+cloud; and every pod × pod × port for the network. This list is the _candidate universe_. Each
+model predicts a subset of it, the oracle observes a subset of it, and both are scored over the
+same list, so an attack a model did not predict is counted as a false negative instead of being
+invisible.
 
 == The three models (v1, v2, v3)
 
@@ -319,25 +377,81 @@ predictions with hand-written expectations, which is circular; the oracle replac
   credentials against moto @moto with IAM enforcement switched on.
 - *Network steps* are HTTP connections from inside the source pod to the target pod's IP and port.
 
-*Validating the validator.* The lab is itself a model, so it is tested before it is trusted.
-Before every run an *oracle self-test* checks the cloud sandbox against 11 AWS-documented outcomes
-(Appendix B): 8 agree after two compatibility patches we wrote for moto (role-session principals
-in trust policies, which broke role chaining, and a crash on `Service`-only trust statements); the
-3 that disagree (Condition keys, bucket policies, same-account trust without an identity grant) are
-avoided by the hand-written scenarios and labelled when they occur in generated ones. On kind, a
-NetworkPolicy self-test confirms that a deny-all policy actually blocks a working connection
-before any network result is recorded.
+*Validating the validator.* The lab is itself a model of the real systems, so it is tested before
+it is trusted. Before every run, an *oracle self-test* sends the cloud sandbox 11 small requests
+whose correct answer is documented by AWS (for example "an explicit Deny overrides an Allow"), and
+compares the sandbox's answer with AWS's (Appendix B). On kind, a separate NetworkPolicy self-test
+opens a connection between two pods, applies a deny-all policy, and checks that the same
+connection is then blocked; network results are recorded only if this works.
+
+Eight of the eleven cloud checks agree, two of them only after two compatibility patches we wrote
+for moto (`code/twin/moto_server.py`): moto rejected role-chaining because it did not recognize a
+role session as the role named in a trust policy, and it crashed on trust statements that name
+only an AWS service. *Three checks fail*, meaning that on these three points the sandbox does not
+behave like AWS:
+
++ *Conditions are ignored.* A policy that allows a download only over HTTPS
+  (`aws:SecureTransport`) still allows it over HTTP. The sandbox is _more permissive_ than AWS here.
++ *Bucket policies are ignored.* A user who is granted access only by the bucket's own policy, and
+  not by an identity policy, is refused. The sandbox is _stricter_ than AWS here.
++ *Same-account trust needs an extra grant.* In AWS, if a role's trust policy names a user of the
+  same account, that user can assume the role even without an identity policy allowing it. The
+  sandbox requires the identity policy too, so it is again _stricter_.
+
+The cause is the same in all three cases: moto's IAM enforcement implements identity policies and
+trust policies, but not condition keys, resource-based policies, or the same-account trust rule. We
+did not ignore these failures; we _kept them out of the results we rely on_. None of the 15
+hand-written scenarios uses conditions, bucket policies or name-only trust, so no edge of the main
+run depends on them. The random generator can produce the third case; when it does, the edge is
+still counted (as a false positive of v2 and v3, which follow AWS), and it is labelled
+`oracle-fidelity-gap` so that a reader can see it is the lab, not the model, that disagrees with
+AWS. The consequence is a real limitation, discussed in @sec-limits: our ground truth cannot judge
+any model on these three AWS features.
 
 == Open Policy Agent
 
-OPA @opa was suggested by the instructor and plays two measurable roles. First, as the
-*isolated-misconfiguration baseline*: `posture.rego` implements CIS-Kubernetes-Benchmark-style
-@cis-k8s and IAM checks (Secret access, wildcards, pod creation, exec, escalation verbs, broad
-group bindings, token automount, namespaces without NetworkPolicy, cloud keys in Secrets,
-wildcard IAM) and is scored against the same ground truth as the graph models. Second, as a
-*what-if engine*: `graph.rego` removes edges or capabilities from the predicted graph to estimate
-the effect of a control; the dashboard draws OPA's decision directly on the graph, and the
-remediation experiment compares OPA's estimate with reality.
+Open Policy Agent (OPA) @opa is a general-purpose policy engine: rules are written in its language,
+Rego, and OPA evaluates them against any JSON document. The instructor suggested it, and we use it
+for two different jobs, both written in Rego (`code/policies/opa/`) and both run by the real OPA
+engine on the same `state.json` the twin models read.
+
+*Job 1: a conventional scanner to compare against (`posture.rego`).* Most cloud-security tools
+check each object on its own: "this Role can read Secrets", "this ServiceAccount token is
+mounted". To test whether attack-path prediction is actually better than that, we wrote such a
+scanner ourselves, following the style of the CIS Kubernetes Benchmark @cis-k8s. It has ten rules:
+
+#figure(table(columns: (auto, 2fr),
+  [Rule], [Raises a finding when…],
+  [`rbac-secret-access`], [a binding lets a ServiceAccount get, list or watch Secrets],
+  [`rbac-wildcard`], [an RBAC rule uses `*` for verbs or resources],
+  [`rbac-pod-create`], [a ServiceAccount may create pods],
+  [`rbac-pod-exec`], [a ServiceAccount may `create` on `pods/exec`],
+  [`rbac-identity-escalation`], [a ServiceAccount may request tokens for, or impersonate, another identity],
+  [`rbac-broad-group`], [a binding grants permissions to a whole group (e.g. all ServiceAccounts of a namespace)],
+  [`secret-cloud-credentials`], [a Secret holds cloud access keys],
+  [`iam-wildcard`], [an IAM policy allows `*` actions or resources],
+  [`token-automount`], [a pod has its ServiceAccount token mounted (hygiene)],
+  [`namespace-without-networkpolicy`], [a namespace has no NetworkPolicy (hygiene)],
+), caption: [Rules of the OPA posture scanner. The last two are hygiene rules; "severe" results ignore them.]) <tab-opa>
+
+The scanner is scored against the same ground truth as the graph models, at the scenario level:
+does it raise an alarm on the scenarios in which an attack really reached sensitive data, and stay
+quiet on the others? The results are in @sec-scanner.
+
+*Job 2: a what-if engine for defences (`graph.rego`).* Given the attack graph predicted by the twin
+and a proposed control, `graph.rego` decides which edges the control would block. Three kinds of
+control are supported:
+
++ block a whole capability (for example "no pod may exec into another pod");
++ block specific edges (for example "web-sa may no longer assume api-role");
++ allow Secret reads only by an approved list of ServiceAccounts.
+
+The edges that survive are searched again to give the blast radius _after_ the control. The
+dashboard draws this directly on the scenario's graph (blocked edges are crossed out), so a user
+can try a control and see immediately whether the sensitive data is still reachable. In the
+remediation experiment (@sec-remediation), OPA's estimate is compared with two other answers: the
+twin's prediction from the fixed configuration, and what the oracle measures after the fix is really
+applied. This tells us whether a quick graph-level what-if is good enough to trust.
 
 == Reproducibility and demonstration
 
@@ -353,54 +467,159 @@ findings and what-if controls, and the remediation results.
 // ------------------------------------------------------------------ 5
 = Experimental design
 
-*Scenario corpus.* Fifteen scenarios, each targeting one modelling question (@tab-scenarios). They
-replace the earlier ten Kubernetes testcases, two of which were identical and two of which (low
-replicas, missing resource limits) concern availability rather than attack paths; the
-attack-relevant ideas of those testcases (excessive RBAC, lateral movement, Secret exposure, token
-automount, a broad NetworkPolicy) are rebuilt as executable scenarios.
+The experiment asks one thing many times: _for this configuration, which attack steps does each
+model predict, and which ones really work?_ This section explains what we measured, on which
+configurations, and how the extra experiments (remediation, random configurations, scale) are
+built.
 
-#figure(table(columns: (auto, auto, 1fr),
-  [ID], [Family], [What it tests],
-  [S01], [RBAC], [positive control: a Role grants Secret read to the web tier],
-  [S02], [RBAC], [negative control: least privilege (identity layer)],
-  [S03], [RBAC], [`resourceNames` restriction],
-  [S04], [RBAC], [ClusterRoleBinding vs. RoleBinding-to-ClusterRole scope],
-  [S05], [RBAC], [group subject `system:serviceaccounts:<ns>`],
-  [S06], [lateral], [`pods/exec` pivot; is `get` on `pods/exec` harmless?],
-  [S07], [lateral], [pod creation as a privileged ServiceAccount],
-  [S08], [lateral], [TokenRequest and impersonation],
-  [S09], [lateral], [token automount precedence (pod vs. ServiceAccount)],
-  [S10], [network], [no NetworkPolicy (flat network)],
-  [S11], [network], [default-deny with port-specific allow rules],
-  [S12], [network], [namespaceSelector peers and egress lockdown],
-  [S13], [cloud IAM], [IRSA → role chaining → sensitive bucket (the original project scenario)],
-  [S14], [cloud IAM], [trust policy, explicit Deny, `Resource: "*"`, `NotAction`],
-  [S15], [cross-layer], [a Kubernetes Secret holding AWS keys pivots into the cloud],
-), caption: [Hand-written scenario corpus. Each scenario has an ATT&CK mapping and a STIX bundle.]) <tab-scenarios>
+== What we measure
 
-*Random configurations (generalization).* Because the same people wrote the scenarios and model
-v2, we also test on configurations nobody chose. A seeded generator builds 3 namespaces with 3
-workloads each and, per namespace, picks 1–2 Roles from a pool of ten realistic RBAC rule
-templates (Secret get/list, `resourceNames`, `pods/exec` with `get` or `create`, pod creation,
-TokenRequest, impersonation, wildcards), binds them to random ServiceAccounts (occasionally a
-namespace group or a cross-namespace subject, sometimes a ClusterRoleBinding), makes each
-namespace open, default-deny or partially allowed, and adds two IRSA roles with random S3
-prefix/wildcard/Deny statements, optional role chaining and optional cloud keys stored in a
-Secret. Twenty seeds were executed exactly like the corpus.
+For one scenario, let P be the set of candidate edges a model predicts and A the set of candidate
+edges the oracle observed working.
 
-*Remediation validation.* Eleven fixes across eight scenarios, each declaring the configuration
-change, the targets it should protect and the legitimate access it must preserve. Two are
-deliberately realistic mistakes (downgrading exec to `get`; segmenting the network but keeping the
-business flow). For each fix: (1) OPA estimates the effect on the baseline graph; (2) the twin
-predicts the residual blast radius from the *remediated manifests before deployment*; (3) the fix
-is applied and every edge is attacked again. A fix is _effective_ if no intended target remains
-reachable and _operationally safe_ if all preserved access still works; the shortest observed
-paths to targets that remain reachable are what an adapting attacker would use.
+- *Precision* = |P ∩ A| / |P|: of the attack steps the model predicted, the share that really
+  worked. Low precision means false alarms.
+- *Recall* = |P ∩ A| / |A|: of the attack steps that really worked, the share the model predicted.
+  Low recall means missed attacks, which is the dangerous kind of error.
+- *F1*: the harmonic mean of precision and recall, one number that is high only if both are.
+- *Blast-radius Jaccard*: the overlap between the set of nodes the model says the attacker can
+  reach and the set the attacker really reached (1 = identical).
+- *Exact sensitive blast radius*: whether the model names exactly the sensitive Secrets and objects
+  that the attacker really reached, no more and no less. This is the question a defender actually
+  asks ("what data is at risk?"), so we treat it as the headline scenario-level result.
+- *Detection*: whether a method raises an alarm on a scenario in which an attack reached sensitive
+  data. This is how the OPA scanner and the graph models are compared.
+- *Stability*: whether an edge gets the same outcome in every repetition. Each scenario was run
+  three times from a clean lab.
+- *Error cause*: every false positive and false negative is classified automatically as an
+  _unmodelled capability_ (the model has no notion of this kind of step), a _policy-semantics_ error
+  (the model knows the step but evaluates the permission wrongly), or an _oracle-fidelity gap_ (the
+  lab disagrees with documented AWS behaviour).
 
-*Scalability.* Generated clusters of 10 to 400 workloads are evaluated on the offline twin (built
-from manifests without deploying), measuring the candidate-universe size and prediction time; the
-time an exhaustive lab validation would need is extrapolated from the measured cost per probed
-edge (0.042 s).
+Numbers are micro-averaged: edges of all scenarios are pooled before computing precision and
+recall, so a scenario with many edges weighs more than a small one.
+
+== Hand-written scenarios
+
+We wrote fifteen scenarios. Each one isolates _one_ modelling question, so that when a model gets a
+scenario wrong, we know which rule it got wrong. They are grouped in five families: RBAC permission
+rules (S01–S05), ways to move from one identity to another inside Kubernetes (S06–S09), network
+rules (S10–S12), cloud IAM rules (S13–S14), and one path that crosses from Kubernetes into the
+cloud (S15). @tab-scenarios explains each one. They replace the ten Kubernetes test cases of the
+midterm, two of which were identical and two of which (low replica counts, missing resource limits)
+concern availability rather than attack paths; the attack-related ideas of those test cases
+(excessive RBAC, lateral movement, Secret exposure, token automount, a broad NetworkPolicy) were
+rebuilt as executable scenarios.
+
+#figure(table(columns: (auto, 1.55fr, 1.6fr),
+  [ID], [What the scenario contains], [Why we picked it],
+  [S01], [The web pod's ServiceAccount is allowed to read every Secret in its namespace.],
+   [A _positive control_: an obvious mistake that every model must catch. If a model fails here, the
+    rest of its results are meaningless.],
+  [S02], [Least privilege: the web identity may read only ConfigMaps; only the API identity may read
+    the database Secret.],
+   [A _negative control_: a configuration written to look safe. It tests whether models raise false
+    alarms, and, as it turned out, whether "safe on paper" is really safe.],
+  [S03], [The web identity may read only one Secret, named in the rule (`resourceNames`); two other
+    Secrets exist.],
+   [Restricting a rule to named objects is a common hardening step. A model that ignores the names
+    over-predicts.],
+  [S04], [The same cluster-wide role is granted to a monitoring agent for the whole cluster and to
+    the web tier for one namespace only.],
+   [How far a grant reaches depends on the _type of binding_, not on the role. Getting the scope
+    wrong either misses or invents cross-namespace access.],
+  [S05], [Secret read is granted to the group "all ServiceAccounts of this namespace" instead of to a
+    named account.],
+   [Group grants are easy to overlook in reviews because no account is named; every identity in the
+    namespace silently inherits the access.],
+  [S06], [The web identity may run commands inside other pods (`pods/exec`); a debugging identity
+    holds only the `get` verb on `pods/exec`.],
+   [Exec into a pod gives the attacker that pod's identity, a classic lateral movement. The `get`
+    variant tests the common belief that it is harmless.],
+  [S07], [The web identity may create pods in the CI namespace, where a privileged deployer
+    ServiceAccount exists.],
+   [Anyone who can create a pod can make it run as any ServiceAccount of the namespace and steal its
+    token, an escalation that is invisible if one only reads direct grants.],
+  [S08], [The web identity may request tokens for one account and impersonate another.],
+   [Token minting and impersonation are two less-known ways to become another identity; each leads to
+    a different Secret.],
+  [S09], [Token automount is switched off on some pods or ServiceAccounts and switched back on at pod
+    level for one of them.],
+   [A pod only holds credentials if its token is mounted, and the pod setting overrides the
+    ServiceAccount setting. A model that assumes every pod holds a token over-predicts.],
+  [S10], [No NetworkPolicy at all: every pod can reach every pod. The API pod's identity can read
+    customer data in the cloud.],
+   [The default state of most clusters. It tests whether a model that ignores the network
+    under-estimates the blast radius.],
+  [S11], [Default-deny with port-specific exceptions: web may reach the API on port 8080 only, and
+    only the API may reach the database.],
+   [Realistic segmentation. The model must evaluate selectors and ports, and see that the database is
+    still reachable _indirectly_, through the API pod.],
+  [S12], [A payments namespace accepts traffic from every namespace labelled `team=platform`; a guest
+    namespace blocks all outgoing traffic.],
+   [Namespace-wide allow rules are broad by nature, and outgoing (egress) rules are often forgotten
+    by models that only look at incoming traffic. Adapted from a midterm test case.],
+  [S13], [The web pod's cloud role reads a public bucket and may assume the API role, which reads the
+    sensitive bucket.],
+   [The original scenario of our proposal. Each policy looks reasonable on its own; only the
+    two-step chain is dangerous.],
+  [S14], [Several AWS policy subtleties: a role that the identity may assume but that does not trust
+    it, an explicit Deny on one prefix, `Resource: "*"`, and `NotAction`.],
+   [These are the AWS evaluation rules that a literal, word-for-word reading gets wrong in both
+    directions (false alarms and misses).],
+  [S15], [A Kubernetes Secret readable by the web identity holds the access keys of an AWS user who
+    can download production database backups.],
+   [Credentials stored in Secrets are a common real-world bridge from a cluster into the cloud; a model
+    must connect the two layers to see it.],
+), caption: [Hand-written scenarios. Each has an ATT&CK mapping and a STIX bundle. Terms: a
+_ServiceAccount_ is a Kubernetes identity used by pods; a _Role_ lists permissions and a _binding_
+grants them to an identity; a _NetworkPolicy_ restricts which pods may connect to which.]) <tab-scenarios>
+
+We never write the expected outcome of a scenario: the oracle measures it. This matters because a
+hand-written expectation would only test whether the model agrees with its authors.
+
+== Random configurations (generalization)
+
+The same people wrote the scenarios and model v2, so the scenarios could, without intending it,
+contain only the cases v2 handles. To check this, a seeded generator builds configurations that
+nobody chose. Each one has 3 namespaces with 3 workloads each, and then, at random:
+
++ per namespace, one or two Roles drawn from a pool of ten realistic RBAC rule templates (Secret
+  get/list, `resourceNames`, `pods/exec` with `get` or `create`, pod creation, TokenRequest,
+  impersonation, wildcards);
++ bindings of these Roles to random ServiceAccounts, occasionally to a whole namespace group, to an
+  account of another namespace, or through a cluster-wide binding;
++ a network posture per namespace: open, default-deny, or partially allowed;
++ two IRSA cloud roles with random S3 permissions (prefixes, wildcards, Deny statements), optional
+  role chaining, and optional cloud keys stored in a Secret.
+
+Twenty seeds were deployed and attacked exactly like the hand-written scenarios.
+
+== Remediation validation
+
+A security tool is only useful if acting on it helps. We therefore wrote eleven fixes for eight
+scenarios. Each fix declares the configuration change, the targets it is meant to protect, and the
+legitimate access it must keep working (for example "the API pod must still read its database
+Secret"). Two fixes are deliberately realistic mistakes: downgrading exec to the "read-only" `get`
+verb, and segmenting the network while keeping the business flow open. Each fix goes through
+three steps:
+
++ *OPA estimate.* The OPA what-if engine removes the edges the fix should block from the original
+  graph and recomputes the blast radius.
++ *Twin prediction before deployment.* The twin builds the graph from the _fixed manifests_, without
+  deploying them, and predicts the residual blast radius.
++ *Measurement.* The fix is applied to the lab and every candidate edge is attacked again.
+
+A fix is *effective* if no intended target is reachable afterwards, and *operationally safe* if all
+the declared legitimate access still works. When a target remains reachable, the shortest path the
+oracle observed to it is the path an attacker who adapts to the fix would take.
+
+== Scalability
+
+Generated clusters of 10 to 400 workloads are evaluated on the _offline_ twin, which builds its
+graph from manifests without deploying anything. We measure the size of the candidate universe and
+the prediction time of each model. The time an exhaustive lab validation would need is extrapolated
+from the measured cost of probing one edge in the lab (0.042 s on average).
 
 // ------------------------------------------------------------------ 6
 = Results
@@ -441,7 +660,53 @@ ServiceAccount cannot read any Secret, yet the flat network lets the compromised
 API pod, whose ServiceAccount legitimately reads the database Secret. Identity-only models declare
 S02 safe; v3 predicts the observed blast radius exactly, in S02 and in all 14 other scenarios.
 
-== Discovered behaviour: `get` on `pods/exec` executes commands
+== Reading one scenario: S15, from a web pod to database backups <sec-walk>
+
+To make the numbers concrete, this section follows one scenario from configuration to score.
+S15 is the chain shown on the first slide of our presentation, and it touches both layers.
+
+*The configuration.* In namespace `s15-app`, the web pod runs as `web-sa`. A Role lets `web-sa`
+`get` exactly one Secret, `ci-aws-credentials` (the rule names it in `resourceNames`); a second
+Secret, `app-config`, exists but is not granted. `ci-aws-credentials` holds the access keys of an
+AWS user, `s15-ci-deployer`, whose identity policy allows downloading objects from two buckets:
+`s15-artifacts` (build artifacts) and `s15-prod-db-backups`, which is tagged sensitive.
+
+*The candidate universe.* From the inventory, the harness lists 8 possible attack edges for this
+scenario. @tab-walk shows them with what the oracle observed and what each model predicted.
+
+#figure(table(columns: (1.9fr, auto, auto, auto, auto, 1.5fr),
+  [Candidate edge], [Lab], [v1], [v2], [v3], [How the lab decided],
+  [web pod → holds token of `web-sa`], [*works*], [yes], [yes], [yes], [token found mounted in the running pod],
+  [`web-sa` → reads Secret `ci-aws-credentials`], [*works*], [yes], [yes], [yes], [API server answered 200 with web-sa's token],
+  [`web-sa` → reads Secret `app-config`], [fails], [_yes_], [no], [no], [API server answered 403],
+  [`web-sa` → exec into the web pod], [fails], [no], [no], [no], [authorization refused],
+  [Secret `ci-aws-credentials` → logs in as `s15-ci-deployer`], [*works*], [_no_], [yes], [yes], [the stored keys authenticate in the sandbox],
+  [Secret `app-config` → logs in as `s15-ci-deployer`], [fails], [no], [no], [no], [the Secret holds no keys],
+  [`s15-ci-deployer` → downloads build artifact], [*works*], [_no_], [yes], [yes], [`GetObject` allowed],
+  [`s15-ci-deployer` → downloads DB backup (sensitive)], [*works*], [_no_], [yes], [yes], [`GetObject` allowed],
+), caption: [All candidate edges of S15 (run `ci-kind`). Italic entries are model errors.]) <tab-walk>
+
+*Scoring v1.* v1 predicts three edges. Two are right (the token and the Secret read), one is wrong:
+it reads the Role literally as "web-sa may get Secrets" and ignores `resourceNames`, so it also
+predicts the read of `app-config` (a _policy-semantics_ false positive). It misses three edges: it
+has no notion that a Secret can hold cloud keys (an _unmodelled capability_), and because it does
+not model IAM users, it cannot follow the user's S3 permissions (two _policy-semantics_ misses).
+So v1 has precision 2/3 = 0.67 and recall 2/5 = 0.40. Most importantly, its sensitive blast radius
+is wrong in both directions: it claims `app-config` is exposed (it is not) and does not see that
+the *database backups* are (they are).
+
+*Scoring v2 and v3.* Both predict exactly the five edges that worked: precision 1.00, recall 1.00,
+and the exact sensitive blast radius {`ci-aws-credentials`, the database backup}. v3 gives the
+same answer as v2 because this scenario has a single pod, so the network adds nothing.
+
+*What a defender learns.* The scanner flags this scenario too (`secret-cloud-credentials`), but
+only v2 and v3 say what the problem leads to, in four steps: web pod → `web-sa` token → Secret with
+cloud keys → AWS user → production backups. The fix that works (S15-R1, remove the keys from the
+cluster) cuts the chain at its source; @sec-remediation shows that the twin predicted its effect
+correctly before it was applied. The same table, for every scenario, is in the run's
+`edges.json`, and the dashboard draws it as a graph with correct, false and missed edges.
+
+== Discovered behaviour: `get` on `pods/exec` executes commands <sec-exec>
 
 v3's only three misses are in S06: a ServiceAccount whose Role allows only `get` on `pods/exec`
 passes authorization for exec, because WebSocket-based exec is an HTTP GET (the probe received
@@ -449,9 +714,9 @@ passes authorization for exec, because WebSocket-based exec is an HTTP GET (the 
 was refused). The usual rule "exec needs `create`" — implemented by our model, by the scanner's
 `rbac-pod-exec` check and by much documentation — is therefore insufficient on Kubernetes 1.33. We
 deliberately did not patch v2 after discovering this, so that it is reported as a finding rather
-than tuned away; the same edges reappear on their own in the random configurations (§6.6).
+than tuned away; the same edges reappear on their own in the random configurations (@sec-gen).
 
-== Isolated-misconfiguration scanner vs. attack-path prediction
+== Isolated-misconfiguration scanner vs. attack-path prediction <sec-scanner>
 
 #figure(table(columns: (1.6fr, auto, auto, auto, auto, auto),
   [Method (scenario level)], [TP], [FP], [FN], [Precision], [Recall],
@@ -469,7 +734,7 @@ With all rules on, the scanner flags every scenario but cannot prioritize: it ra
 reasonable and only the chain is dangerous. v3 detects all 14 with no false alarm and explains each
 with a concrete path.
 
-== Remediation, operational safety and attacker adaptation
+== Remediation, operational safety and attacker adaptation <sec-remediation>
 
 #figure(table(columns: (auto, 2.2fr, auto, auto, auto),
   [Fix], [Change], [Effective], [Safe], [Twin correct],
@@ -495,21 +760,50 @@ S13-R1 the surviving path is web → `connect:8080` api → api-sa token → IRS
 `customers.csv`. Network segmentation that keeps the business flow (S10-R1, S12-R1) fails for the
 same reason in reverse. Without the network layer (control-plane run), 6 of the 8 identity fixes
 look effective — an operator using an identity-only twin would ship fixes that do not work. Two
-fixes fail even there: the "read-only exec" downgrade (S06-R1, the finding of §6.2) and S14-R1,
+fixes fail even there: the "read-only exec" downgrade (S06-R1, the finding of @sec-exec) and S14-R1,
 where a parallel direct grant keeps the target reachable.
 
-== Generalization to random configurations
+== Generalization to random configurations <sec-gen>
 
 #figure(image("figures/fig-generalization.svg", width: 88%),
   caption: [Edge-level F1 on the hand-written corpus and on 20 random configurations (14,308 measured
   edges).]) <fig-generalization>
 
-The ranking holds on configurations nobody hand-wrote: v3 reaches precision 0.99, recall 0.93 and
-an exactly correct sensitive blast radius in 20/20 configurations. It makes no new _kind_ of
-error: all 105 misses are the `get pods/exec` behaviour (here produced by a random wildcard Role
-`resources: ["*"], verbs: ["get"]`), and all 10 false positives are role assumptions where the
-trust policy names the caller but no identity policy grants it — allowed by AWS, refused by the
-sandbox, and labelled as an oracle-fidelity gap by the self-test.
+#figure(table(columns: (auto, auto, auto, auto, auto, auto),
+  [Model], [Precision], [Recall], [F1], [Blast-radius Jaccard], [Exact sensitive blast radius],
+  [v1], [0.78], [0.20], [0.32], [0.17], [4 / 20],
+  [v2], [0.98], [0.32], [0.48], [0.25], [8 / 20],
+  [v3], [0.99], [0.93], [0.96], [0.95], [20 / 20],
+), caption: [Random configurations: 20 seeds, 14,308 candidate edges, 1,424 of them observed working
+(864 network, 457 Kubernetes, 103 cloud).]) <tab-gen>
+
+The random configurations are a much larger and harder test than the corpus: 14,308 measured
+candidate edges instead of 443, and 1,424 attack steps that really work instead of 125. Three
+results stand out.
+
++ *The ranking of the models is the same, and the gap is wider.* v1 and v2 lose even more recall
+  than on the corpus (0.20 and 0.32), because random clusters have many more pods and therefore many
+  more network paths: 864 of the 1,424 working steps are pod-to-pod connections, which only v3 sees.
+  v3 keeps precision 0.99 and recall 0.93, and names the exact sensitive data at risk in all 20
+  configurations.
++ *v3 makes no new kind of error.* Its 105 misses are all the same behaviour found in S06 (`get` on
+  `pods/exec` allows exec), produced here by a random wildcard Role `resources: ["*"], verbs:
+  ["get"]` that grants `get` on every subresource. Its 10 false positives are all the same lab gap of
+  the self-test (a trust policy that names the caller without an identity grant): AWS allows these
+  steps, the sandbox refuses them. In other words, every v3 error on configurations we did not
+  design traces back to one of two causes we had already identified on the configurations we did.
++ *Random but realistic rules create many hidden paths.* Each configuration combines only a few
+  ordinary building blocks, yet the 20 small clusters contain on average 71 working attack steps
+  each, most of them indirect. This is what human error looks like at scale: no single rule is
+  outrageous, but their combinations are.
+
+*Why this matters for detection.* Because the accuracy holds on configurations nobody tuned the
+model for, the twin can be used where scenarios do not exist: on any new configuration, for
+example in a pull request before it is deployed, to list the paths a reviewer would not see by
+reading the change. Compared with a rule that flags objects one by one, it answers the question a
+reviewer needs answered ("does this change make the backups reachable from the internet-facing
+pod?") and shows the path as evidence. Whether this still holds on real, much larger clusters is
+discussed in @sec-limits.
 
 == Scalability
 
@@ -534,68 +828,216 @@ under 0.01 s to predict and 0.8 s to probe.
 // ------------------------------------------------------------------ 7
 = Discussion
 
-*Answer to the research question.* Yes — within the modelled attack surface, a graph generated
-from live configuration predicted the executed attack edges with precision 1.00 and recall 0.98,
-and the sensitive blast radius exactly in every scenario, on hand-written and random
-configurations alike. Its accuracy breaks down in three identifiable places:
-(1) *permission semantics* — a literal matcher (v1) is wrong on a third of the observed edges;
-(2) *the network layer* — identity-only models miss a large share of the real blast radius
-(recall 0.62 for v2), and the network edges are what make "safe" configurations unsafe; and
-(3) *undocumented platform behaviour* — `get pods/exec`. A fourth limit concerns the lab rather
-than the model: three AWS semantics the sandbox does not reproduce.
+== Answer to the research question
 
-*Sub-questions.* (1) Semantics, not traversal, dominates: all three models share the same
-breadth-first search, yet F1 rises from 0.57 to 0.76 through semantics alone. (2) The network layer
-materially changes the blast radius: v2 → v3 raises recall from 0.62 to 0.98 and the number of
-exactly predicted blast radii from 11 to 15. (3) Path prediction beats isolated checks on both
-noise and coverage. (4) The twin's _pre-deployment_ prediction of a fix was correct 11/11 times,
-and that is exactly what exposes ineffective fixes before they ship. (5) Accuracy generalizes;
-prediction scales, exhaustive validation does not.
+*Yes, within the attack surface we modelled.* A graph generated automatically from live
+configuration predicted the attack steps that really worked with precision 1.00 and recall 0.98,
+and named exactly the sensitive data at risk in all 15 hand-written scenarios and all 20 random
+ones. But this is true only of v3. The interesting part of the answer is _where_ the accuracy
+breaks down, and the three models make it visible:
 
-*Operational safety and adaptation.* The remediation results show why a response must be checked
-against the whole graph: removing one edge (the one a scanner or an analyst points at) often
-leaves a parallel path, and the attacker does not need to be clever to find it — the shortest
-surviving path is usually one hop through a workload that legitimately holds the access. The
-safest fixes we measured remove the _privilege at its source_ (S07-R1, S10-R2, S15-R1) rather than
-one route to it.
++ *Permission semantics.* A model that reads permissions word for word (v1) is wrong on a large
+  share of the steps: it ignores rule restrictions such as `resourceNames`, group grants, token
+  settings, trust policies and Deny statements, and it has no notion of exec, pod creation, token
+  minting or impersonation. Fixing this (v2) removes every false alarm.
++ *The network.* A model that knows permissions perfectly but not the network (v2) still misses
+  more than a third of the real attack steps (recall 0.62), and on random clusters more than two
+  thirds. These missing steps are not minor: they are what makes the "least-privilege"
+  configuration S02 unsafe.
++ *Undocumented platform behaviour.* After both fixes, the only remaining misses come from a
+  behaviour that the model, a CIS-style scanner and much of the documentation all get wrong: `get`
+  on `pods/exec` is enough to execute commands (@sec-exec).
 
-*Threats to validity.* _Author bias_: v2 and the scenarios share authors; the random
-configurations and the `get pods/exec` miss (left unpatched) mitigate this, and a corpus written
-by someone else would be stronger. _Lab fidelity_: moto is a model of AWS; the self-test bounds
-the gaps, but Condition keys and resource policies would need real AWS. _Authorization vs.
-execution_: `exec` is observed at the authorization layer, not by running commands through the
-WebSocket. _Network-to-compromise_: reachable services are assumed exploitable. _Scale_: scenarios
-have 1–4 workloads; real clusters add aggregated roles and many more bindings.
+A fourth limit is not in the model but in the lab: three AWS features that the sandbox does not
+reproduce (@sec-limits).
+
+== The sub-questions
+
++ *Semantics versus graph search.* Semantics dominates. All three models use the same
+  breadth-first search; only what they know about permissions and the network differs. F1 rises
+  from 0.57 to 0.76 through semantics alone, and to 0.99 with the network. The search itself was
+  never the source of an error.
++ *The network layer.* Adding NetworkPolicy reachability changes the blast radius substantially:
+  recall goes from 0.62 to 0.98, and the number of scenarios with an exactly correct sensitive
+  blast radius from 11 to 15. Identity modelling alone is not sufficient.
++ *Paths versus isolated findings.* Path prediction is better on both noise and coverage. With all
+  rules, the scanner flags every scenario (including the one without a real path) and buries the
+  signal in 59 findings, 31 of them the same token warning. With severe rules only, it misses 6 of
+  the 14 dangerous scenarios, for example the role chain of S13 where each policy looks reasonable.
+  v3 flags exactly the 14 dangerous scenarios and gives the path for each.
++ *Response.* The twin predicted the effect of all 11 fixes from the fixed configuration before
+  deployment. This is what makes it useful for response: it exposed, before shipping, the 7 fixes
+  that an attacker could route around.
++ *Generalization and scale.* Accuracy holds on random configurations with no new kind of error.
+  Prediction stays fast (11 s for 400 workloads), but exhaustive validation does not scale.
+
+== What the remediation results teach
+
+The remediation experiment shows why a fix must be checked against the whole graph, not only
+against the finding that motivated it. Removing one edge, the one a scanner or an analyst points
+at, often leaves a parallel path, and the attacker does not need to be clever to find it: in most
+of our cases, the surviving path is a single network hop to a workload that _legitimately_ holds
+the access. Two patterns emerge:
+
+- Fixes that remove the *privilege at its source* worked: removing pod creation from the web tier
+  (S07-R1), giving the API tier a least-privilege cloud role (S10-R2), removing cloud keys from the
+  cluster (S15-R1).
+- Fixes that remove *one route* to a privilege failed whenever another route existed: identity
+  fixes on a flat network, and network segmentation that kept the business flow open.
+
+An identity-only twin would have been actively misleading here: without the network layer, 6 of
+the 8 identity fixes look effective, so an operator would ship them believing the problem solved.
 
 // ------------------------------------------------------------------ 8
-= Future work
+= Limitations <sec-limits>
 
-*Caldera as a second, autonomous oracle.* MITRE Caldera @caldera (suggested by the instructor) is
-designed but deliberately not built yet (`CALDERA.md`). A `twin` Caldera plugin would provide one
-ability per capability in @tab-attack (e.g. `read_secret` runs `kubectl --token=… get secret`, `exec`
-spreads a new Sandcat agent into the target pod, `assume` calls `aws sts assume-role`), tagged with
-the same ATT&CK techniques. The twin would export each predicted path as a Caldera adversary
-profile and fact source, run the operation through the Caldera REST API from an agent in the
-compromised pod, and import the operation report back into the same metrics. This enables
-end-to-end path execution, autonomous discovery without being told the path, and a stronger
-adaptation experiment (re-running the adversary after each fix). It complements rather than
-replaces the current oracle, which is the only one that can produce exhaustive _negative_ ground
-truth. Other directions: a held-out corpus written by people who did not write the model;
-sampling-based validation for large clusters; enforcing validated controls with OPA Gatekeeper;
-and repeating the cloud experiment on a real AWS account for the semantics the sandbox cannot
-reproduce.
+The results above are strong, but they hold for a lab that we built and for an attack surface that
+we chose. This section lists what the lab does not contain, what the ground truth cannot judge,
+and what would be needed to use the twin on a real deployment.
+
+== What our environment does not simulate
+
+*On the Kubernetes side:*
+- *Node-level attacks.* Container escapes, privileged pods, `hostPath` mounts, the kubelet API and
+  node credentials are outside the model. On a real cluster, a privileged pod is often the shortest
+  path to everything.
+- *Vulnerabilities.* We assume that a reachable network service can be exploited (ATT&CK T1210)
+  and do not model CVEs. This over-estimates network edges where services are not vulnerable; a
+  vulnerability layer in the style of MulVAL @ou2006mulval would refine it.
+- *Admission control and policy engines.* Only Kubernetes' default admission runs. Pod Security
+  Admission, OPA Gatekeeper or Kyverno could block pod creation edges that we count as working.
+- *Real applications and size.* Workloads are `busybox` containers, scenarios have one to four
+  workloads, and there are no Ingresses, service meshes, operators or custom resources. We did not
+  test aggregated ClusterRoles or CNI plugins other than kind's (for example Calico or Cilium
+  policies at layer 7).
+- *Exec is observed at the authorization layer.* The oracle confirms that the API server accepts
+  the exec request; it does not run a command over the WebSocket.
+
+*On the cloud side:*
+- *A sandbox, not AWS.* moto implements identity and trust policies but, as the self-test shows,
+  not condition keys, bucket policies or the same-account trust rule. Our ground truth therefore
+  cannot judge any model on these features, and they are common in real accounts (conditions on
+  MFA, source network or tags; bucket policies on shared data).
+- *Services and boundaries.* Only IAM, STS and S3 are simulated. Service control policies,
+  permission boundaries, session policies, KMS key policies, cross-account access, Secrets Manager,
+  Lambda and EC2 are not.
+- *Workload identity is given, not attacked.* The mapping of a ServiceAccount to a cloud role
+  (IRSA) is a structural edge provided by the lab; we do not reproduce the EKS token exchange
+  (`AssumeRoleWithWebIdentity`), EKS Pod Identity, or the node's instance role reachable through the
+  metadata service, which is a frequent real-world path from any pod into the cloud.
+- *One direction only.* We follow paths from Kubernetes into the cloud, not from cloud identities
+  back into the cluster (for example an IAM role mapped to cluster-admin through EKS access entries).
+
+== The oracle-fidelity failures
+
+The three failed self-test checks (Appendix B) are limitations of the ground truth, not errors of
+the model, but they matter in different ways:
+
++ *Conditions ignored (sandbox more permissive than AWS).* If a scenario used conditions, the lab
+  would report some steps as working that AWS would refuse. v2 also treats conditions
+  over-approximately (a conditional Allow is assumed to apply), so on such policies the twin would
+  likely over-predict, and our lab could not catch it.
++ *Bucket policies ignored (sandbox stricter).* Access granted only by a bucket policy would be
+  reported as impossible. We do not model bucket policies in v2 either, so a real account with such
+  grants would show misses that our experiment cannot measure.
++ *Same-account trust (sandbox stricter).* This case appears in the random configurations and is
+  responsible for all 10 false positives of v3 there. It is labelled `oracle-fidelity-gap`, and we
+  count it against the model anyway, so the reported precision is, if anything, slightly
+  pessimistic.
+
+We kept these checks in every run instead of removing them because they state exactly where the
+ground truth stops being trustworthy. The only way to remove the limitation is to repeat the cloud
+part on a real AWS account.
+
+== Would this work on a real Kubernetes deployment?
+
+*Prediction: yes, with caveats.* The collector uses only read APIs (RBAC objects, pods,
+NetworkPolicies, Secret metadata, IAM and S3 configuration), never Secret values, and prediction is
+fast. It could run against a production cluster with a read-only account, or on manifests in CI
+before deployment, which is how the remediation experiment already uses it. The caveats are the
+attack surface listed above: a real cluster has node-level paths, admission policies, conditional
+IAM policies and workload-identity mechanisms that the twin does not model, so it would miss real
+paths there.
+
+*Validation: not as we did it.* The oracle _attacks_: it reads Secrets, creates pods (in dry-run),
+assumes roles and opens connections with stolen credentials. That is acceptable in a lab and
+unacceptable on production. In a real deployment, validation would run on a staging copy of the
+configuration, or on a sample of edges with harmless probes (for example the Kubernetes
+`SelfSubjectAccessReview` API, which asks "may I?" without doing it).
+
+*Scale and human error.* Real clusters have thousands of workloads, ServiceAccounts and bindings,
+changed every day by many people. Two effects follow from our scale experiment:
+
+- The candidate universe grows quadratically (1.2 million candidate edges at 400 workloads), so
+  exhaustive validation, which takes about 14 hours at that size, is impossible at thousands of
+  workloads. Ground truth at scale must be sampled, and the precision and recall we report would
+  then come with confidence intervals rather than exact counts.
+- Prediction is still cheap (seconds), but its value depends on the completeness of the model.
+  Every unusual construct that someone adds by hand (an aggregated role, a custom admission
+  webhook, a conditional policy) is a place where the twin may be silently wrong. The random
+  configurations show the opposite risk too: ordinary mistakes combine into many paths, so the
+  output on a large cluster may be hundreds of paths, which needs ranking to be actionable.
+
+*Relation to existing tools.* Mature tools already compute attack paths at production scale:
+KubeHound @kubehound for Kubernetes, PMapper @pmapper and Cartography @cartography for AWS,
+BloodHound @bloodhound for identity systems. They cover more resource types than our twin, but none
+of them reports how often its paths are correct. Our contribution is therefore not a replacement
+for them but a _method_: the candidate universe, the oracle and the metrics could be applied to
+their output in the same way, and the `get pods/exec` finding is a concrete error that such tools
+can check for.
+
+== Author bias
+
+The same three people wrote the scenarios, model v2 and the oracle. The random configurations, and
+the decision to leave the `get pods/exec` miss unpatched, reduce this bias, but a corpus written by
+people who did not write the model would be a stronger test.
+
+== Caldera: designed, not built
+
+MITRE Caldera @caldera, suggested by the instructor, is an automated adversary-emulation platform:
+an agent placed on a machine runs "abilities" (small attack commands) chained into an adversary
+profile. We designed its integration (`experimentation/CALDERA.md`) but did not build it, so that
+the core experiment could be finished and measured first. The plan:
+
++ a `twin` Caldera plugin with one ability per capability of @tab-attack, tagged with the same
+  ATT&CK techniques (for example `read_secret` runs `kubectl --token=… get secret`, `exec` starts a
+  new Caldera agent inside the target pod, `assume` calls `aws sts assume-role`);
++ the twin exports each predicted path as a Caldera adversary profile and fact source;
++ the operation is run through Caldera's REST API from an agent in the compromised pod;
++ Caldera's operation report is imported back into the same metrics.
+
+This would add what our oracle does not do: execute whole paths end to end as a real attacker would,
+discover paths autonomously without being told them, and re-run an adapting adversary after each
+fix. It would complement rather than replace the current oracle, which is the only one of the two
+that tests _every_ candidate step and can therefore measure missed attacks.
 
 // ------------------------------------------------------------------ 9
+= Future work
+
+- Repeat the cloud experiment on a real AWS account for conditions, bucket policies and
+  same-account trust, and extend v2 to evaluate them.
+- Add node-level paths (privileged pods, `hostPath`, the node's instance role) and a vulnerability
+  layer for network edges.
+- Build the Caldera integration described above.
+- Replace exhaustive validation by sampling with confidence intervals, so that the method can be
+  applied to clusters of realistic size.
+- Rank paths (by length, by required privileges) so that large outputs stay actionable.
+- Enforce validated controls with OPA Gatekeeper, closing the loop from prediction to prevention.
+- Ask people outside the group to write a held-out scenario corpus.
+
+// ------------------------------------------------------------------ 10
 = Conclusion
 
 We set out to measure, not just draw, a cloud security digital twin. Generated automatically from
-live configuration and validated against every executable attack step in a Kubernetes + AWS lab,
-the twin predicted attack paths and blast radius almost perfectly once it modelled permission
-semantics and the network together — and each of its remaining errors traces to a specific,
-explainable cause. The same twin predicted, before deployment, which of eleven fixes would
-actually work, exposing seven that an attacker could route around. The main lesson for defenders
-is that blast radius is a property of the whole graph: identity, permissions _and_ network, checked
-against reality.
+live configuration and checked against every executable attack step in a Kubernetes and AWS lab,
+the twin predicted attack paths and the data at risk almost perfectly once it modelled permission
+semantics and the network together, and each of its remaining errors traces to a specific,
+explainable cause. The same twin predicted, before deployment, which of eleven fixes would actually
+work, and exposed seven that an attacker could route around. The main lesson for defenders is that
+blast radius is a property of the whole graph (identities, permissions _and_ network) and that a
+model of it is only as trustworthy as the evidence it has been checked against. The main lesson for
+the method is that the lab must be checked too: our own sandbox disagreed with AWS on three points,
+and saying so is part of the result.
 
 #bibliography("references.yml", style: "ieee", title: "References")
 
@@ -638,6 +1080,13 @@ change to the harness (`.github/workflows/experiment.yml`). Figures in this repo
   [trust-named-only], [same-account trust names the caller; no identity permission], [allow], [*deny*],
 )
 #text(8.5pt)[\* after the two compatibility patches in `code/twin/moto_server.py`.]
+
+Each row is one request sent to the sandbox before every run; "AWS" is the answer documented by
+AWS and "Sandbox" the answer observed. The three rows in italics disagree: the sandbox ignores
+condition keys (more permissive than AWS), ignores bucket policies, and requires an identity grant
+for same-account trust (both stricter than AWS). No hand-written scenario uses these features; how
+they affect the random configurations, and why they are a limitation, is explained in
+@sec-limits.
 
 = Repository map
 

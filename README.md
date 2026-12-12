@@ -85,7 +85,7 @@ no pods, so no network probes) reproduces the identity-layer numbers exactly.
 
 ## Deliverables
 
-- **Report:** [`report/report.pdf`](report/report.pdf) (Typst source in [`report/source/`](report/source/))
+- **Report:** [`report/final-report.pdf`](report/final-report.pdf) (Typst source in [`report/source/`](report/source/))
 - **Presentation:** [`presentation/`](presentation/) (slide source in [`presentation/source/`](presentation/source/))
 - **Reproduction:** [`instructions/README.md`](instructions/README.md)
 
@@ -95,7 +95,7 @@ no pods, so no network probes) reproduces the identity-layer numbers exactly.
 ├── README.md
 ├── report/
 │   ├── source/            Typst source, bibliography, figure script
-│   ├── report.pdf
+│   ├── final-report.pdf
 │   └── midterm/           midterm report
 ├── presentation/
 │   ├── source/            slide source
@@ -145,7 +145,7 @@ to `experimentation/results/ci-kind/`.
 | STIX 2.1 + Attack Flow export | Done |
 | Results dashboard | Done |
 | Full-lab (kind) results incl. network scenarios | Done (CI, `results/ci-kind`) |
-| Report | Done ([`report/report.pdf`](report/report.pdf)) |
+| Report | Done ([`report/final-report.pdf`](report/final-report.pdf)) |
 | Presentation | Slides done; PDF export in [`presentation/`](presentation/) |
 | Caldera adversary emulation | Designed ([`CALDERA.md`](experimentation/CALDERA.md)), future work |
 
