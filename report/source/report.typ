@@ -7,7 +7,7 @@
 #set page(paper: "us-letter", margin: (x: 2.2cm, y: 2.3cm), numbering: "1",
   header: context { if counter(page).get().first() > 1 [
     #set text(8pt, fill: luma(110))
-    Cloud Security Digital Twin #h(1fr) INFS676 Cloud Security and Virtualization — Research Project
+    Cloud Security Digital Twin #h(1fr) INFS676 Cloud Security and Virtualization · Research Project
   ] })
 #set text(font: ("Libertinus Serif", "DejaVu Serif"), size: 10.5pt, lang: "en")
 #set par(justify: true, leading: 0.62em, spacing: 0.95em)
@@ -34,10 +34,10 @@
   #v(1.2cm)
   #text(19pt, weight: "bold")[Cloud Security Digital Twin] \
   #v(0.15em)
-  #text(13pt)[Predicting Attack Paths in a Simulated Cloud Environment — \ and Measuring How Often the Predictions Are Right]
+  #text(13pt)[Predicting Attack Paths in a Simulated Cloud Environment, \ and Measuring How Often the Predictions Are Right]
   #v(0.8em)
   Abd Alwahed Haj Omar · Avner Sehayek · Dallas Thompson \
-  #text(9.5pt, fill: luma(90))[INFS676 Cloud Security and Virtualization — Research Project · 29 November 2026] \
+  #text(9.5pt, fill: luma(90))[INFS676 Cloud Security and Virtualization · Research Project · 12 December 2026] \
   #text(9.5pt)[Repository: #link("https://github.com/Abdoul111/INFS-676-project")[github.com/Abdoul111/INFS-676-project]]
   #v(0.6em)
 ]
@@ -58,12 +58,12 @@
   sensitive blast radius in 15 of 15 scenarios*. The same ranking holds on 20 randomly generated
   configurations nobody hand-wrote (F1 0.32 / 0.48 / 0.96). Prediction accuracy breaks down in
   three places: permission _semantics_ (where v1 fails), the _network layer_ (where identity-only
-  models fail), and one undocumented behaviour we discovered — on Kubernetes 1.33, the `get` verb
+  models fail), and one undocumented behaviour we discovered: on Kubernetes 1.33, the `get` verb
   on `pods/exec` is enough to execute commands in a pod.
 
   We also validated 11 remediations end to end: the twin predicted the residual blast radius of
   every fix *before deployment* (11/11), every fix kept legitimate access, but only 4 removed all
-  intended targets — in 7 cases an attacker adapts through a path that survives the fix. A
+  intended targets. In 7 cases an attacker adapts through a path that survives the fix. A
   CIS-style scanner built with Open Policy Agent raised 59 findings but, restricted to severe
   rules, detected only 8 of 14 scenarios with a real attack path. All results are reproducible
   with one command and are re-generated automatically in CI.
@@ -72,8 +72,8 @@
 // ------------------------------------------------------------------ 1
 = Introduction
 
-In cloud computing, a single compromised component — a web server, a user credential, a storage
-bucket — can create a cascade of security failures. The question that matters to defenders is
+In cloud computing, a single compromised component (a web server, a user credential, a storage
+bucket) can create a cascade of security failures. The question that matters to defenders is
 not "is this component secure?" but *"if this component is breached, how far can an attacker go,
 and what can they reach next?"*
 
@@ -82,27 +82,31 @@ Digital Twin*: a prototype that models a cloud environment as a graph of identit
 workloads and network paths, and uses that graph to predict the blast radius of a compromised
 workload before an attacker gets there. It also proposed the part that we consider the actual
 research contribution: _the core contribution is not the act of drawing a graph, but the
-empirical validation of its predictive power_ — reporting both the successful predictions and the
+empirical validation of its predictive power_, reporting both the successful predictions and the
 cases where the model is wrong. This report delivers on that plan.
 
 == Research question
 
-#note[
-  *Can a security graph, automatically generated from a cloud environment's live configuration,
-  accurately predict the attack paths and blast radius of a compromised workload, and where does
-  its predictive accuracy break down?*
+Our main question is the one from the proposal:
 
-  + *Semantics vs. traversal* — how much of the accuracy depends on modelling RBAC/IAM evaluation
-    semantics correctly, rather than on the graph search?
-  + *Network layer* — does adding NetworkPolicy reachability to an identity graph materially
-    change the predicted blast radius?
-  + *Isolated findings vs. paths* — does path prediction detect risky configurations better than a
-    scanner that checks each misconfiguration on its own?
-  + *Response* — can the twin predict the effect of a fix before deployment, are fixes
-    operationally safe, and which paths survive for an attacker who adapts?
-  + *Generalization and scale* — does accuracy hold on configurations nobody hand-wrote, and how
-    does the cost grow with cluster size?
+#note[
+  *Can a security graph, generated automatically from a cloud environment's live configuration,
+  predict the attack paths and blast radius of a compromised workload, and where does its accuracy
+  break down?*
 ]
+
+To answer it, we split it into five smaller questions, each tied to one experiment:
+
++ When the graph is wrong, is it because the permission rules (Kubernetes RBAC, AWS IAM) were
+  evaluated wrongly, or because of the way the graph is searched?
++ Does adding the network, meaning which pods can actually talk to each other under the
+  NetworkPolicies, change the predicted blast radius in a meaningful way?
++ Is predicting full attack paths better at spotting risky configurations than a scanner that looks
+  at each setting on its own?
++ Can the twin tell us what a fix will do before it is deployed? Do the fixes break legitimate
+  access, and what paths are left for an attacker who adapts?
++ Do the results still hold on configurations we did not write ourselves, and how does the cost
+  grow as the cluster gets bigger?
 
 *Environment and assumptions.* A Kubernetes cluster (kind, Kubernetes 1.33) and an AWS-compatible
 IAM/STS/S3 sandbox run locally; an attacker controls one internet-facing workload and acts only
@@ -130,8 +134,8 @@ effectiveness and operational safety; stability across repetitions; runtime.
 *Classical attack graphs.* Automated attack-graph generation predates the cloud. Sheyner et al.
 generated attack graphs by model checking @sheyner2002, and MulVAL @ou2006mulval made the approach
 scalable by encoding vulnerabilities, configuration and network topology as Datalog facts and
-deriving multi-stage attack paths. Our pipeline follows the same idea — configuration facts in,
-attack paths out — but the domain differs: MulVAL reasons about host vulnerabilities and network
+deriving multi-stage attack paths. Our pipeline follows the same idea (configuration facts in,
+attack paths out), but the domain differs: MulVAL reasons about host vulnerabilities and network
 reachability, whereas cloud-native attacks are dominated by identities and permissions, and by
 the relationship between a host (a pod) and the credentials it carries (its ServiceAccount token
 and the cloud role mapped to it).
@@ -153,7 +157,7 @@ metric tracked over time @robbins2018. KubeHound @kubehound brings attack-graph 
 Kubernetes (including pod exec and token theft), and OSAKA @osaka (ANSSI) visualizes Kubernetes
 security data in Neo4j. Configuration scanners such as Kubescape @kubescape and Prowler @prowler,
 and the CIS Kubernetes Benchmark @cis-k8s they implement, check objects _in isolation_. None of
-these tools reports how often its predicted paths are actually executable — the gap this project
+these tools reports how often its predicted paths are actually executable, and that is the gap this project
 addresses.
 
 *Digital twins for security.* Alcaraz and Lopez @alcaraz2022dt distinguish three uses of a security
@@ -166,9 +170,9 @@ missing piece is empirical validation.
 
 #figure(table(columns: (1.5fr, 1fr, 1fr, 1fr, 1fr),
   [Approach], [Domain], [Identity semantics], [Network layer], [Validated against executed attacks],
-  [MulVAL @ou2006mulval], [hosts, vulns], [—], [yes], [no (formal)],
-  [CloudLens @kazdagli2024cloudlens], [cloud IAM], [yes], [—], [no],
-  [PMapper / Cartography], [AWS], [partial], [—], [no],
+  [MulVAL @ou2006mulval], [hosts, vulns], [no], [yes], [no (formal)],
+  [CloudLens @kazdagli2024cloudlens], [cloud IAM], [yes], [no], [no],
+  [PMapper / Cartography], [AWS], [partial], [no], [no],
   [BloodHound / KubeHound / OSAKA], [AD / K8s], [yes], [partial], [no],
   [CIS scanners (Kubescape, Prowler)], [K8s / cloud], [per object], [per object], [no],
   [*This project*], [*K8s + AWS*], [*yes (v2)*], [*yes (v3)*], [*yes: every candidate edge*],
@@ -183,7 +187,7 @@ buckets tagged `classification=sensitive`. The attacker uses only documented API
 credentials available inside the compromised pod, and can chain steps: steal the pod's
 ServiceAccount token, use its RBAC permissions to read Secrets or move into other pods, assume
 cloud roles mapped to those identities, and connect to other pods over the network. A reachable
-network service is assumed exploitable (T1210) — an explicit upper-bound assumption applied
+network service is assumed exploitable (T1210). This is an explicit upper-bound assumption applied
 identically to predictions and observations.
 
 *Attack vocabulary.* Every attack step in the twin is an edge _(source, capability, target)_.
@@ -345,17 +349,17 @@ invisible.
 
 == The three models (v1, v2, v3)
 
-- *v1 — original builder.* The project's first graph builder, imported and run unchanged through an
+- *v1: original builder.* The project's first graph builder, imported and run unchanged through an
   adapter that feeds it the same input format as the original PowerShell collectors. It matches
   permission statements literally: it ignores `resourceNames`, group subjects and role trust
   policies, treats a bucket permission as access to every object, assumes every pod holds its
   token, does not model IAM users, and has no notion of exec, pod creation, token minting,
   impersonation or the network.
-- *v2 — documented semantics.* Implements the Kubernetes RBAC authorizer @k8s-rbac (binding scope,
+- *v2: documented semantics.* Implements the Kubernetes RBAC authorizer @k8s-rbac (binding scope,
   ServiceAccount/user/group subjects, subresources, `resourceNames`, token automount precedence)
   and AWS policy evaluation @aws-eval (explicit Deny, Allow, wildcards, `NotAction`, object ARNs,
   trust policies), plus the escalation capabilities above. Identity layer only.
-- *v3 — v2 plus network.* Adds Kubernetes NetworkPolicy semantics @k8s-netpol (pod and namespace
+- *v3: v2 plus network.* Adds Kubernetes NetworkPolicy semantics @k8s-netpol (pod and namespace
   selectors, ingress and egress isolation, ports) so the twin knows which pods can reach which.
 
 Comparing v1 with v2 isolates the effect of permission _semantics_ (sub-question 1); comparing v2
@@ -365,7 +369,7 @@ automatically as _unmodelled capability_, _policy semantics_, or _oracle-fidelit
 == Ground truth: what the predictions are tested against
 
 The ground truth is *what actually happened when each candidate attack step was attempted in the
-lab* — not a label written by the authors. The earlier OSAKA-based "validation lab" compared
+lab*, not a label written by the authors. The earlier OSAKA-based "validation lab" compared
 predictions with hand-written expectations, which is circular; the oracle replaces it.
 
 - *Kubernetes steps* are real requests to the Kubernetes API server carrying the _source_
@@ -644,18 +648,18 @@ three repetitions (stability 1.00 in all scenarios).
   [Layer], [v1 precision / recall], [v2 precision / recall], [v3 precision / recall],
   [Kubernetes (60 observed edges)], [0.87 / 0.75], [1.00 / 0.95], [1.00 / 0.95],
   [Cloud (20 observed edges)], [0.82 / 0.45], [1.00 / 1.00], [1.00 / 1.00],
-  [Network (45 observed edges)], [— / 0.00], [— / 0.00], [1.00 / 1.00],
+  [Network (45 observed edges)], [n/a / 0.00], [n/a / 0.00], [1.00 / 1.00],
 ), caption: [Accuracy by layer.]) <tab-layers>
 
 *Where v1 breaks down (semantics).* On the identity layers v1 makes 35 edge errors: 25 are
-_policy-semantics_ errors — ignoring `resourceNames` (S03, S15), group subjects (S05), token
-automount (S09), trust policies and prefix Denies (S14), `Resource: "*"` and IAM users — and 10
+_policy-semantics_ errors (ignoring `resourceNames` (S03, S15), group subjects (S05), token
+automount (S09), trust policies and prefix Denies (S14), `Resource: "*"` and IAM users), and 10
 are capabilities v1 does not model at all (exec, pod creation, TokenRequest, impersonation,
 cloud keys in Secrets). They are not random: each maps to one documented rule. v2 removes all of
 them.
 
 *Where v2 breaks down (network).* v2 misses all 45 pod-to-pod edges that actually work. This is
-not a minor effect: in S02 — written as the _least-privilege negative control_ — the web
+not a minor effect: in S02, which we wrote as the _least-privilege negative control_, the web
 ServiceAccount cannot read any Secret, yet the flat network lets the compromised web pod reach the
 API pod, whose ServiceAccount legitimately reads the database Secret. Identity-only models declare
 S02 safe; v3 predicts the observed blast radius exactly, in S02 and in all 14 other scenarios.
@@ -711,8 +715,8 @@ correctly before it was applied. The same table, for every scenario, is in the r
 v3's only three misses are in S06: a ServiceAccount whose Role allows only `get` on `pods/exec`
 passes authorization for exec, because WebSocket-based exec is an HTTP GET (the probe received
 `400 Upgrade request required` rather than `403 Forbidden`, while the POST form without `create`
-was refused). The usual rule "exec needs `create`" — implemented by our model, by the scanner's
-`rbac-pod-exec` check and by much documentation — is therefore insufficient on Kubernetes 1.33. We
+was refused). The usual rule "exec needs `create`", which our model, the scanner's
+`rbac-pod-exec` check and much documentation all follow, is therefore insufficient on Kubernetes 1.33. We
 deliberately did not patch v2 after discovering this, so that it is reported as a finding rather
 than tuned away; the same edges reappear on their own in the random configurations (@sec-gen).
 
@@ -730,7 +734,7 @@ than tuned away; the same edges reappear on their own in the random configuratio
 
 With all rules on, the scanner flags every scenario but cannot prioritize: it raised 59 findings,
 31 of which are the same token-automount warning. Restricted to severe rules, it misses 6 of the
-14 scenarios with a real path — notably the role chain of S13, where every individual policy looks
+14 scenarios with a real path, notably the role chain of S13, where every individual policy looks
 reasonable and only the chain is dangerous. v3 detects all 14 with no false alarm and explains each
 with a concrete path.
 
@@ -755,11 +759,11 @@ with a concrete path.
 The twin predicted the residual sensitive blast radius of *all 11 fixes before deployment*, and
 all 11 preserved the legitimate access they declared. But only 4 removed every intended target. In
 the other 7 the attacker adapts: identity fixes (S05-R1, S06-R2, S13-R1) cut their path, yet the
-flat network lets the web pod reach the API pod, which _legitimately_ holds the access — e.g. after
+flat network lets the web pod reach the API pod, which _legitimately_ holds the access. For example, after
 S13-R1 the surviving path is web → `connect:8080` api → api-sa token → IRSA api-role →
 `customers.csv`. Network segmentation that keeps the business flow (S10-R1, S12-R1) fails for the
 same reason in reverse. Without the network layer (control-plane run), 6 of the 8 identity fixes
-look effective — an operator using an identity-only twin would ship fixes that do not work. Two
+look effective, so an operator using an identity-only twin would ship fixes that do not work. Two
 fixes fail even there: the "read-only exec" downgrade (S06-R1, the finding of @sec-exec) and S14-R1,
 where a parallel direct grant keeps the target reachable.
 
@@ -819,7 +823,7 @@ discussed in @sec-limits.
   [400], [1,195,423], [0.006], [10.8], [14 h],
 ), caption: [Cost growth. Lab validation is extrapolated from 0.042 s per probed edge.]) <tab-scale>
 
-Prediction stays cheap — v3 needs 11 s for 400 workloads. The candidate space, however, grows
+Prediction stays cheap: v3 needs 11 s for 400 workloads. The candidate space, however, grows
 quadratically with the number of identities (every ServiceAccount pair is a potential pivot), so
 exhaustive validation becomes impractical beyond about 100 workloads: ground truth at scale must
 be _sampled_. In the lab itself, one scenario takes on average 1.3 s to deploy, 0.5 s to collect,
