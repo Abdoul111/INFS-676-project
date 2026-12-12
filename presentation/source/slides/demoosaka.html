@@ -1,0 +1,23 @@
+<section id="demoosaka" class="tone-2">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr-o"></x-shape>
+<x-shape kind="ellipse" class="orb orb-bl"></x-shape>
+<div class="head">
+<p class="eyebrow">Live demo 2 · OSAKA</p>
+<h2>Where we started: the same graph in OSAKA</h2>
+</div>
+<div class="demo">
+<ol class="dsteps">
+<li>Open the OSAKA dashboard, which loads our first graph into Neo4j.</li>
+<li>Show the attack-path table and the graph view for the web pod.</li>
+<li>Point out that it shows predicted paths only, with nothing to compare them against.</li>
+</ol>
+<div class="look o">
+<p class="tag o">Why we moved on</p>
+<p>OSAKA is good at exploring a Kubernetes graph, but it needs a full Neo4j stack and cannot tell us whether a predicted path really works.</p>
+<p class="code">code\archive\osaka\demo-osaka.ps1 · http://127.0.0.1:8082</p>
+</div>
+</div>
+<div class="foot"><p>Kept runnable in the repository’s archive folder; login neo4j / OsakaLocalOnly-ChangeMe</p><p>16</p></div>
+<aside>Demo script, about one minute. Before the talk, in code/archive/osaka run demo-osaka.ps1 once (the first run builds OSAKA and takes a few minutes); it opens localhost port 8082. Show the Cloud Twin dashboard: the graph and the predicted attack-path table. Make the point that it shows predictions only; there is no ground truth to compare with, which is exactly what the new dashboard adds. Transition: to wrap up.</aside>
+</section>

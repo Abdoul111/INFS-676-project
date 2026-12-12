@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parents[2] / "INFS676-project" / "results"
+RESULTS = HERE.parents[2] / "experimentation" / "results"
 MODELS = ["v1", "v2", "v3"]
 NAMES = {"v1": "v1 original builder", "v2": "v2 RBAC + IAM semantics", "v3": "v3 + network layer"}
 COLORS = {"v1": "#257de0", "v2": "#f47230", "v3": "#00b894"}  # validated categorical slots 1-3

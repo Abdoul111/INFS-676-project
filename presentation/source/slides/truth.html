@@ -1,0 +1,18 @@
+<section id="truth" class="tone-2">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr"></x-shape>
+<x-shape kind="ellipse" class="orb orb-bl"></x-shape>
+<div class="hatch-l"></div>
+<div class="head">
+<p class="eyebrow">Ground truth</p>
+<h2>We don’t guess. We try every step and record the answer.</h2>
+</div>
+<div class="flow">
+<div class="frow"><div class="fsrc"><x-icon name="Key"></x-icon><p>Kubernetes</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="fask"><p>With the web pod’s stolen token, can we read the database Secret?</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="fans"><p class="yes">200 = yes</p><p class="no">403 = no</p></div></div>
+<div class="frow"><div class="fsrc"><x-icon name="Cloud"></x-icon><p>AWS</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="fask"><p>With the web role’s keys, can we download customers.csv?</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="fans"><p class="yes">allowed</p><p class="no">denied</p></div></div>
+<div class="frow"><div class="fsrc"><x-icon name="Link"></x-icon><p>Network</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="fask"><p>From inside the web pod, can we open a connection to the API pod?</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="fans"><p class="yes">connected</p><p class="no">blocked</p></div></div>
+</div>
+<p class="say">Whatever succeeds is the ground truth. Nobody labels anything by hand, and every run gave the same answers three times out of three.</p>
+<div class="foot"><p>Cloud Security Digital Twin</p><p>10</p></div>
+<aside>Ground truth means: for every possible step, we actually try it with the attacker's credentials and record the answer. For Kubernetes, the API server answers 200 or 403. For AWS, the request is allowed or denied by the sandbox. For the network, the connection opens or is blocked. Whatever succeeds is the truth. Transition: now, what are we comparing against this truth? Three versions of the twin.</aside>
+</section>

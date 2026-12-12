@@ -1,6 +1,6 @@
 # Full experiment on a real kind cluster (pods + NetworkPolicy enforcement).
 # Runs on demand and whenever the harness or scenarios change; the results are
-# committed to INFS676-project/results/ci-kind/ and uploaded as an artifact.
+# committed to experimentation/results/ci-kind/ and uploaded as an artifact.
 name: experiment
 
 on:
@@ -12,10 +12,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "INFS676-project/twin/**"
-      - "INFS676-project/scenarios/**"
-      - "INFS676-project/scripts/pipeline/build-attack-graph.py"
-      - "INFS676-project/policies/opa/**"
+      - "code/twin/**"
+      - "experimentation/scenarios/**"
+      - "code/scripts/pipeline/build-attack-graph.py"
+      - "code/policies/opa/**"
       - ".github/workflows/experiment.yml"
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 120
     defaults:
       run:
-        working-directory: INFS676-project
+        working-directory: code
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,13 +62,13 @@ jobs:
         with:
           name: results-ci-kind
           path: |
-            INFS676-project/results/ci-kind
-            INFS676-project/results/ci-kind-generated
-            INFS676-project/results/scale
+            experimentation/results/ci-kind
+            experimentation/results/ci-kind-generated
+            experimentation/results/scale
       - name: Commit results
         run: |
           git config user.name "experiment-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add results/ci-kind results/ci-kind-generated results/scale results/index.json
+          git add ../experimentation/results/ci-kind ../experimentation/results/ci-kind-generated ../experimentation/results/scale ../experimentation/results/index.json
           git commit -m "Experiment results (kind, CI run ${{ github.run_number }})" || exit 0
           git pull --rebase origin main && git push origin HEAD:main

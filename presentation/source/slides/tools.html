@@ -1,0 +1,31 @@
+<section id="tools" class="tone-2">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr-o"></x-shape>
+<x-shape kind="ellipse" class="orb orb-br-b"></x-shape>
+<div class="head">
+<p class="eyebrow">The three tools suggested for the project</p>
+<h2>OPA is used, OSAKA was tried, Caldera is designed</h2>
+</div>
+<div class="cols-3">
+<div class="card" style="border-top:10px solid var(--blue)">
+<p class="status" style="background:var(--blue-tint);color:var(--blue-ink)">used</p>
+<h3>OPA</h3>
+<p>Open Policy Agent runs our rules in Rego. It powers the CIS-style scanner we compare against and the dashboard’s what-if controls.</p>
+<p class="code">policies/opa/</p>
+</div>
+<div class="card" style="border-top:10px solid var(--grey)">
+<p class="status" style="background:var(--grey-tint);color:var(--muted)">tried, retired</p>
+<h3>OSAKA</h3>
+<p>ANSSI’s Kubernetes security graph in Neo4j. It was our first dashboard, but it was heavy to run and could not compare predictions with real attacks.</p>
+<p class="code">code/archive/osaka/</p>
+</div>
+<div class="card" style="border-top:10px solid var(--orange)">
+<p class="status" style="background:var(--orange-tint);color:var(--orange-ink)">designed, next</p>
+<h3>Caldera</h3>
+<p>MITRE’s automatic attacker. The plan is to replay the twin’s paths as Caldera operations and attack again after every fix.</p>
+<p class="code">CALDERA.md</p>
+</div>
+</div>
+<div class="foot"><p>Caldera can show which attacks work, but not which ones fail, so it complements our ground truth rather than replacing it</p><p>14</p></div>
+<aside>The three tools the instructor suggested. OPA is fully used, for the scanner baseline and the what-if controls I will show next. OSAKA was our first visualization; we retired it, but it still runs and I will show it briefly. Caldera is designed in detail in CALDERA.md, about three to five days of work; it would add an automatic attacker that adapts, but it only tries what its planner chooses, so it cannot replace the full ground truth. Transition: let me show the dashboard and OPA live.</aside>
+</section>

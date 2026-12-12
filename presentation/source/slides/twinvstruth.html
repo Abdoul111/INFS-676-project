@@ -1,0 +1,39 @@
+<section id="twinvstruth">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr"></x-shape>
+<x-shape kind="ellipse" class="orb orb-bl"></x-shape>
+<div class="head">
+<p class="eyebrow">v3 compared with the ground truth · 15 scenarios × 3 runs</p>
+<h2>v3 gives almost the same answers, thousands of times faster</h2>
+</div>
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+<div class="chart">
+<div class="plot">
+<div class="group">
+<div class="barcol"><p class="val">0.86</p><div class="bar c1" style="height:280px"></div></div>
+<div class="barcol"><p class="val">1.00</p><div class="bar c2" style="height:325px"></div></div>
+<div class="barcol"><p class="val">1.00</p><div class="bar c3" style="height:325px"></div></div>
+</div>
+<div class="group">
+<div class="barcol"><p class="val">0.43</p><div class="bar c1" style="height:140px"></div></div>
+<div class="barcol"><p class="val">0.62</p><div class="bar c2" style="height:202px"></div></div>
+<div class="barcol"><p class="val">0.98</p><div class="bar c3" style="height:319px"></div></div>
+</div>
+<div class="group">
+<div class="barcol"><p class="val">0.57</p><div class="bar c1" style="height:185px"></div></div>
+<div class="barcol"><p class="val">0.76</p><div class="bar c2" style="height:247px"></div></div>
+<div class="barcol"><p class="val">0.99</p><div class="bar c3" style="height:322px"></div></div>
+</div>
+</div>
+<div class="xlabels"><p>Precision</p><p>Recall</p><p>F1</p></div>
+<div class="legend"><p><span class="sw c1"></span>v1</p><p><span class="sw c2"></span>v2</p><p><span class="sw c3"></span>v3</p></div>
+</div>
+<div class="stats" style="width:640px">
+<div class="stat"><p class="n">440 of 443</p><p class="l">attack steps where v3 and the lab give the same answer</p></div>
+<div class="stat o"><p class="n">11 s vs 14 h</p><p class="l">time for v3 versus testing every step, on 400 workloads</p></div>
+<div class="stat"><p class="n">15 / 15</p><p class="l">scenarios where v3 names exactly the data an attacker reaches</p></div>
+</div>
+</div>
+<div class="foot"><p>Precision: how many predicted steps were real · Recall: how many real steps were predicted · F1 combines both</p><p>13</p></div>
+<aside>This is the main result. Precision tells us how many predicted steps were real, recall how many real steps were predicted, and F1 combines them. v1 is fairly precise but misses more than half the attacks; v2 makes no false predictions; v3 recovers almost everything, matching the lab on 440 of 443 steps and on the exact sensitive data in all fifteen scenarios. The three differences are an undocumented Kubernetes behaviour: the read-only get permission on pods/exec still runs commands. And the reason to use v3 instead of the lab: it only reads configuration, so it is safe on production, works before a change is deployed, and takes eleven seconds instead of fourteen hours. Transition: where do the tools the instructor suggested fit in?</aside>
+</section>

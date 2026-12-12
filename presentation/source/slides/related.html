@@ -1,0 +1,21 @@
+<section id="related" class="tone-2">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr"></x-shape>
+<x-shape kind="ellipse" class="orb orb-bl"></x-shape>
+<div class="hatch-l"></div>
+<div class="head">
+<p class="eyebrow">What already exists</p>
+<h2>Attack graphs exist, but nobody checks if they are right</h2>
+</div>
+<table class="tbl" style="font-size:27px;color:var(--ink)">
+<tr><th style="width:40%">Approach</th><th>Models identities</th><th>Models the network</th><th>Checked against real attacks</th></tr>
+<tr><td>MulVAL (2006): classic attack graphs</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><td>CloudLens (2024): cloud IAM planning</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td>PMapper, Cartography: AWS graphs</td><td>partly</td><td>no</td><td>no</td></tr>
+<tr><td>BloodHound, KubeHound, OSAKA</td><td>yes</td><td>partly</td><td>no</td></tr>
+<tr><td>Scanners (Kubescape, Prowler, CIS)</td><td>one object at a time</td><td>one object at a time</td><td>no</td></tr>
+<tr><td><b>This project</b></td><td><b>yes</b></td><td><b>yes</b></td><td><b>yes, every possible step</b></td></tr>
+</table>
+<div class="foot"><p>Cloud Security Digital Twin</p><p>5</p></div>
+<aside>Positioning. Attack-graph research goes back to MulVAL; CloudLens and tools like PMapper, BloodHound, KubeHound and OSAKA bring it to cloud identities and Kubernetes; scanners check settings one at a time. None of them reports how often the predicted paths actually work. Measuring that also required changing our method, which is the next slide.</aside>
+</section>

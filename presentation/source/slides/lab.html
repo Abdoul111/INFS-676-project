@@ -1,0 +1,17 @@
+<section id="lab">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr-o"></x-shape>
+<x-shape kind="ellipse" class="orb orb-br-b"></x-shape>
+<div class="head">
+<p class="eyebrow">What changed · the lab</p>
+<h2>We replaced every tool that could not give an honest answer</h2>
+</div>
+<div class="ba">
+<div class="ba-head"><p style="width:190px"></p><p style="width:300px">At the midterm</p><p style="width:34px"></p><p style="width:340px">Now</p><p>Why we changed it</p></div>
+<div class="ba-row"><p class="ba-what">Kubernetes</p><div class="before"><p>Minikube</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="after"><p>kind</p></div><p class="why">kind (Kubernetes in Docker) builds the same real cluster on a laptop and in CI, and it enforces network rules.</p></div>
+<div class="ba-row"><p class="ba-what">Cloud (AWS)</p><div class="before"><p>LocalStack</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="after"><p>moto, IAM enforced</p></div><p class="why">In LocalStack, a user with an explicit “deny” still downloaded files, so it could never show an attack failing.</p></div>
+<div class="ba-row"><p class="ba-what">Dashboard</p><div class="before"><p>OSAKA (Neo4j)</p></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="after"><p>Our own dashboard</p></div><p class="why">OSAKA was heavy to run, and it could not show predicted and real attacks side by side.</p></div>
+</div>
+<div class="foot"><p>LocalStack is no longer used anywhere; the old setup is kept in the repository’s archive folder</p><p>4</p></div>
+<aside>The lab, before and after. Minikube became kind, which is Kubernetes running inside Docker: the same real cluster on a laptop and in GitHub's CI, with network policies actually enforced. LocalStack was removed entirely: its free edition ignores IAM, so a user with an explicit deny could still read data, which makes it useless for testing whether an attack fails. We use moto with IAM enforcement and check it against eleven documented AWS behaviours before every run. OSAKA, our first dashboard, was replaced by our own. Transition: before the method changes, a quick look at what already exists and why measuring matters.</aside>
+</section>

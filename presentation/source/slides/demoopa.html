@@ -1,0 +1,25 @@
+<section id="demoopa">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr"></x-shape>
+<x-shape kind="ellipse" class="orb orb-br"></x-shape>
+<div class="head">
+<p class="eyebrow">Live demo 1 · the dashboard and OPA</p>
+<h2>Watch a fix that looks right but leaves a path open</h2>
+</div>
+<div class="demo">
+<ol class="dsteps">
+<li>Open the dashboard and pick scenario S06, where the web pod can exec into the API pod.</li>
+<li>Switch between v1 and v3 to see which attack steps each version misses.</li>
+<li>In “What-if with OPA”, block “exec into other pods” and press Apply.</li>
+<li>The exec steps are crossed out, yet the database password stays reachable through the network.</li>
+</ol>
+<div class="look">
+<p class="tag">What the audience should notice</p>
+<p>OPA removes exactly the steps we blocked, and the graph shows the path the attacker would take next.</p>
+<p>The lab results confirm it: this fix alone did not protect the password.</p>
+<p class="code">code/run.sh dashboard</p>
+</div>
+</div>
+<div class="foot"><p>Dashboard at http://127.0.0.1:5000 · OPA rules in policies/opa/graph.rego</p><p>15</p></div>
+<aside>Demo script, about two minutes. Start the dashboard beforehand with code/run.sh dashboard and open localhost port 5000. Choose the hand-written set and scenario S06. Toggle v1 and v3 so the audience sees the red missed steps disappear. Then in the What-if with OPA panel, tick “Exec into other pods” and press Apply. The exec edges turn grey and crossed out, but the database password is still reachable through the network hop to the API pod. Point out that the lab measured the same thing for the real fix. Transition: for comparison, here is OSAKA, the tool we started with.</aside>
+</section>

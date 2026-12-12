@@ -1,0 +1,23 @@
+<section id="pipeline" class="tone-2">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr"></x-shape>
+<x-shape kind="ellipse" class="orb orb-bl"></x-shape>
+<div class="head">
+<p class="eyebrow">How it works</p>
+<h2>From configuration to predicted attack paths, then a real check</h2>
+</div>
+<div class="steps">
+<div class="step"><p class="num">1</p><p class="t">Scenario</p><p class="d">Pods, identities, permissions, Secrets, network rules, AWS roles and buckets.</p><p class="code">scenarios/</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step"><p class="num">2</p><p class="t">Lab</p><p class="d">Deployed for real on kind and moto.</p><p class="code">cluster.py</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step"><p class="num">3</p><p class="t">Collect</p><p class="d">Reads the live configuration, never Secret values.</p><p class="code">collect.py</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step"><p class="num">4</p><p class="t">Predict</p><p class="d">v1, v2 and v3 each list the steps they think work.</p><p class="code">models/</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step hl"><p class="num">5</p><p class="t">Attack</p><p class="d">Every possible step is tried and compared.</p><p class="code">oracle.py</p></div>
+</div>
+<div class="band"><p><b>One command:</b> <span style="color:var(--blue-ink)">python -m twin run</span> does all five steps for every scenario and writes the report.</p></div>
+<div class="foot"><p>All Python modules live in the repository’s code/twin/ folder; scenarios in experimentation/</p><p>8</p></div>
+<aside>The pipeline with the actual code behind each step. Scenarios are folders of YAML. cluster.py and cloud.py start the lab. collect.py reads the configuration the way a security tool would. The models folder holds v1, v2 and v3. oracle.py tries every possible step; metrics.py compares. One command runs it all. Transition: what did we feed into this pipeline?</aside>
+</section>

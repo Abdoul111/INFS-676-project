@@ -24,7 +24,7 @@ blast-radius accuracy, and shows where the model breaks down.
 
 ## Results at a glance
 
-Main run: [`results/ci-kind`](INFS676-project/results/ci-kind/report.md). This is the full lab on kind
+Main run: [`results/ci-kind`](experimentation/results/ci-kind/report.md). This is the full lab on kind
 (real pods, NetworkPolicy enforcement verified by a deny-all self-test): 15 scenarios × 3 repetitions,
 443 measured candidate edges, identical outcomes in every repetition. It is produced automatically by
 GitHub Actions on every change to the harness or the scenarios.
@@ -72,49 +72,65 @@ Main findings:
 
 ### Remediation, generalization, scale
 
-| Experiment | Result (full lab, [`ci-kind`](INFS676-project/results/ci-kind/report.md) / [`ci-kind-generated`](INFS676-project/results/ci-kind-generated/report.md)) |
+| Experiment | Result (full lab, [`ci-kind`](experimentation/results/ci-kind/report.md) / [`ci-kind-generated`](experimentation/results/ci-kind-generated/report.md)) |
 |---|---|
 | **Remediation**: 11 fixes predicted before deployment, then applied and re-attacked | **The twin predicted the residual blast radius correctly for 11/11 fixes**, the OPA what-if for 10/11. All 11 fixes kept the declared legitimate access, but only 4 removed every intended target. In 7 cases the attacker *adapts*: identity fixes (S05-R1, S06-R2, S13-R1) cut their path, but the flat network still lets the web pod reach the API pod, which legitimately holds the access. Without the network layer (control-plane run), 6/8 identity fixes look effective. S06-R1 (downgrading exec to `get`) and S14-R1 (a parallel cloud grant) fail in both labs. |
 | **Generalization**: 20 random configurations nobody hand-wrote (14,308 measured edges) | v1 F1 0.32 · v2 0.48 · **v3 0.96**, with an exact sensitive blast radius in 20/20 (v3). v3 makes no new kind of error: all 105 misses are the `get pods/exec` finding, and its 10 false positives all depend on a documented sandbox gap (same-account trust without an identity grant), labelled `oracle-fidelity-gap`. |
-| **Scalability**: offline twin, 10 → 400 workloads ([`scale`](INFS676-project/results/scale/report.md)) | Prediction stays cheap (v3: 0.27 s at 100 workloads, 11 s at 400). The candidate space grows quadratically in identities (1.2 M edges at 400 workloads), so exhaustive lab validation goes from 52 min to about 14 h. Beyond small clusters, ground truth must be *sampled*. |
-| **STIX / ATT&CK** | Each run writes one STIX 2.1 bundle per scenario: ATT&CK attack patterns, the observed path as a MITRE CTID **Attack Flow** with per-step model predictions, and validated courses of action. All bundles are validated with `stix2` and the Attack Flow schema ([`results/ci-kind/stix`](INFS676-project/results/ci-kind/stix/)). |
-| **Caldera** | Designed, not built: [`CALDERA.md`](INFS676-project/CALDERA.md) (autonomous second oracle and an adaptation experiment) |
+| **Scalability**: offline twin, 10 → 400 workloads ([`scale`](experimentation/results/scale/report.md)) | Prediction stays cheap (v3: 0.27 s at 100 workloads, 11 s at 400). The candidate space grows quadratically in identities (1.2 M edges at 400 workloads), so exhaustive lab validation goes from 52 min to about 14 h. Beyond small clusters, ground truth must be *sampled*. |
+| **STIX / ATT&CK** | Each run writes one STIX 2.1 bundle per scenario: ATT&CK attack patterns, the observed path as a MITRE CTID **Attack Flow** with per-step model predictions, and validated courses of action. All bundles are validated with `stix2` and the Attack Flow schema ([`results/ci-kind/stix`](experimentation/results/ci-kind/stix/)). |
+| **Caldera** | Designed, not built: [`CALDERA.md`](experimentation/CALDERA.md) (autonomous second oracle and an adaptation experiment) |
 
-A control-plane-only run ([`results/controlplane-k3s`](INFS676-project/results/controlplane-k3s/report.md),
+A control-plane-only run ([`results/controlplane-k3s`](experimentation/results/controlplane-k3s/report.md),
 no pods, so no network probes) reproduces the identity-layer numbers exactly.
 
-## Repository map
+## Deliverables
+
+- **Report:** [`report/report.pdf`](report/report.pdf) (Typst source in [`report/source/`](report/source/))
+- **Presentation:** [`presentation/`](presentation/) (slide source in [`presentation/source/`](presentation/source/))
+- **Reproduction:** [`instructions/README.md`](instructions/README.md)
+
+## Repository structure
+
+```
+├── README.md
+├── report/
+│   ├── source/            Typst source, bibliography, figure script
+│   ├── report.pdf
+│   └── midterm/           midterm report
+├── presentation/
+│   ├── source/            slide source
+│   ├── presentation.pdf
+│   └── midterm/           midterm slides
+├── code/                  harness (twin/), models, OPA policies, dashboard, tests, archive/
+├── experimentation/       scenarios, results of every run, experiment design
+└── instructions/          installation, execution and reproduction
+```
 
 | Path | Contents |
 |---|---|
-| [`INFS676-project/`](INFS676-project/) | Code, scenarios, policies, results (see its [README](INFS676-project/README.md)) |
-| [`INFS676-project/twin/`](INFS676-project/twin/) | Experiment harness: collector, models v1–v3, oracle, metrics, report |
-| [`INFS676-project/scenarios/`](INFS676-project/scenarios/) | 15 executable attack scenarios with ATT&CK mappings |
-| [`INFS676-project/policies/opa/`](INFS676-project/policies/opa/) | OPA/Rego: posture-rule scanner baseline and what-if controls |
-| [`INFS676-project/results/`](INFS676-project/results/) | Committed experiment runs (`report.md`, CSV, per-edge evidence) |
-| [`INFS676-project/web/`](INFS676-project/web/) | Results dashboard |
-| [`INFS676-project/EXPERIMENT.md`](INFS676-project/EXPERIMENT.md) | Experiment design, metrics, threats to validity |
-| [`Report/`](Report/) | Report (PDF) |
-| [`Presentation/`](Presentation/) | Presentation slides |
-| [`INFS676-project/archive/`](INFS676-project/archive/) | Earlier iterations (OSAKA, LocalStack pipeline, first dashboard), with the reasons they were retired |
+| [`code/twin/`](code/twin/) | Experiment harness: collector, models v1–v3, oracle, metrics, remediation, STIX |
+| [`code/policies/opa/`](code/policies/opa/) | OPA/Rego: posture-rule scanner baseline and what-if controls |
+| [`code/web/`](code/web/) | Results dashboard |
+| [`code/archive/`](code/archive/) | Earlier iterations (OSAKA, still runnable; LocalStack pipeline; first dashboard), with the reasons they were retired |
+| [`experimentation/scenarios/`](experimentation/scenarios/) | 15 executable attack scenarios with ATT&CK mappings |
+| [`experimentation/results/`](experimentation/results/) | Committed experiment runs (`report.md`, CSV, per-edge evidence, STIX) |
+| [`experimentation/EXPERIMENT.md`](experimentation/EXPERIMENT.md) | Experiment design, metrics, threats to validity |
+| [`instructions/`](instructions/README.md) | Install, run, reproduce, OSAKA demo |
 
-## Reproduce
-
-Requirements: Python 3.11+, Docker, `kubectl`, and `kind` (for the full lab
-with real pods and network probes). OPA is optional: the `opa` binary is
-used if present, otherwise the official OPA container image.
+## Quick start
 
 ```bash
-cd INFS676-project
+cd code
 ./run.sh setup        # pip install -r requirements.txt
-./run.sh experiment   # all 15 scenarios × 3 repetitions → results/<timestamp>-<backend>/
-./run.sh dashboard    # http://127.0.0.1:5000
+./run.sh dashboard    # committed results at http://127.0.0.1:5000
+./run.sh experiment   # all 15 scenarios × 3 repetitions → experimentation/results/<timestamp>-<backend>/
 ```
 
-On Windows, use `.\run.ps1 setup`, `.\run.ps1 experiment` and `.\run.ps1 dashboard`.
-The experiment also runs automatically in GitHub Actions on a kind cluster
-([`.github/workflows/experiment.yml`](.github/workflows/experiment.yml)), and
-the workflow commits its results to `INFS676-project/results/ci-kind/`.
+On Windows, use `powershell -ExecutionPolicy Bypass -File .\run.ps1 <command>`. Requirements, lab
+backends and the full reproduction steps: [`instructions/`](instructions/README.md). The experiment
+also runs in GitHub Actions on a kind cluster
+([`.github/workflows/experiment.yml`](.github/workflows/experiment.yml)), which commits its results
+to `experimentation/results/ci-kind/`.
 
 ## Status
 
@@ -129,8 +145,9 @@ the workflow commits its results to `INFS676-project/results/ci-kind/`.
 | STIX 2.1 + Attack Flow export | Done |
 | Results dashboard | Done |
 | Full-lab (kind) results incl. network scenarios | Done (CI, `results/ci-kind`) |
-| Report and presentation update with the measured results | To do |
-| Caldera adversary emulation | Designed ([`CALDERA.md`](INFS676-project/CALDERA.md)), future work |
+| Report | Done ([`report/report.pdf`](report/report.pdf)) |
+| Presentation | Slides done; PDF export in [`presentation/`](presentation/) |
+| Caldera adversary emulation | Designed ([`CALDERA.md`](experimentation/CALDERA.md)), future work |
 
 ## Contributions
 

@@ -1,0 +1,21 @@
+<section id="example" class="tone-2">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr-o"></x-shape>
+<x-shape kind="ellipse" class="orb orb-br-b"></x-shape>
+<div class="head">
+<p class="eyebrow">One scenario, three versions · S02 “least privilege”</p>
+<h2>The web pod can’t read any Secret. Is it safe?</h2>
+</div>
+<div class="path">
+<div class="pnode"><div class="pbox start"><p>Web pod</p></div><p class="pstep">The attacker starts here. Its own identity has no Secret access.</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="pnode"><div class="pbox"><p>API pod</p></div><p class="pstep">reached over the network</p><div class="badges"><p class="bd off">v1 no</p><p class="bd off">v2 no</p><p class="bd on3">v3 yes</p></div><p class="pstep"><b style="color:var(--ink)">Lab: it worked</b></p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="pnode"><div class="pbox"><p>API identity</p></div><p class="pstep">token taken from the pod</p><div class="badges"><p class="bd on1">v1 yes</p><p class="bd on2">v2 yes</p><p class="bd on3">v3 yes</p></div><p class="pstep"><b style="color:var(--ink)">Lab: it worked</b></p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="pnode"><div class="pbox target"><p>Database password</p></div><p class="pstep">Secret read with that identity</p><div class="badges"><p class="bd on1">v1 yes</p><p class="bd on2">v2 yes</p><p class="bd on3">v3 yes</p></div><p class="pstep"><b style="color:var(--ink)">Lab: it worked</b></p></div>
+</div>
+<p class="say">v1 and v2 know every step except the first hop, so they call the scenario safe. Only v3 sees the network hop, and the lab confirms the database password is reachable.</p>
+<div class="foot"><p>S02 has no network rule, so every pod can reach every other pod</p><p>12</p></div>
+<aside>Read the path left to right. The web pod's own identity cannot read any Secret, so it looks safe. But nothing stops it from connecting to the API pod. Once the attacker is in the API pod, they have its identity, and that identity is allowed to read the database password. v1 and v2 know the last two steps but not the network hop, so they conclude the scenario is safe. v3 sees the whole chain, and the lab confirms every step. Transition: how close is v3 to the ground truth overall?</aside>
+</section>

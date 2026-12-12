@@ -1,0 +1,32 @@
+<section id="models">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr-o"></x-shape>
+<x-shape kind="ellipse" class="orb orb-bl"></x-shape>
+<div class="head">
+<p class="eyebrow">Three versions of the twin</p>
+<h2>Each version knows a little more than the one before</h2>
+</div>
+<div class="cols-3">
+<div class="model v1">
+<p class="name">v1</p>
+<p class="what">Our original builder, unchanged</p>
+<p class="code">build-attack-graph.py</p>
+<p>It reads each permission word for word. It misses the fine print, the ways to move between pods, and the network.</p>
+</div>
+<div class="model v2">
+<p class="name">v2</p>
+<p class="what">Adds the real permission rules</p>
+<p class="code">twin/models/v2.py</p>
+<p>It decides access the way Kubernetes and AWS actually do. It still cannot see which pods can talk to each other.</p>
+</div>
+<div class="model v3">
+<p class="name">v3</p>
+<p class="what">Adds the network</p>
+<p class="code">twin/models/netpol.py</p>
+<p>It also knows which pod can reach which. Only one undocumented Kubernetes behaviour still fools it.</p>
+</div>
+</div>
+<p class="say">All three use the same search, so any difference in accuracy comes only from what each version knows.</p>
+<div class="foot"><p>Cloud Security Digital Twin</p><p>11</p></div>
+<aside>The three versions. v1 is the team's first builder, run exactly as it was; it reads permissions literally. v2, in twin/models/v2.py, evaluates Kubernetes RBAC and AWS IAM the way the real systems do, including exec, pod creation, token minting and impersonation. v3 is v2 with the network turned on, using netpol.py. They share the same search. Transition: let me show the difference on one scenario.</aside>
+</section>

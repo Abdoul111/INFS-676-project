@@ -1,0 +1,24 @@
+<section id="question" class="tone-2">
+<div class="stripe"></div>
+<x-shape kind="ellipse" class="orb orb-tr-o"></x-shape>
+<x-shape kind="ellipse" class="orb orb-br-b"></x-shape>
+<div class="head">
+<p class="eyebrow">The problem</p>
+<h2>If one workload is breached, how far can an attacker go?</h2>
+</div>
+<p class="say">In one of our scenarios, an attacker who breaks into a public web pod can reach the company’s database backups in four steps. No single setting looks dangerous; the danger is in the chain.</p>
+<div class="chain">
+<div class="hop start"><p class="k">breaks into</p><p class="v">the web pod</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="hop"><p class="k">steals</p><p class="v">its identity token</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="hop"><p class="k">reads</p><p class="v">a Secret with cloud keys</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="hop"><p class="k">logs in as</p><p class="v">a cloud user</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="hop target"><p class="k">downloads</p><p class="v">database backups</p></div>
+</div>
+<p class="lead"><b>Our question:</b> can a graph built automatically from the configuration predict chains like this one, and how often is it right?</p>
+<div class="foot"><p>Cloud Security Digital Twin</p><p>2</p></div>
+<aside>This chain is scenario S15 from our lab. Read it left to right: each step is harmless on its own, but together they lead to the backups. Our question is whether a graph built from the configuration can see such chains, and, more importantly, how often it is right. Transition: at the midterm, we had started building that graph.</aside>
+</section>
